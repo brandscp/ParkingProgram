@@ -1,0 +1,27 @@
+# Local dependencies and generated output
+node_modules/
+coverage/
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.pgpass
+pgpass.conf
+*.key
+*.pfx
+*.p12
+
+# Parking data, backups and reports
+/backups/
+/exports/
+/pgdata/
+*.dump
+*.backup
+
+# Desktop metadata
+.DS_Store
+Thumbs.db

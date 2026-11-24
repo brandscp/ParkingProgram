@@ -1,0 +1,6297 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ParkingProgram API",
+    "version": "1.0.0",
+    "description": "M4 contract baseline. The session supplies actor, role and lot. x-page maps a page or form to the shared operation. x-mode command requires a request key scoped to lot and actor. Check recorded command and canonical input under the write lock before live state; matching replays recover the committed result under current permissions, changed payload returns 409. Monetary inputs use decimal strings. Require the operator’s own open shift for all collections; administrator collections carry administrator attribution. Restricted sessions permit only session lookup, own-password change and logout. See architecture.md and m4-review.md for shared HTTP rules."
+  },
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ],
+  "paths": {
+    "/api/daily-admission-quotes": {
+      "post": {
+        "operationId": "quoteDailyAdmission",
+        "summary": "Review an uncovered daily admission in general parking",
+        "description": "Operator or lot administrator. Read current eligibility and terms. Derive lot and actor from the session. The quote token binds the reviewed terms to this vehicle, actor and lot. Quoting creates no visit, payment or reservation.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Session-bound CSRF token."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyQuoteRequest"
+              },
+              "example": {
+                "vehicleId": "11111111-1111-4111-8111-111111111111"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Malformed request or missing required input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session missing or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "login_required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission or CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "forbidden"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vehicle absent from the authenticated lot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "vehicle_not_found"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Server-calculated quote. Coverage starts at confirmed entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyQuote"
+                },
+                "example": {
+                  "vehicleId": "11111111-1111-4111-8111-111111111111",
+                  "quoteToken": "example-terms-1",
+                  "amountDueNio": "40",
+                  "nioPerUsd": "36.62443",
+                  "coverageRule": "24_hours_from_entry"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Vehicle already present or entitled to a different admission workflow.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "const": "admission_ineligible"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-requirements": [
+          "PARK-02",
+          "PARK-03",
+          "PARK-04",
+          "PAY-02"
+        ],
+        "x-page": "POST /parking/daily-admissions/quote",
+        "x-mode": "preview",
+        "x-roles": [
+          "admin",
+          "operator"
+        ]
+      }
+    },
+    "/api/daily-admissions": {
+      "post": {
+        "operationId": "confirmDailyAdmission",
+        "summary": "Confirm paid entry and collect once",
+        "description": "Under the lot lock, authorize the caller and check the saved result for this actor, lot and request ID before checking live state. An identical replay returns the original IDs, including when the price subsequently changes. For a new request recheck shift, eligibility, price, exchange rate and local time rule. A changed quote requires explicit reconfirmation with the revised token and a new ID. An ineligible vehicle cannot use this workflow. Write payment, visit, coverage, presence, event and operation result atomically. After an uncertain response retry identical inputs and ID.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Session-bound CSRF token."
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Generate once per intended confirmation and retain across retries."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDailyAdmission"
+              },
+              "example": {
+                "vehicleId": "11111111-1111-4111-8111-111111111111",
+                "quoteToken": "example-terms-1",
+                "tender": [
+                  {
+                    "method": "cash",
+                    "currency": "NIO",
+                    "amount": "40"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Malformed request or missing required input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session missing or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "login_required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission or CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "forbidden"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vehicle absent from the authenticated lot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "vehicle_not_found"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Committed admission and receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionResult"
+                },
+                "example": {
+                  "visitId": "22222222-2222-4222-8222-222222222222",
+                  "receiptId": "33333333-3333-4333-8333-333333333333"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Authorized replay of the same committed command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionResult"
+                },
+                "example": {
+                  "visitId": "22222222-2222-4222-8222-222222222222",
+                  "receiptId": "33333333-3333-4333-8333-333333333333"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict. No new payment or admission. Only quote_changed supplies new terms.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conflict"
+                },
+                "example": {
+                  "code": "quote_changed",
+                  "revisedQuote": {
+                    "vehicleId": "11111111-1111-4111-8111-111111111111",
+                    "quoteToken": "example-terms-2",
+                    "amountDueNio": "50",
+                    "nioPerUsd": "36.62443",
+                    "coverageRule": "24_hours_from_entry"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Tender cannot settle the quoted amount.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_tender"
+                }
+              }
+            }
+          }
+        },
+        "x-requirements": [
+          "PARK-01",
+          "PARK-02",
+          "PAY-01",
+          "PAY-02",
+          "PAY-03",
+          "PAY-04",
+          "PAY-05",
+          "QUAL-02"
+        ],
+        "x-page": "POST /parking/daily-admissions",
+        "x-mode": "command",
+        "x-roles": [
+          "admin",
+          "operator"
+        ]
+      }
+    },
+    "/api/session": {
+      "post": {
+        "operationId": "login",
+        "summary": "Sign in to the parking application",
+        "description": "Accept same-origin JSON only and validate Origin before credentials. Normalize the login as the account schema requires. Verify Argon2id on active accounts. Unknown, inactive and incorrect credentials have the same external failure. On success replace the current session with a fresh token and derive the account and lot server-side. A temporary credential yields a restricted session for session lookup, password change or logout only.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact trusted application origin. Reject missing, null or untrusted origins."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated session.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              },
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "required": true,
+                "example": "parking_session=<opaque>; Path=/; Secure; HttpOnly; SameSite=Strict",
+                "description": "Host-only cookie containing a freshly generated random token. Persist only its digest."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                },
+                "example": {
+                  "accountId": "11111111-1111-4111-8111-111111111111",
+                  "login": "operator1",
+                  "role": "operator",
+                  "passwordChangeRequired": false,
+                  "csrfToken": "example-session-bound-token"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_credentials"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin check failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "forbidden"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Expected application/json.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "unsupported_media_type"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sign-in attempts limited.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "rate_limited"
+                }
+              }
+            }
+          }
+        },
+        "x-requirements": [
+          "AUTH-01",
+          "SEC-02"
+        ],
+        "x-page": "POST /login",
+        "x-mode": "authentication",
+        "x-roles": [
+          "public"
+        ]
+      },
+      "get": {
+        "operationId": "getSession",
+        "summary": "Read the current session",
+        "description": "Return the signed-in account and token for subsequent CSRF-protected requests. Check revocation, expiry and account status on every protected request. A session lookup cannot reopen a closed shift or close an open one.",
+        "responses": {
+          "200": {
+            "description": "Current session.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                },
+                "example": {
+                  "accountId": "11111111-1111-4111-8111-111111111111",
+                  "login": "operator1",
+                  "role": "operator",
+                  "passwordChangeRequired": false,
+                  "csrfToken": "example-session-bound-token"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No active session.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "login_required"
+                }
+              }
+            }
+          }
+        },
+        "x-requirements": [
+          "AUTH-01",
+          "SEC-02"
+        ],
+        "x-page": "GET /account",
+        "x-mode": "read",
+        "x-roles": [
+          "admin",
+          "operator"
+        ]
+      },
+      "delete": {
+        "operationId": "logout",
+        "summary": "End the current session",
+        "description": "Validate the origin and session-bound CSRF token before revoking the session. Leave any open shift intact. A repeated request after logout returns 401.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact trusted application origin. Reject missing, null or untrusted origins."
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Session-bound CSRF token."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoke the current session and clear its cookie.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              },
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "required": true,
+                "example": "parking_session=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Strict"
+              }
+            }
+          },
+          "401": {
+            "description": "No active session.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "login_required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF check failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "forbidden"
+                }
+              }
+            }
+          }
+        },
+        "x-requirements": [
+          "AUTH-01",
+          "SEC-02"
+        ],
+        "x-page": "POST /logout",
+        "x-mode": "authentication",
+        "x-roles": [
+          "admin",
+          "operator"
+        ]
+      }
+    },
+    "/api/me/password": {
+      "post": {
+        "operationId": "changeOwnPassword",
+        "summary": "Change the signed-in account’s password",
+        "description": "Available to ordinary and password-change-required sessions for both roles. Derive the account and tenant from the live session. Verify currentPassword (the temporary credential after a reset) and require a different newPassword. Revalidate the active session and credential under the lot write protocol. In one transaction replace the Argon2id hash, clear password_change_required and revoke every session for this account. Preserve shifts. Return success only after commit. Never log or echo either password. A replay with the revoked session returns 401. Accept 15–128 Unicode characters including spaces, with no trimming or composition requirements.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact trusted application origin. Reject missing, null or untrusted origins."
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Session-bound CSRF token."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              },
+              "example": {
+                "currentPassword": "synthetic-current-passphrase",
+                "newPassword": "synthetic-replacement-passphrase"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Password changed, all sessions for this account revoked, and current cookie cleared. Sign in again. No response body.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              },
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "required": true,
+                "example": "parking_session=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Strict"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "invalid_request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No active session.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "login_required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin or CSRF check failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "forbidden"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Expected application/json.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "unsupported_media_type"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The current password is incorrect or the new password is unacceptable. Keep the session and offer a correction.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "incorrect_current_password",
+                        "new_password_rejected"
+                      ]
+                    }
+                  }
+                },
+                "examples": {
+                  "incorrect_current_password": {
+                    "value": {
+                      "code": "incorrect_current_password"
+                    }
+                  },
+                  "new_password_rejected": {
+                    "value": {
+                      "code": "new_password_rejected"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Password verification attempts limited.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "rate_limited"
+                }
+              }
+            }
+          }
+        },
+        "x-requirements": [
+          "AUTH-01",
+          "SEC-02"
+        ],
+        "x-page": "POST /account/password",
+        "x-mode": "authentication",
+        "x-roles": [
+          "admin",
+          "operator"
+        ]
+      }
+    },
+    "/api/operators": {
+      "get": {
+        "operationId": "listOperators",
+        "summary": "List operators",
+        "description": "List active operator accounts in the current lot.",
+        "x-requirements": [
+          "SEC-02"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "GET /operators",
+        "x-mode": "read",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "operatorId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "login": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "operatorId",
+                      "login"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/operators/{operatorId}/password-resets": {
+      "post": {
+        "operationId": "resetOperatorPassword",
+        "summary": "Reset operator password",
+        "description": "Require in-person confirmation. Under the lot lock reset only an active operator in this lot, revoke their sessions, preserve their shift and require password change. Return the server-generated temporary credential once after commit. Never log it. Identical replay returns only delivery status. A deliberate new reset supersedes a lost credential.",
+        "x-requirements": [
+          "AUTH-01",
+          "SEC-02"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /operators/{operatorId}/password-resets",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operatorId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "identityConfirmed": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "identityConfirmed"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "temporaryPassword": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "temporaryPassword"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "alreadyReset": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "alreadyReset"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/vehicles": {
+      "get": {
+        "operationId": "searchVehicles",
+        "summary": "Search vehicles",
+        "description": "Return tenant-scoped partial plate or cédula matches. Operator selects the stable ID when several vehicles match.",
+        "x-requirements": [
+          "VEH-01",
+          "VEH-02",
+          "VEH-03",
+          "VEH-04",
+          "VEH-05"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /vehicles",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VehicleRecord"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "registerVehicle",
+        "summary": "Register vehicle",
+        "description": "Normalize plate spacing and case. Enforce lot-level uniqueness and unplated identification.",
+        "x-requirements": [
+          "VEH-01",
+          "VEH-02",
+          "VEH-05"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /vehicles",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleDetails"
+              },
+              "example": {
+                "plateStatus": "pending",
+                "driver": "Ana",
+                "category": "sedan",
+                "cedula": "TEST-1",
+                "make": "Toyota",
+                "color": "Azul",
+                "description": "Calcomanía verde"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "vehicleId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "vehicleId"
+                  ]
+                },
+                "example": {
+                  "vehicleId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/vehicles/{vehicleId}": {
+      "get": {
+        "operationId": "getVehicle",
+        "summary": "Get vehicle",
+        "description": "Read one vehicle in the current lot.",
+        "x-requirements": [
+          "VEH-01",
+          "VEH-03"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /vehicles/{vehicleId}",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicleId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleRecord"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong opaque version of the displayed resource."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateVehicle",
+        "summary": "Update vehicle",
+        "description": "Replace details under the stable ID. Preserve movements, entitlements and recorded snapshots.",
+        "x-requirements": [
+          "VEH-02",
+          "VEH-03"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /vehicles/{vehicleId}",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicleId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Strong ETag returned when opening the edit form. Compare after checking for an identical committed replay."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleDetails"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "vehicleId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "vehicleId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "412": {
+            "description": "A newer edit exists. Reload and review the current fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "stale_version"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/parking/occupancy": {
+      "get": {
+        "operationId": "getOccupancy",
+        "summary": "Get occupancy",
+        "description": "Include physical presence after entitlement expiry. Paper cases have unknown balance. Return current occupancy and capacity. For paper presence visitId, amountDueNio and expiresAt are null; unknown billing never appears as a zero balance.",
+        "x-requirements": [
+          "PARK-01",
+          "PARK-09",
+          "ROOF-02"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /parking/occupancy",
+        "x-mode": "read",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "coveredCapacity": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "coveredOccupied": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "vehicles": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Presence"
+                      }
+                    }
+                  },
+                  "required": [
+                    "coveredCapacity",
+                    "coveredOccupied",
+                    "vehicles"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/parking/entitled-admissions": {
+      "post": {
+        "operationId": "admitCoveredByEntitlement",
+        "summary": "Admit covered by entitlement",
+        "description": "Recheck active coverage, linked presence and capacity under the lock. Covered area requires a monthly covered plan. If full, return 409; only an explicit new choice of general may proceed. Reentry preserves original expiration.",
+        "x-requirements": [
+          "PARK-02",
+          "PARK-08",
+          "SUB-02",
+          "ROOF-01",
+          "ROOF-03",
+          "ROOF-04",
+          "ROOF-05"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /parking/entitled-admissions",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "vehicleId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "area": {
+                    "type": "string",
+                    "enum": [
+                      "general",
+                      "covered"
+                    ]
+                  }
+                },
+                "required": [
+                  "vehicleId",
+                  "area"
+                ]
+              },
+              "example": {
+                "vehicleId": "11111111-1111-4111-8111-111111111111",
+                "area": "general"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "visitId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "visitId"
+                  ]
+                },
+                "example": {
+                  "visitId": "22222222-2222-4222-8222-222222222222"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/parking/vehicles/{vehicleId}/area": {
+      "post": {
+        "operationId": "moveVehicle",
+        "summary": "Move vehicle",
+        "description": "Validate the destination and record an area event without creating a visit.",
+        "x-requirements": [
+          "ROOF-01",
+          "ROOF-03",
+          "ROOF-05"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /parking/vehicles/{vehicleId}/area",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicleId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "area": {
+                    "type": "string",
+                    "enum": [
+                      "general",
+                      "covered"
+                    ]
+                  }
+                },
+                "required": [
+                  "area"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "eventId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/parking/vehicles/{vehicleId}/reconciliations": {
+      "post": {
+        "operationId": "reconcilePresence",
+        "summary": "Reconcile presence",
+        "description": "Record actual state, before/after and reason. Preserve trustworthy billing, use unknown billing for paper-only presence, never fabricate timestamps. Paper departures require the dedicated settlement operation.",
+        "x-requirements": [
+          "PARK-09",
+          "PARK-10",
+          "ROOF-05"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /parking/vehicles/{vehicleId}/reconciliations",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicleId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "actualArea": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "general",
+                          "covered"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "actualArea",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "eventId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/parking/vehicles/{vehicleId}/paper-departures": {
+      "post": {
+        "operationId": "confirmPaperDeparture",
+        "summary": "Confirm paper departure",
+        "description": "Only paper presence qualifies. Record actual departure now, actor, reason and attestation. Preserve unknown historical billing and exclude paper revenue.",
+        "x-requirements": [
+          "PARK-10",
+          "SYS-09"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /parking/vehicles/{vehicleId}/paper-departures",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicleId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "settlementConfirmed": {
+                    "const": true
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "ledgerReference": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "settlementConfirmed",
+                  "reason"
+                ]
+              },
+              "example": {
+                "settlementConfirmed": true,
+                "reason": "Liquidación confirmada en libreta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "eventId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "eventId"
+                  ]
+                },
+                "example": {
+                  "eventId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/visits/{visitId}/exit-quotes": {
+      "post": {
+        "operationId": "quoteExit",
+        "summary": "Quote exit",
+        "description": "Price unpaid started 24-hour intervals after expiration using entry tariff. At exact expiry due is zero. Reject unknown paper billing.",
+        "x-requirements": [
+          "PARK-05",
+          "PARK-06",
+          "PARK-07",
+          "PAY-05"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /visits/{visitId}/exit-quotes",
+        "x-mode": "preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "visitId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/visits/{visitId}/exits": {
+      "post": {
+        "operationId": "confirmExit",
+        "summary": "Confirm exit",
+        "description": "Requote under lock. Allow empty tender for zero balance. Settle outstanding amount and clear presence atomically. Insufficient payment or stale terms leaves vehicle inside.",
+        "x-requirements": [
+          "PARK-05",
+          "PARK-06",
+          "PARK-07",
+          "PAY-01",
+          "PAY-03"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /visits/{visitId}/exits",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "visitId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "quoteToken": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "tender": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Tender"
+                    }
+                  }
+                },
+                "required": [
+                  "quoteToken",
+                  "tender"
+                ]
+              },
+              "example": {
+                "quoteToken": "example-covered",
+                "tender": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "visitId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "receiptId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "visitId",
+                    "receiptId"
+                  ]
+                },
+                "example": {
+                  "visitId": "11111111-1111-4111-8111-111111111111",
+                  "receiptId": null
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "description": "Changed terms return a revised quote. Confirm again with a fresh key. Other conflicts use a stable code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "quote_changed"
+                        },
+                        "revisedQuote": {
+                          "$ref": "#/components/schemas/SettlementQuote"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "revisedQuote"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ineligible",
+                            "shift_required",
+                            "idempotency_mismatch",
+                            "credit_requires_correction"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/subscriptions/{subscriptionId}": {
+      "get": {
+        "operationId": "getSubscription",
+        "summary": "Get subscription",
+        "description": "Read effective links and period history for this subscription.",
+        "x-requirements": [
+          "SUB-01",
+          "SUB-02"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /subscriptions/{subscriptionId}",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/vehicles/{vehicleId}/subscriptions": {
+      "get": {
+        "operationId": "vehicleSubscriptions",
+        "summary": "Vehicle subscriptions",
+        "description": "Find subscriptions for this vehicle within the lot.",
+        "x-requirements": [
+          "SUB-01",
+          "SUB-02"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /vehicles/{vehicleId}/subscriptions",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vehicleId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Subscription"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/parking/alerts": {
+      "get": {
+        "operationId": "listAlerts",
+        "summary": "List alerts",
+        "description": "Return upcoming alerts from 72 hours before expiry, expired alerts at expiry and unpaid overstay alerts.",
+        "x-requirements": [
+          "SUB-08",
+          "PARK-06",
+          "QUAL-07"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /parking/alerts",
+        "x-mode": "read",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "expiring",
+                          "expired",
+                          "overstay"
+                        ]
+                      },
+                      "vehicleId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "subscriptionId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "amountDueNio": {
+                        "$ref": "#/components/schemas/WholeNio"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "vehicleId",
+                      "expiresAt"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/subscriptions/purchase-quotes": {
+      "post": {
+        "operationId": "quoteSubscriptionPurchase",
+        "summary": "Quote subscription purchase",
+        "description": "Price the selected vehicles and plan. Weekly uses the higher category. Check overlapping entitlements and explain covered service is subject to availability.",
+        "x-requirements": [
+          "SUB-01",
+          "SUB-02",
+          "SUB-03",
+          "PAY-06"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /subscriptions/purchase-quotes",
+        "x-mode": "preview",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "vehicleIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                  },
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "weekly",
+                      "monthly_general",
+                      "monthly_covered"
+                    ]
+                  }
+                },
+                "required": [
+                  "vehicleIds",
+                  "plan"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/subscriptions/purchases": {
+      "post": {
+        "operationId": "purchaseSubscription",
+        "summary": "Purchase subscription",
+        "description": "Confirm bound vehicle IDs and plan, collect and create effective links, period and receipt together.",
+        "x-requirements": [
+          "SUB-01",
+          "SUB-02",
+          "SUB-03",
+          "PAY-01"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /subscriptions/purchases",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "quoteToken": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "tender": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Tender"
+                    }
+                  }
+                },
+                "required": [
+                  "quoteToken",
+                  "tender"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "subscriptionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "periodId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "receiptId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "subscriptionId",
+                    "periodId",
+                    "receiptId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "description": "Changed terms return a revised quote. Confirm again with a fresh key. Other conflicts use a stable code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "quote_changed"
+                        },
+                        "revisedQuote": {
+                          "$ref": "#/components/schemas/SettlementQuote"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "revisedQuote"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ineligible",
+                            "shift_required",
+                            "idempotency_mismatch",
+                            "credit_requires_correction"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/subscriptions/{subscriptionId}/renewal-quotes": {
+      "post": {
+        "operationId": "quoteRenewal",
+        "summary": "Quote renewal",
+        "description": "Evaluate both linked vehicles at expiry. Continuous stay starts at old expiry. Outside renewal starts at payment. Show eligible daily credits, enough whole periods and the daily settlement alternative for an overstay.",
+        "x-requirements": [
+          "SUB-04",
+          "SUB-05",
+          "SUB-06",
+          "SUB-07",
+          "PAY-06"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /subscriptions/{subscriptionId}/renewal-quotes",
+        "x-mode": "preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "weekly",
+                      "monthly_general",
+                      "monthly_covered"
+                    ]
+                  },
+                  "periodCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "plan",
+                  "periodCount"
+                ]
+              },
+              "example": {
+                "plan": "weekly",
+                "periodCount": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementQuote"
+                },
+                "example": {
+                  "quoteToken": "example-week",
+                  "startsAt": "2026-11-24T08:00:00-06:00",
+                  "endsAt": "2026-12-01T08:00:00-06:00",
+                  "creditNio": "40",
+                  "amountDueNio": "240",
+                  "nioPerUsd": "36.62443"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/subscriptions/{subscriptionId}/renewals": {
+      "post": {
+        "operationId": "renewSubscription",
+        "summary": "Renew subscription",
+        "description": "Apply quoted plan and periods, credit eligible overlapping value once and collect the remainder atomically. Credit exceeding due requires correction.",
+        "x-requirements": [
+          "SUB-04",
+          "SUB-05",
+          "SUB-06",
+          "SUB-07",
+          "PAY-05"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /subscriptions/{subscriptionId}/renewals",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "quoteToken": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "tender": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Tender"
+                    }
+                  }
+                },
+                "required": [
+                  "quoteToken",
+                  "tender"
+                ]
+              },
+              "example": {
+                "quoteToken": "example-week",
+                "tender": [
+                  {
+                    "method": "cash",
+                    "currency": "NIO",
+                    "amount": "240"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "subscriptionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "periodIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "minItems": 1
+                    },
+                    "receiptId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "subscriptionId",
+                    "periodIds",
+                    "receiptId"
+                  ]
+                },
+                "example": {
+                  "subscriptionId": "11111111-1111-4111-8111-111111111111",
+                  "periodIds": [
+                    "22222222-2222-4222-8222-222222222222"
+                  ],
+                  "receiptId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "description": "Changed terms return a revised quote. Confirm again with a fresh key. Other conflicts use a stable code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "const": "quote_changed"
+                        },
+                        "revisedQuote": {
+                          "$ref": "#/components/schemas/SettlementQuote"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "revisedQuote"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ineligible",
+                            "shift_required",
+                            "idempotency_mismatch",
+                            "credit_requires_correction"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/subscriptions/{subscriptionId}/vehicle-links": {
+      "post": {
+        "operationId": "setLinkedVehicles",
+        "summary": "Set linked vehicles",
+        "description": "Apply one or two distinct links now, preserving history and enforcing overlap and occupied-link constraints.",
+        "x-requirements": [
+          "SUB-02"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /subscriptions/{subscriptionId}/vehicle-links",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscriptionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "vehicleIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "vehicleIds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "subscriptionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "subscriptionId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/subscriptions/onboarding": {
+      "post": {
+        "operationId": "onboardSubscription",
+        "summary": "Onboard subscription",
+        "description": "Record existing plan and original validity; validate ordered dates and effective links. No collection or revenue.",
+        "x-requirements": [
+          "SUB-09"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /subscriptions/onboarding",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "weekly",
+                      "monthly_general",
+                      "monthly_covered"
+                    ]
+                  },
+                  "vehicleIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "plan",
+                  "vehicleIds",
+                  "startsAt",
+                  "endsAt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "subscriptionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "subscriptionId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/shifts/current": {
+      "get": {
+        "operationId": "currentShift",
+        "summary": "Current shift",
+        "description": "Own current shift; administrator sees the current lot shift. Return null when absent.",
+        "x-requirements": [
+          "SHIFT-01",
+          "SHIFT-04"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /shifts/current",
+        "x-mode": "read",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Shift"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/shifts": {
+      "get": {
+        "operationId": "listShifts",
+        "summary": "List shifts",
+        "description": "List lot shifts, including unresolved shifts.",
+        "x-requirements": [
+          "SHIFT-04",
+          "SHIFT-05"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "GET /shifts",
+        "x-mode": "read",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Shift"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "openShift",
+        "summary": "Open shift",
+        "description": "Only one open shift per lot. Derive actual start and scheduled day/night defaults in Managua. Previous unresolved shift requires administrator action.",
+        "x-requirements": [
+          "SHIFT-01",
+          "SHIFT-04"
+        ],
+        "x-roles": [
+          "operator"
+        ],
+        "x-page": "POST /shifts",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shift"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/shifts/{shiftId}/summary": {
+      "get": {
+        "operationId": "shiftSummary",
+        "summary": "Shift summary",
+        "description": "Operator may see only own current shift or immediate closing result. Administrator may inspect historical original close, adjustment and net.",
+        "x-requirements": [
+          "SHIFT-02",
+          "SHIFT-03",
+          "SHIFT-04",
+          "CORR-03"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /shifts/{shiftId}/summary",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shiftId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "shift": {
+                      "$ref": "#/components/schemas/Shift"
+                    },
+                    "totals": {
+                      "$ref": "#/components/schemas/ShiftTotals"
+                    },
+                    "originalServiceNio": {
+                      "$ref": "#/components/schemas/WholeNio"
+                    },
+                    "adjustmentNio": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$"
+                    },
+                    "netServiceNio": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$"
+                    }
+                  },
+                  "required": [
+                    "shift",
+                    "totals",
+                    "originalServiceNio",
+                    "adjustmentNio",
+                    "netServiceNio"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/shifts/{shiftId}/close": {
+      "post": {
+        "operationId": "closeOwnShift",
+        "summary": "Close own shift",
+        "description": "Freeze own open shift totals with actual closing time. Return closing summary. Physical handover is manual.",
+        "x-requirements": [
+          "SHIFT-02",
+          "SHIFT-03",
+          "SHIFT-04"
+        ],
+        "x-roles": [
+          "operator"
+        ],
+        "x-page": "POST /shifts/{shiftId}/close",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shiftId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "shift": {
+                      "$ref": "#/components/schemas/Shift"
+                    },
+                    "totals": {
+                      "$ref": "#/components/schemas/ShiftTotals"
+                    }
+                  },
+                  "required": [
+                    "shift",
+                    "totals"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/shifts/{shiftId}/resolution": {
+      "post": {
+        "operationId": "resolveShift",
+        "summary": "Resolve shift",
+        "description": "Resolve an unclosed lot shift, preserve actor, totals, actual close time and reason.",
+        "x-requirements": [
+          "SHIFT-04"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /shifts/{shiftId}/resolution",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shiftId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "shift": {
+                      "$ref": "#/components/schemas/Shift"
+                    },
+                    "totals": {
+                      "$ref": "#/components/schemas/ShiftTotals"
+                    }
+                  },
+                  "required": [
+                    "shift",
+                    "totals"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/receipts/{receiptId}": {
+      "get": {
+        "operationId": "getReceipt",
+        "summary": "Get receipt",
+        "description": "Operators may retrieve one own receipt by exact ID even after closing. Administrators see lot receipts. Return the original tender, charge allocations and change, even after correction.",
+        "x-requirements": [
+          "CORR-01",
+          "AUTH-03",
+          "PAY-04"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /receipts/{receiptId}",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receiptId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/receipts/{receiptId}/corrections": {
+      "post": {
+        "operationId": "requestCorrection",
+        "summary": "Request correction",
+        "description": "Require own receipt and a reason. Create pending review without editing original.",
+        "x-requirements": [
+          "CORR-01"
+        ],
+        "x-roles": [
+          "operator"
+        ],
+        "x-page": "POST /receipts/{receiptId}/corrections",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receiptId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "correctionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "correctionId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/corrections": {
+      "get": {
+        "operationId": "listCorrections",
+        "summary": "List corrections",
+        "description": "List lot requests and decisions for administrative review.",
+        "x-requirements": [
+          "CORR-01",
+          "CORR-02"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "GET /corrections",
+        "x-mode": "read",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Correction"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/corrections/{correctionId}/decision": {
+      "post": {
+        "operationId": "resolveCorrection",
+        "summary": "Resolve correction",
+        "description": "Decide a pending request once. Cancel or replace via linked reversing adjustments; validate balances, reverse affected credits first, validate replacement allocations and tender, retain frozen closes. Approval alone creates no refund.",
+        "x-requirements": [
+          "CORR-01",
+          "CORR-02",
+          "CORR-03"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /corrections/{correctionId}/decision",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "correctionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "decision": {
+                        "type": "string",
+                        "enum": [
+                          "reject",
+                          "cancel"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "decision",
+                      "reason"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "decision": {
+                        "type": "string",
+                        "enum": [
+                          "replace"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "allocations": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "chargeId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "amountNio": {
+                              "$ref": "#/components/schemas/WholeNio"
+                            }
+                          },
+                          "required": [
+                            "chargeId",
+                            "amountNio"
+                          ]
+                        },
+                        "minItems": 1
+                      },
+                      "tender": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Tender"
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "decision",
+                      "reason",
+                      "allocations",
+                      "tender"
+                    ]
+                  }
+                ]
+              },
+              "example": {
+                "decision": "cancel",
+                "reason": "Cobro duplicado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Correction"
+                },
+                "example": {
+                  "correctionId": "11111111-1111-4111-8111-111111111111",
+                  "receiptId": "22222222-2222-4222-8222-222222222222",
+                  "requesterId": "11111111-1111-4111-8111-111111111111",
+                  "reason": "Cobro duplicado",
+                  "status": "approved",
+                  "decisionReason": "Verificado",
+                  "adjustmentIds": [
+                    "22222222-2222-4222-8222-222222222222"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/adjustments/{adjustmentId}/refunds": {
+      "post": {
+        "operationId": "recordRefund",
+        "summary": "Record refund",
+        "description": "Record actual disbursement against an approved adjustment, validating remaining refundable value. Preserve original currency and method. Revenue already reflects adjustment.",
+        "x-requirements": [
+          "CORR-03",
+          "REPORT-01"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /adjustments/{adjustmentId}/refunds",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "adjustmentId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "currency": {
+                    "type": "string",
+                    "enum": [
+                      "NIO",
+                      "USD"
+                    ]
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^(?!0+(\\.0+)?$)(0|[1-9][0-9]{0,13})(\\.[0-9]{1,2})?$"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "cash",
+                      "transfer"
+                    ]
+                  }
+                },
+                "required": [
+                  "currency",
+                  "amount",
+                  "method"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "currency": {
+                          "const": "NIO"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "amount": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "refundId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "refundId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "operationId": "readSettings",
+        "summary": "Read settings",
+        "description": "Read active lot settings and all category prices.",
+        "x-requirements": [
+          "PAY-02",
+          "PAY-06",
+          "ROOF-02",
+          "SHIFT-03"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "GET /settings",
+        "x-mode": "read",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotSettings"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong opaque version of the displayed resource."
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      },
+      "put": {
+        "operationId": "configureLot",
+        "summary": "Configure lot",
+        "description": "Replace reviewed settings; require one tariff per distinct category. Reject capacity below current occupancy. Preserve prior transaction prices and rates. Require a fresh review after a concurrent settings change.",
+        "x-requirements": [
+          "PAY-02",
+          "PAY-05",
+          "PAY-06",
+          "ROOF-02",
+          "ROOF-05",
+          "SHIFT-03"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /settings",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Strong ETag returned when opening the edit form. Compare after checking for an identical committed replay."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LotSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
+          "412": {
+            "description": "A newer edit exists. Reload and review the current fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "stale_version"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/history": {
+      "get": {
+        "operationId": "searchHistory",
+        "summary": "Search history",
+        "description": "Use identical optional normalized plate and Managua local date filters [from, until); reject reversed dates. Return matching movements and related collections with historical vehicle context. Include cancellation decisions and actual disbursements, even when recorded after a shift has closed.",
+        "x-requirements": [
+          "REPORT-02",
+          "REPORT-03"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "GET /reports/history",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "plate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "movements": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MovementRow"
+                      }
+                    },
+                    "collections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "receipt": {
+                            "$ref": "#/components/schemas/Receipt"
+                          },
+                          "vehicleId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "plateOrStatus": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "moto",
+                              "sedan",
+                              "camioneta",
+                              "liviano",
+                              "grande"
+                            ]
+                          },
+                          "service": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "status": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "receipt",
+                          "vehicleId",
+                          "plateOrStatus",
+                          "category",
+                          "service",
+                          "status"
+                        ]
+                      }
+                    },
+                    "corrections": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Correction"
+                      }
+                    },
+                    "adjustments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "adjustmentId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "correctionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "chargeId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "recordedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "deltaNio": {
+                            "type": "string",
+                            "pattern": "^-?[0-9]+$"
+                          }
+                        },
+                        "required": [
+                          "adjustmentId",
+                          "correctionId",
+                          "chargeId",
+                          "recordedAt",
+                          "deltaNio"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "refunds": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "adjustmentId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "recordedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "method": {
+                            "enum": [
+                              "cash",
+                              "transfer"
+                            ]
+                          },
+                          "currency": {
+                            "enum": [
+                              "NIO",
+                              "USD"
+                            ]
+                          },
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^[0-9]+(\\.[0-9]{1,2})?$"
+                          }
+                        },
+                        "required": [
+                          "adjustmentId",
+                          "recordedAt",
+                          "method",
+                          "currency",
+                          "amount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "movements",
+                    "collections",
+                    "corrections",
+                    "adjustments",
+                    "refunds"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/reports/revenue": {
+      "get": {
+        "operationId": "revenueReport",
+        "summary": "Revenue report",
+        "description": "Count distinct ordinary entering vehicles; exclude paper-only revenue. Separate administrator receipts, original collections, signed adjustments, actual refunds by currency and net. Refunds never reduce adjusted revenue a second time.",
+        "x-requirements": [
+          "REPORT-01",
+          "SHIFT-05",
+          "CORR-03"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "GET /reports/revenue",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "uniqueVehicles": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "collectionsNio": {
+                      "$ref": "#/components/schemas/WholeNio"
+                    },
+                    "administratorCollectionsNio": {
+                      "$ref": "#/components/schemas/WholeNio"
+                    },
+                    "adjustmentsNio": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$"
+                    },
+                    "netNio": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$"
+                    },
+                    "refundsNio": {
+                      "$ref": "#/components/schemas/WholeNio"
+                    },
+                    "refundsUsd": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(\\.[0-9]{1,2})?$"
+                    },
+                    "expiringOrExpired": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "subscriptionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "expiring",
+                              "expired"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "subscriptionId",
+                          "expiresAt",
+                          "status"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "uniqueVehicles",
+                    "collectionsNio",
+                    "administratorCollectionsNio",
+                    "adjustmentsNio",
+                    "netNio",
+                    "refundsNio",
+                    "refundsUsd",
+                    "expiringOrExpired"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/reports/history.xlsx": {
+      "get": {
+        "operationId": "exportHistory",
+        "summary": "Export history",
+        "description": "Use identical optional normalized plate and Managua local date filters [from, until); reject reversed dates. Export Movements and Collections sheets with historical timestamp, vehicle, category, actor, service and status; collection rows include tender, rate, change, shift and correction references. Exclude phone and cédula.",
+        "x-requirements": [
+          "REPORT-03",
+          "OPS-05"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "GET /reports/history.xlsx",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "plate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filtered Excel workbook.",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/backups": {
+      "get": {
+        "operationId": "backupStatus",
+        "summary": "Backup status",
+        "description": "Show last successful local timestamp, current run, completed local and verified host-USB recovery sources and separate USB outcome. Scheduler runs independently of HTTP.",
+        "x-requirements": [
+          "BACKUP-01",
+          "BACKUP-02",
+          "BACKUP-03",
+          "BACKUP-04"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "GET /backups",
+        "x-mode": "read",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "lastSuccessAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "localStatus": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "running",
+                        "failed",
+                        "success"
+                      ]
+                    },
+                    "usbStatus": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "running",
+                        "failed",
+                        "success"
+                      ]
+                    },
+                    "failureReason": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "snapshots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "snapshotId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "local",
+                              "usb"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "snapshotId",
+                          "createdAt",
+                          "source"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "lastSuccessAt",
+                    "localStatus",
+                    "usbStatus",
+                    "snapshots"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/backups/{snapshotId}/usb-exports": {
+      "post": {
+        "operationId": "copyBackupToUsb",
+        "summary": "Copy backup to usb",
+        "description": "Copy a completed own-lot snapshot to host-selected USB. Verify digest before success; preserve source on failure. Service controls destination.",
+        "x-requirements": [
+          "BACKUP-03",
+          "BACKUP-04",
+          "TEN-06"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /backups/{snapshotId}/usb-exports",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snapshotId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "exportId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "exportId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/backups/{snapshotId}/restorations": {
+      "post": {
+        "operationId": "restoreSnapshot",
+        "summary": "Restore snapshot",
+        "description": "Confirm snapshot ID matches path and user accepted data loss. Under maintenance stop lot writes, validate staged snapshot, replace only this lot atomically, revoke restored sessions, verify and record outcome in external host journal. Preserve other lots. Repeated request cannot restore twice; after reauthentication retrieve journal status. Resubmit only after checking journal status. The maintenance service serializes duplicate keys, persists the key before replacement, and resolves interrupted runs before reopening.",
+        "x-requirements": [
+          "BACKUP-02",
+          "BACKUP-04",
+          "OPS-03",
+          "TEN-06"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "POST /backups/{snapshotId}/restorations",
+        "x-mode": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snapshotId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          },
+          {
+            "$ref": "#/components/parameters/RequestId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "confirmedSnapshotId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "acceptLossSinceSnapshot": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "confirmedSnapshotId",
+                  "acceptLossSinceSnapshot"
+                ]
+              },
+              "example": {
+                "confirmedSnapshotId": "11111111-1111-4111-8111-111111111111",
+                "acceptLossSinceSnapshot": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "restorationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "restorationId"
+                  ]
+                },
+                "example": {
+                  "restorationId": "22222222-2222-4222-8222-222222222222"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/backups/restorations": {
+      "get": {
+        "operationId": "restoreStatus",
+        "summary": "Restore status",
+        "description": "Read lot-scoped external recovery journal, including failures and last verified completion, after reauthentication.",
+        "x-requirements": [
+          "OPS-03",
+          "BACKUP-03"
+        ],
+        "x-roles": [
+          "admin"
+        ],
+        "x-page": "GET /backups/restorations",
+        "x-mode": "read",
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "restorationId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "snapshotId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "running",
+                          "failed",
+                          "success"
+                        ]
+                      },
+                      "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "details": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "restorationId",
+                      "snapshotId",
+                      "status",
+                      "startedAt"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/operations/{requestId}": {
+      "get": {
+        "operationId": "operationResult",
+        "summary": "Operation result",
+        "description": "Find a committed result only for current lot and actor. Reauthorize its objects. Missing or rolled-back result returns 404; retry the original command with identical key and input when uncertain. Return identifiers only; recovery never reveals credentials. For restore, consult the host journal outside restored data using the same actor and request key.",
+        "x-requirements": [
+          "QUAL-02",
+          "QUAL-03",
+          "SEC-04"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "GET /operations/{requestId}",
+        "x-mode": "read",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "operationId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "recordedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "resources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "operationId",
+                    "requestId",
+                    "recordedAt",
+                    "resources"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/api/payments/change-preview": {
+      "post": {
+        "operationId": "previewTender",
+        "summary": "Calculate mixed tender and change",
+        "description": "Resolve an active daily, exit or subscription quote bound to this account and lot. Use the current configured exchange rate, combine all components in full precision and round final change to whole NIO once, halves upward. Return any outstanding balance for insufficient tender. This preview records no money. Confirmation recomputes all values.",
+        "x-requirements": [
+          "PAY-01",
+          "PAY-02",
+          "PAY-03",
+          "PAY-04",
+          "QUAL-04"
+        ],
+        "x-roles": [
+          "admin",
+          "operator"
+        ],
+        "x-page": "POST /payments/change-preview",
+        "x-mode": "preview",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/Csrf"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quoteToken": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "tender": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/Tender"
+                    }
+                  }
+                },
+                "required": [
+                  "quoteToken",
+                  "tender"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "quoteToken": "example-daily",
+                "tender": [
+                  {
+                    "method": "cash",
+                    "currency": "USD",
+                    "amount": "1.00"
+                  },
+                  {
+                    "method": "cash",
+                    "currency": "NIO",
+                    "amount": "10"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "serviceNio": {
+                      "$ref": "#/components/schemas/WholeNio"
+                    },
+                    "convertedTenderNio": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+(\\.[0-9]{1,10})?$"
+                    },
+                    "outstandingNio": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+(\\.[0-9]{1,10})?$"
+                    },
+                    "changeNio": {
+                      "$ref": "#/components/schemas/WholeNio"
+                    },
+                    "roundingDeltaNio": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+(\\.[0-9]{1,10})?$"
+                    }
+                  },
+                  "required": [
+                    "serviceNio",
+                    "convertedTenderNio",
+                    "outstandingNio",
+                    "changeNio",
+                    "roundingDeltaNio"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "serviceNio": "40",
+                  "convertedTenderNio": "46.62443",
+                  "outstandingNio": "0",
+                  "changeNio": "7",
+                  "roundingDeltaNio": "0.37557"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "parking_session",
+        "description": "Opaque session token with Secure, HttpOnly and SameSite=Strict attributes."
+      }
+    },
+    "schemas": {
+      "DailyQuoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "vehicleId"
+        ]
+      },
+      "DailyQuote": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quoteToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "amountDueNio": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "nioPerUsd": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,8})?$"
+          },
+          "coverageRule": {
+            "type": "string",
+            "enum": [
+              "24_hours_from_entry",
+              "next_1100_managua"
+            ]
+          }
+        },
+        "required": [
+          "vehicleId",
+          "quoteToken",
+          "amountDueNio",
+          "nioPerUsd",
+          "coverageRule"
+        ]
+      },
+      "Tender": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "transfer"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "NIO",
+              "USD"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(?!0+(\\.0+)?$)(0|[1-9][0-9]{0,13})(\\.[0-9]{1,2})?$"
+          },
+          "bank": {
+            "type": "string",
+            "enum": [
+              "BAC",
+              "Lafise"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "currency",
+          "amount"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "method": {
+                  "const": "transfer"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "bank"
+              ]
+            },
+            "else": {
+              "properties": {
+                "bank": false,
+                "reference": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "currency": {
+                  "const": "NIO"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ConfirmDailyAdmission": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quoteToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tender": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Tender"
+            }
+          }
+        },
+        "required": [
+          "vehicleId",
+          "quoteToken",
+          "tender"
+        ]
+      },
+      "AdmissionResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "visitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "visitId",
+          "receiptId"
+        ]
+      },
+      "Conflict": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "const": "quote_changed"
+              },
+              "revisedQuote": {
+                "$ref": "#/components/schemas/DailyQuote"
+              }
+            },
+            "required": [
+              "code",
+              "revisedQuote"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "admission_ineligible",
+                  "shift_required",
+                  "idempotency_mismatch"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "Credentials": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "login",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "login": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "operator"
+            ]
+          },
+          "passwordChangeRequired": {
+            "type": "boolean"
+          },
+          "csrfToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "accountId",
+          "login",
+          "role",
+          "passwordChangeRequired",
+          "csrfToken"
+        ],
+        "additionalProperties": false
+      },
+      "PasswordChange": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1,
+            "writeOnly": true
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 15,
+            "writeOnly": true,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "additionalProperties": false
+      },
+      "WholeNio": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)$"
+      },
+      "VehicleDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "driver": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "moto",
+              "sedan",
+              "camioneta",
+              "liviano",
+              "grande"
+            ]
+          },
+          "plateStatus": {
+            "type": "string",
+            "enum": [
+              "plated",
+              "none",
+              "pending"
+            ]
+          },
+          "plate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cedula": {
+            "type": "string",
+            "minLength": 1
+          },
+          "color": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "make": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "driver",
+          "category",
+          "plateStatus"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "plateStatus": {
+                  "const": "plated"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "plate"
+              ]
+            },
+            "else": {
+              "required": [
+                "cedula",
+                "color",
+                "description",
+                "make"
+              ],
+              "properties": {
+                "plate": false
+              }
+            }
+          }
+        ]
+      },
+      "VehicleRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "details": {
+            "$ref": "#/components/schemas/VehicleDetails"
+          }
+        },
+        "required": [
+          "vehicleId",
+          "details"
+        ]
+      },
+      "Presence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "general",
+              "covered"
+            ]
+          },
+          "billing": {
+            "type": "string",
+            "enum": [
+              "ordinary",
+              "paper"
+            ]
+          },
+          "visitId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amountDueNio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WholeNio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "vehicleId",
+          "area",
+          "billing",
+          "visitId",
+          "expiresAt",
+          "amountDueNio"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "billing": {
+                  "const": "paper"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visitId": {
+                  "type": "null"
+                },
+                "amountDueNio": {
+                  "type": "null"
+                },
+                "expiresAt": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "visitId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Subscription": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vehicleIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "plan": {
+                  "type": "string",
+                  "enum": [
+                    "weekly",
+                    "monthly_general",
+                    "monthly_covered"
+                  ]
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "priceNio": {
+                  "$ref": "#/components/schemas/WholeNio"
+                }
+              },
+              "required": [
+                "plan",
+                "start",
+                "end",
+                "priceNio"
+              ]
+            }
+          }
+        },
+        "required": [
+          "subscriptionId",
+          "vehicleIds",
+          "periods"
+        ]
+      },
+      "LotSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "coveredCapacity": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nioPerUsd": {
+            "type": "string",
+            "pattern": "^(?!0+(\\.0+)?$)[0-9]{1,7}(\\.[0-9]{1,8})?$"
+          },
+          "changeFundNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "monthlyGeneralNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "monthlyCoveredNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "tariffs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "moto",
+                    "sedan",
+                    "camioneta",
+                    "liviano",
+                    "grande"
+                  ]
+                },
+                "dailyNio": {
+                  "$ref": "#/components/schemas/WholeNio"
+                },
+                "weeklyNio": {
+                  "$ref": "#/components/schemas/WholeNio"
+                }
+              },
+              "required": [
+                "category",
+                "dailyNio",
+                "weeklyNio"
+              ]
+            },
+            "minItems": 5,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "coveredCapacity",
+          "nioPerUsd",
+          "changeFundNio",
+          "monthlyGeneralNio",
+          "monthlyCoveredNio",
+          "tariffs"
+        ]
+      },
+      "Shift": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operatorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduledStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scheduledEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "shiftId",
+          "operatorId",
+          "scheduledStart",
+          "scheduledEnd",
+          "openedAt",
+          "closedAt"
+        ]
+      },
+      "ShiftTotals": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cashNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "cashUsd": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,2})?$"
+          },
+          "transferNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "transferUsd": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,2})?$"
+          },
+          "changeNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "fundNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          }
+        },
+        "required": [
+          "cashNio",
+          "cashUsd",
+          "transferNio",
+          "transferUsd",
+          "changeNio",
+          "fundNio"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "serviceNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "nioPerUsd": {
+            "type": "string",
+            "pattern": "^(?!0+(\\.0+)?$)[0-9]{1,7}(\\.[0-9]{1,8})?$"
+          },
+          "changeNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "tender": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tender"
+            },
+            "minItems": 1
+          },
+          "chargeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          },
+          "correctionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "allocations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "chargeId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "amountNio": {
+                  "$ref": "#/components/schemas/WholeNio"
+                }
+              },
+              "required": [
+                "chargeId",
+                "amountNio"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "receiptId",
+          "actorId",
+          "shiftId",
+          "receivedAt",
+          "serviceNio",
+          "nioPerUsd",
+          "changeNio",
+          "tender",
+          "chargeIds",
+          "correctionIds",
+          "allocations"
+        ]
+      },
+      "SettlementQuote": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quoteToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "amountDueNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "nioPerUsd": {
+            "type": "string",
+            "pattern": "^(?!0+(\\.0+)?$)[0-9]{1,7}(\\.[0-9]{1,8})?$"
+          },
+          "creditNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "overstayAlternativeNio": {
+            "$ref": "#/components/schemas/WholeNio"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "quoteToken",
+          "amountDueNio",
+          "nioPerUsd",
+          "creditNio",
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "Correction": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "correctionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requesterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "decisionReason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "replacementReceiptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adjustmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "correctionId",
+          "receiptId",
+          "requesterId",
+          "reason",
+          "status",
+          "adjustmentIds"
+        ]
+      },
+      "MovementRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plateOrStatus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "moto",
+              "sedan",
+              "camioneta",
+              "liviano",
+              "grande"
+            ]
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "service": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "entry",
+              "exit",
+              "move",
+              "reconcile",
+              "paper_departure"
+            ]
+          }
+        },
+        "required": [
+          "eventId",
+          "vehicleId",
+          "plateOrStatus",
+          "category",
+          "actorId",
+          "recordedAt",
+          "service",
+          "status"
+        ]
+      }
+    },
+    "parameters": {
+      "Origin": {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Exact trusted application origin. Reject missing, null or untrusted origins."
+      },
+      "Csrf": {
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Session-bound CSRF token."
+      },
+      "RequestId": {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "Generate once per intended confirmation and retain across retries."
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Malformed input.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Session missing, expired or revoked.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Role, session restriction, origin or CSRF check denied.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "No visible object in the authorized scope.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "Command conflicts with current state, reviewed terms or prior request key. No new business effects.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error422": {
+        "description": "Business input is invalid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "Maintenance or service unavailable. Preserve the request key on uncertain writes.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
