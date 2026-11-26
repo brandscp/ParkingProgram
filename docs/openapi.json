@@ -3,7 +3,7 @@
   "info": {
     "title": "ParkingProgram API",
     "version": "1.0.0",
-    "description": "M4 contract baseline. The session supplies actor, role and lot. x-page maps a page or form to the shared operation. x-mode command requires a request key scoped to lot and actor. Check recorded command and canonical input under the write lock before live state; matching replays recover the committed result under current permissions, changed payload returns 409. Monetary inputs use decimal strings. Require the operator’s own open shift for all collections; administrator collections carry administrator attribution. Restricted sessions permit only session lookup, own-password change and logout. See architecture.md and m4-review.md for shared HTTP rules."
+    "description": "The session supplies actor, role and lot. x-page maps a page or form to the shared operation. x-mode command requires a request key scoped to lot and actor. Check recorded command and canonical input under the write lock before live state. Matching replays recover the committed result under current permissions. Changed payload returns 409. A recorded command removed by a lot restore returns 409 operation_removed_by_restore and requires reconciliation before a new command. Ordinary lot operations return 503 during a restore. Monetary inputs use decimal strings. Require the operator’s own open shift for all collections. Administrator collections carry administrator attribution. Restricted sessions permit only session lookup, own-password change and logout. See architecture.md, m4-review.md and windows-recovery.md for shared HTTP and recovery rules."
   },
   "security": [
     {
@@ -132,6 +132,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "x-requirements": [
@@ -312,6 +315,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
           }
         },
         "x-requirements": [
@@ -4730,7 +4736,7 @@
       "post": {
         "operationId": "copyBackupToUsb",
         "summary": "Copy backup to usb",
-        "description": "Copy a completed own-lot snapshot to host-selected USB. Verify digest before success; preserve source on failure. Service controls destination.",
+        "description": "Copy a completed own-lot snapshot to host-selected USB. Verify digest before success and preserve source on failure. Service controls destination. Keep the request identity and verified result in the host journal. Recover a lost response by the original key.",
         "x-requirements": [
           "BACKUP-03",
           "BACKUP-04",
@@ -5001,7 +5007,7 @@
       "get": {
         "operationId": "operationResult",
         "summary": "Operation result",
-        "description": "Find a committed result only for current lot and actor. Reauthorize its objects. Missing or rolled-back result returns 404; retry the original command with identical key and input when uncertain. Return identifiers only; recovery never reveals credentials. For restore, consult the host journal outside restored data using the same actor and request key.",
+        "description": "Find a committed result only for current lot and actor. Reauthorize its objects. A known result removed by a lot restore returns 409 operation_removed_by_restore. Reconcile with the administrator before a new command. If no result is visible, retry an uncertain command using identical key and input. Return identifiers only. For USB copy and restore, consult the host journal outside restored data using the same actor and request key.",
         "x-requirements": [
           "QUAL-02",
           "QUAL-03",
@@ -5088,6 +5094,25 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "description": "The committed result was removed by a lot restore. Reconciliation is required before a new command.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "const": "operation_removed_by_restore"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
           },
           "503": {
             "$ref": "#/components/responses/Error503"
@@ -5443,7 +5468,8 @@
                 "enum": [
                   "admission_ineligible",
                   "shift_required",
-                  "idempotency_mismatch"
+                  "idempotency_mismatch",
+                  "operation_removed_by_restore"
                 ]
               }
             },
