@@ -1,5 +1,7 @@
 # Dependency RFC and compatibility evidence
 
+<!-- Records the M4 package selection, lockfile, and CVE audit for argon2, express, ejs, and pg. -->
+
 M4 design review, 2026-11-22. This isolated manifest and lockfile reproduce the
 reviewed tree before application implementation. Reuse the lock when creating
 the application manifest. Review changes and rerun the audit whenever the tree

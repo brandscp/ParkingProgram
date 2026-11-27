@@ -1,5 +1,7 @@
 # M4 API design review · 2026-11-24
 
+<!-- Summarizes the 50-operation OpenAPI baseline, presentation priorities, and shared HTML/REST rules. -->
+
 The [OpenAPI baseline](openapi.json) describes 50 operations. Each operation
 records its role, requirements, page/form route, inputs, outcomes and retry
 mode. The contract and the [implementation constitution](../AGENTS.md) govern

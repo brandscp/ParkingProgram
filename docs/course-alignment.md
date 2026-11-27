@@ -1,5 +1,7 @@
 # Client product and COP3851 course alignment
 
+<!-- Maps COP3851 rubric requirements and evidence to the client product scope. -->
+
 ## Purpose and authority
 
 The [implementation roadmap](../ROADMAP.md) orders the runnable parking workflow

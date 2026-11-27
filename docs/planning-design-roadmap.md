@@ -1,5 +1,7 @@
 # Planning and design roadmap
 
+<!-- Tracks solo design milestones M1–M7 and completion checks before implementation handoff. -->
+
 Version 0.3 - 2026-11-26. Owner: Brandon, working alone through planning and
 design. His partner joins during implementation. No dates or effort estimates
 are committed; use the completion checks below to track progress.

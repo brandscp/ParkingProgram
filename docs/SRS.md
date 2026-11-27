@@ -1,5 +1,7 @@
 # Software Requirements Specification
 
+<!-- System behavior, tenant isolation, failure handling, and requirement-to-test trace supplementing the PRD. -->
+
 Version 0.3 - M7 handoff, 2026-11-26. Planning and design owner: Brandon.
 Implementation and verification follow the [roadmap](../ROADMAP.md).
 

@@ -1,5 +1,7 @@
 # Physical database design
 
+<!-- Explains the tenant-scoped 3NF entity model, relationships, and transaction rules behind db/migrations. -->
+
 The numbered [PostgreSQL migrations](../db/migrations/) are the physical schema and column dictionary. The diagrams below explain business relationships. Every operational relationship also includes the tenant key in SQL.
 
 Mermaid notation: `||` exactly one, `o|` zero or one, `o{` zero or many, `|{`

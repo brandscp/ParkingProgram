@@ -1,5 +1,7 @@
 # Product Requirements Document
 
+<!-- Canonical client business rules, billing logic, roles, and acceptance criteria for the parking system. -->
+
 ## 1. Purpose and status
 
 The Diriamba parking system will replace routine paper tracking of vehicles,
