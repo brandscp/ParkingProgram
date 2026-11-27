@@ -6,7 +6,7 @@
 
 [PRD](PRD.md) controls behavior and scope. [Architecture](architecture.md)
 controls technical design. This file controls UI direction and the Stitch handoff.
-Screens have not been generated or approved yet.
+M5 starts with the [operator entry workflow](design/m5-operator-entry.md), which records draft screens and their operation mappings for review.
 
 Implementation target: Express-rendered HTML/CSS templates and browser JavaScript
 for interactions. EJS is the selected template engine. Review screens against the full PRD and use the course-alignment priorities for the earlier presentation.
@@ -77,6 +77,14 @@ Start wireframes with: vehicle search → coverage/quote → payment when needed
 confirmed entry. Then cover exit with overstay, subscription renewal, and corrections.
 Show covered-space availability as informational until admission is committed.
 
+After opening or returning to a shift, focus plate search on the operations page.
+The landing state has no parked-vehicle list. Search also accepts cédula and shows
+matching vehicles as the operator types. Keep the selected vehicle, coverage or
+quote, amount due and payment controls visible in the same workspace. Use an inline
+confirmation state after the server confirms the entry. The parking desk monitor
+resolution is unknown. Draft for a standard desktop browser and let the panels
+stack on narrower desktop windows.
+
 ## Stitch handoff
 
 Use Stitch MCP for screen design. Pass this brief and relevant PRD requirements
@@ -103,12 +111,11 @@ JavaScript, accessibility, safe output escaping, and behavior before application
 integration. React/TypeScript output is not application-ready for this stack.
 All shipped assets must work without Internet.
 
-## Remaining UI deliverables
+## M5 review
 
-- Review the identification mark and provisional application label.
-- Finalize semantic colors, focus/error states, density and reusable components.
-- Generate and review initial screens through Stitch MCP.
-- Cover remaining workflows and map screens to PRD acceptance criteria.
+The [workflow review](design/m5-review.md) links the desktop wireframes, exceptional states, acceptance walkthrough and M4 operation mappings. The later wireframes are standalone HTML for offline review. Stitch was unavailable during this pass. Brandon's visual sign-off remains pending, including the provisional name and P mark.
+
+For the review layouts use white panels, 16 px Segoe UI, 8 px corners and visible blue keyboard focus. Status messages pair text with dark green (#166534), amber (#78350F) or red (#991B1B) on a pale background. Mockups use synthetic values. Verify the implemented controls and layouts on the Windows clients.
 
 ## Confirmed outage interface behavior
 

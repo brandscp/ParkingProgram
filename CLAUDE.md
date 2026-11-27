@@ -8,4 +8,6 @@ Bind every database value through pg parameters. Use fixed SQL statements and al
 
 Store Argon2id password hashes and opaque session-token digests. Use HTTPS and host-only Secure, HttpOnly, SameSite=Strict cookies. Check trusted origins and session-bound CSRF tokens on authenticated changes. Apply input validation, rate limits, security headers and safe error handling. Keep credentials, tokens, and personal data out of diagnostic logs. Escape user text in HTML.
 
+Add schema changes as new numbered, atomic migrations. Follow the [README migration workflow](README.md#add-a-migration) and verify the upgrade and fresh setup before generating affected controllers.
+
 Document and audit new backend dependencies before adoption. Use synthetic lot and account data for verification. Keep design evidence, runtime test results and Windows recovery results separately identifiable.

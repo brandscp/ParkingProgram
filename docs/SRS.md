@@ -1,7 +1,7 @@
 # Software Requirements Specification
 
-Version 0.2 - review draft, 2026-11-21. Planning and design owner: Brandon. This
-draft does not establish design approval, implementation, or test results.
+Version 0.3 - M7 handoff, 2026-11-26. Planning and design owner: Brandon.
+Implementation and verification follow the [roadmap](../ROADMAP.md).
 
 ## 1. Purpose, scope, and authority
 
@@ -113,114 +113,113 @@ satisfied.
 
 ## 4. Functional coverage and verification trace
 
-All PRD requirements remain binding by reference. Each row below identifies
-planned design work and a verification focus, not a completed design or executed
-test. The PRD text remains the complete expected behavior, including details not
-repeated in the short verification focus. M7 must attach concrete API operation
-IDs, reviewed screens, and specific planned test cases once the design artifacts
-exist. Executing those tests remains implementation/validation work.
+All PRD requirements remain binding by reference. Each row pairs a verification
+focus with planned cases in the [verification plan](verification-plan.md#planned-cases).
+Follow those cases for concrete OpenAPI operation IDs, reviewed M5 screens and
+expected outcomes. The PRD text remains the complete expected behavior.
+Execution and runtime evidence follow implementation.
 
 ### Individual client requirement trace
 
 Design destinations: **A** = [architecture](architecture.md), **D** =
 [database](database.md), **UI** = [interface design](design.md).
 
-| PRD ID    | Planned design destination / related SRS              | Verification focus (planned)                                                                                                     |
-| --------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| AUTH-01   | A accounts; D users/actors; SEC-01/02                 | Three individual accounts; attributed movements, collections and corrections.                                                    |
-| AUTH-02   | A permission matrix; UI operator workflows; SEC-01    | Allowed operator actions, necessary details, alerts and own shift summary.                                                       |
-| AUTH-03   | A object permissions; SEC-01/04                       | Deny earlier-day revenue, tariff changes, database export and direct collection edits.                                           |
-| AUTH-04   | A permission matrix; UI administration; SEC-01        | Administrator's listed operations, configuration, history, reporting and exports.                                                |
-| AUTH-05   | A shared authorization; SEC-01; SYS-09                | Direct page/API denial; neither role can override unpaid checkout (AC-04).                                                       |
-| VEH-01    | D vehicle identity; UI lookup                         | Stable identity and explicit plate states, including unplated vehicles (AC-06).                                                  |
-| VEH-02    | D validation/uniqueness; UI forms; TEN-04             | Required/conditional fields, optional phone, normalized duplicate plates and foreign formats.                                    |
-| VEH-03    | D historical associations; UI lookup                  | Distinguish unplated vehicles; plate assignment preserves history and coverage (AC-06).                                          |
-| VEH-04    | D search; UI autocomplete; TEN-03                     | Partial plate/cédula search; select intended vehicle among multiple matches.                                                     |
-| VEH-05    | D categories; UI forms                                | All five PRD categories available.                                                                                               |
-| PARK-01   | D visits/presence; SYS-02/03                          | Entry persists until exit; concurrent duplicate active visits rejected.                                                          |
-| PARK-02   | A admission; UI payment; SYS-01/02                    | Uncovered entry paid; valid subscription/reentry adds no charge.                                                                 |
-| PARK-03   | A billing; D coverage; SYS-06/07                      | Daytime entry price and coverage, including boundary instants (AC-02/03).                                                        |
-| PARK-04   | A billing; D coverage; SYS-06/07                      | Madrugada charge and next-11:00 expiration (AC-01/03).                                                                           |
-| PARK-05   | A billing; SYS-06/07                                  | Exact expiration versus started overstay periods; no doubled overstay (AC-01–03).                                                |
-| PARK-06   | A outstanding balance; UI alerts; SYS-06              | Overstay alert and displayed unpaid balance; collect only remaining debt.                                                        |
-| PARK-07   | A checkout; D presence; SYS-09                        | Both roles blocked until paid; rejection preserves presence (AC-04).                                                             |
-| PARK-08   | D stable identity/reusable coverage; UI lookup        | Free reentry across midnight without extending coverage, including without a plate (AC-05/06).                                   |
-| PARK-09   | A reconciliation; D presence events; UI admin; SYS-09 | Physical-current-state correction, attribution, constraints and preserved history (AC-18).                                       |
-| PARK-10   | A paper-ledger departure; D events; UI admin; SYS-09  | Unknown billing displayed, admin attestation required; no invented visit/revenue; ordinary later entry.                          |
-| SUB-01    | A periods; D subscription periods; SYS-07             | Weekly/monthly PRD durations and local-time validity from payment.                                                               |
-| SUB-02    | D effective links/constraints; SYS-03                 | Two-vehicle limit, one inside, no overlapping subscriptions; concurrency (AC-09).                                                |
-| SUB-03    | A permissions/collection; D shifts; SEC-01            | Both roles can collect new/renewal payments; operator shift attribution.                                                         |
-| SUB-04    | A renewal; D periods; SYS-07                          | Early renewal preserves remaining validity (AC-07).                                                                              |
-| SUB-05    | A renewal; D charges; SYS-06                          | Continuous-stay late renewal from old expiration; no overlapping daily charge (AC-07).                                           |
-| SUB-06    | A renewal/credit; D allocations; SYS-06               | Outside-expiry renewal start and current-visit credit; no past-visit credit (AC-08).                                             |
-| SUB-07    | A renewal/credit; UI alternatives; SYS-06             | Long-stay alternatives, scheduled/late plan changes, overlapping credit once and excess-credit correction.                       |
-| SUB-08    | A alert timing; UI subscriptions                      | Alert at exactly 72 hours before expiration, not earlier; expired status at expiration.                                          |
-| SUB-09    | A onboarding; D periods; UI admin                     | Original dates/links retained; operators denied; no collection/revenue.                                                          |
-| ROOF-01   | A covered eligibility; SYS-01                         | Only eligible monthly-covered subscriptions admitted to covered area.                                                            |
-| ROOF-02   | D settings/presence; UI occupancy                     | Initial capacity and administrator edits; occupancy changes on covered entry/exit.                                               |
-| ROOF-03   | A locking; D constraints; SYS-03                      | Concurrent attempts at last covered place cannot exceed capacity (AC-09).                                                        |
-| ROOF-04   | UI covered-subscription purchase                      | Availability condition shown at recording; no reservation implied.                                                               |
-| ROOF-05   | A area changes; D events; UI area choice              | Free general fallback, recorded relocation, continued occupied count after expiry/plan change, unsafe capacity reduction denied. |
-| PAY-01    | A collection; D tender components; UI payment; SYS-06 | Supported cash/transfer combinations, optional reference, manual bank recording.                                                 |
-| PAY-02    | A conversion; D rate snapshot; SYS-06                 | Configured rate controls USD conversion/change; no automatic rate update.                                                        |
-| PAY-03    | A exact arithmetic; D rounding adjustment; SYS-06     | Component precision, single final-change rounding, exact halves upward (AC-10).                                                  |
-| PAY-04    | D collection/components; UI totals; SYS-06            | Service amount, tender, currency/method, rate and change remain distinguishable.                                                 |
-| PAY-05    | D financial snapshots; SYS-06/08                      | Changes to rates/prices preserve past collections/entry tariff; new purchases use current price (AC-10).                         |
-| PAY-06    | A category pricing; D tariffs; SYS-06                 | Independent weekly prices, higher linked category, actual-vehicle overstay and uniform monthly prices.                           |
-| SHIFT-01  | A shift boundaries; SYS-07                            | Day/night defaults use PRD shift boundaries, separately from tariff windows.                                                     |
-| SHIFT-02  | D shift close; UI summary                             | C$ cash, USD cash, transfers and subscription collections separated (AC-11).                                                     |
-| SHIFT-03  | D tenant settings; UI admin/close; TEN-05             | Administrator can configure change fund; closure implies no physical handover.                                                   |
-| SHIFT-04  | A lifecycle/access; D actual times; SEC-01            | Explicit opening/closing, prior unresolved shift, substitutes and full current night-shift access (AC-11).                       |
-| SHIFT-05  | A reports; D attribution; SYS-08                      | Admin collections in separate summary and daily revenue, excluded from operator totals.                                          |
-| CORR-01   | A permission workflow; UI correction; SEC-01          | Mandatory request reason; operator cannot edit; admin-only decision (AC-12).                                                     |
-| CORR-02   | D original/replacement links; SYS-08                  | Original movement, reason, resolution and responsible users preserved (AC-12).                                                   |
-| CORR-03   | D close/adjustment/refund; UI review; SYS-06/08       | Original close, adjustment and corrected total visible; actual refund separate (AC-12).                                          |
-| REPORT-01 | A aggregates/time; UI indicators; SYS-06/07           | Statuses, unique entrants, period collections and net adjustments reconcile without double refund (AC-13).                       |
-| REPORT-02 | A filters/permissions; UI history; TEN-03             | Date/plate movement search; collection and cancellation history visible to admin.                                                |
-| REPORT-03 | A export; D historical context; OPS-05                | Filtered .xlsx opens with Movements/Collections sheets and every PRD column; no default cédula/phone (AC-13).                    |
-| BACKUP-01 | A scheduler/export; UI backup; OPS-02                 | Midnight local snapshot without browser/Internet; optional admin host-USB copy.                                                  |
-| BACKUP-02 | A recovery; D snapshot scope; OPS-03                  | Real restore recovers all specified data as of snapshot (AC-14).                                                                 |
-| BACKUP-03 | A backup outcomes; UI status; OPS-02                  | Last successful snapshot timestamp displayed; failed/incomplete snapshot or USB copy never shown as success.                     |
-| BACKUP-04 | A maintenance/retention; UI confirmation; OPS-02–04   | Admin authorization, stop/confirm restore, retention safety, missed-run catch-up and accepted data loss (AC-14/17).              |
-| QUAL-01   | A Windows/LAN deployment; OPS-01                      | Supported Windows browsers complete ordinary workflows with Internet disconnected (AC-15).                                       |
-| QUAL-02   | A transactions/retries; D constraints; SYS-02–04      | Concurrent/repeated operations preserve every listed invariant (AC-09/16).                                                       |
-| QUAL-03   | A failure/restart; SYS-02/05/08                       | No false success or partial business writes; committed data survives restart (AC-16).                                            |
-| QUAL-04   | A exact money; UI totals; SYS-06                      | Revenue, tender and change displayed separately and reconcile (AC-10/13).                                                        |
-| QUAL-05   | A authorization; SEC-01/03/04; TEN-01–06              | Role/tenant denial through direct page/API access, not just hidden navigation.                                                   |
-| QUAL-06   | A recovery procedure; OPS-03                          | Restore a real snapshot and compare contents; file creation alone fails acceptance (AC-14).                                      |
-| QUAL-07   | UI states/reports/exports                             | Spanish interface, errors, reports and exports; understandable alerts, balances, expiry and failures.                            |
+| PRD ID    | Planned design destination / related SRS              | Verification focus (planned)                                                                                                     | Planned cases |
+| --------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| AUTH-01   | A accounts; D users/actors; SEC-01/02                 | Three individual accounts; attributed movements, collections and corrections.                                                    | V02 |
+| AUTH-02   | A permission matrix; UI operator workflows; SEC-01    | Allowed operator actions, necessary details, alerts and own shift summary.                                                       | V03 |
+| AUTH-03   | A object permissions; SEC-01/04                       | Deny earlier-day revenue, tariff changes, database export and direct collection edits.                                           | V03, V16 |
+| AUTH-04   | A permission matrix; UI administration; SEC-01        | Administrator's listed operations, configuration, history, reporting and exports.                                                | V03, V12 |
+| AUTH-05   | A shared authorization; SEC-01; SYS-09                | Direct page/API denial; neither role can override unpaid checkout (AC-04).                                                       | V03, V07, V18 |
+| VEH-01    | D vehicle identity; UI lookup                         | Stable identity and explicit plate states, including unplated vehicles (AC-06).                                                  | V04 |
+| VEH-02    | D validation/uniqueness; UI forms; TEN-04             | Required/conditional fields, optional phone, normalized duplicate plates and foreign formats.                                    | V04 |
+| VEH-03    | D historical associations; UI lookup                  | Distinguish unplated vehicles; plate assignment preserves history and coverage (AC-06).                                          | V04 |
+| VEH-04    | D search; UI autocomplete; TEN-03                     | Partial plate/cédula search; select intended vehicle among multiple matches.                                                     | V04 |
+| VEH-05    | D categories; UI forms                                | All five PRD categories available.                                                                                               | V04 |
+| PARK-01   | D visits/presence; SYS-02/03                          | Entry persists until exit; concurrent duplicate active visits rejected.                                                          | V05, V15 |
+| PARK-02   | A admission; UI payment; SYS-01/02                    | Uncovered entry paid; valid subscription/reentry adds no charge.                                                                 | V05, V08 |
+| PARK-03   | A billing; D coverage; SYS-06/07                      | Daytime entry price and coverage, including boundary instants (AC-02/03).                                                        | V05 |
+| PARK-04   | A billing; D coverage; SYS-06/07                      | Madrugada charge and next-11:00 expiration (AC-01/03).                                                                           | V05 |
+| PARK-05   | A billing; SYS-06/07                                  | Exact expiration versus started overstay periods; no doubled overstay (AC-01–03).                                                | V07 |
+| PARK-06   | A outstanding balance; UI alerts; SYS-06              | Overstay alert and displayed unpaid balance; collect only remaining debt.                                                        | V07 |
+| PARK-07   | A checkout; D presence; SYS-09                        | Both roles blocked until paid; rejection preserves presence (AC-04).                                                             | V07 |
+| PARK-08   | D stable identity/reusable coverage; UI lookup        | Free reentry across midnight without extending coverage, including without a plate (AC-05/06).                                   | V08 |
+| PARK-09   | A reconciliation; D presence events; UI admin; SYS-09 | Physical-current-state correction, attribution, constraints and preserved history (AC-18).                                       | V18 |
+| PARK-10   | A paper-ledger departure; D events; UI admin; SYS-09  | Unknown billing displayed, admin attestation required; no invented visit/revenue; ordinary later entry.                          | V18 |
+| SUB-01    | A periods; D subscription periods; SYS-07             | Weekly/monthly PRD durations and local-time validity from payment.                                                               | V13 |
+| SUB-02    | D effective links/constraints; SYS-03                 | Two-vehicle limit, one inside, no overlapping subscriptions; concurrency (AC-09).                                                | V13, V15 |
+| SUB-03    | A permissions/collection; D shifts; SEC-01            | Both roles can collect new/renewal payments; operator shift attribution.                                                         | V13 |
+| SUB-04    | A renewal; D periods; SYS-07                          | Early renewal preserves remaining validity (AC-07).                                                                              | V14 |
+| SUB-05    | A renewal; D charges; SYS-06                          | Continuous-stay late renewal from old expiration; no overlapping daily charge (AC-07).                                           | V14 |
+| SUB-06    | A renewal/credit; D allocations; SYS-06               | Outside-expiry renewal start and current-visit credit; no past-visit credit (AC-08).                                             | V14 |
+| SUB-07    | A renewal/credit; UI alternatives; SYS-06             | Long-stay alternatives, scheduled/late plan changes, overlapping credit once and excess-credit correction.                       | V14 |
+| SUB-08    | A alert timing; UI subscriptions                      | Alert at exactly 72 hours before expiration, not earlier; expired status at expiration.                                          | V13 |
+| SUB-09    | A onboarding; D periods; UI admin                     | Original dates/links retained; operators denied; no collection/revenue.                                                          | V13 |
+| ROOF-01   | A covered eligibility; SYS-01                         | Only eligible monthly-covered subscriptions admitted to covered area.                                                            | V13 |
+| ROOF-02   | D settings/presence; UI occupancy                     | Initial capacity and administrator edits; occupancy changes on covered entry/exit.                                               | V12, V13 |
+| ROOF-03   | A locking; D constraints; SYS-03                      | Concurrent attempts at last covered place cannot exceed capacity (AC-09).                                                        | V15 |
+| ROOF-04   | UI covered-subscription purchase                      | Availability condition shown at recording; no reservation implied.                                                               | V13 |
+| ROOF-05   | A area changes; D events; UI area choice              | Free general fallback, recorded relocation, continued occupied count after expiry/plan change, unsafe capacity reduction denied. | V13 |
+| PAY-01    | A collection; D tender components; UI payment; SYS-06 | Supported cash/transfer combinations, optional reference, manual bank recording.                                                 | V06 |
+| PAY-02    | A conversion; D rate snapshot; SYS-06                 | Configured rate controls USD conversion/change; no automatic rate update.                                                        | V06, V12 |
+| PAY-03    | A exact arithmetic; D rounding adjustment; SYS-06     | Component precision, single final-change rounding, exact halves upward (AC-10).                                                  | V06 |
+| PAY-04    | D collection/components; UI totals; SYS-06            | Service amount, tender, currency/method, rate and change remain distinguishable.                                                 | V06 |
+| PAY-05    | D financial snapshots; SYS-06/08                      | Changes to rates/prices preserve past collections/entry tariff; new purchases use current price (AC-10).                         | V06, V12 |
+| PAY-06    | A category pricing; D tariffs; SYS-06                 | Independent weekly prices, higher linked category, actual-vehicle overstay and uniform monthly prices.                           | V06, V13 |
+| SHIFT-01  | A shift boundaries; SYS-07                            | Day/night defaults use PRD shift boundaries, separately from tariff windows.                                                     | V09 |
+| SHIFT-02  | D shift close; UI summary                             | C$ cash, USD cash, transfers and subscription collections separated (AC-11).                                                     | V09 |
+| SHIFT-03  | D tenant settings; UI admin/close; TEN-05             | Administrator can configure change fund; closure implies no physical handover.                                                   | V09, V12 |
+| SHIFT-04  | A lifecycle/access; D actual times; SEC-01            | Explicit opening/closing, prior unresolved shift, substitutes and full current night-shift access (AC-11).                       | V09 |
+| SHIFT-05  | A reports; D attribution; SYS-08                      | Admin collections in separate summary and daily revenue, excluded from operator totals.                                          | V09, V12 |
+| CORR-01   | A permission workflow; UI correction; SEC-01          | Mandatory request reason; operator cannot edit; admin-only decision (AC-12).                                                     | V16 |
+| CORR-02   | D original/replacement links; SYS-08                  | Original movement, reason, resolution and responsible users preserved (AC-12).                                                   | V16 |
+| CORR-03   | D close/adjustment/refund; UI review; SYS-06/08       | Original close, adjustment and corrected total visible; actual refund separate (AC-12).                                          | V16 |
+| REPORT-01 | A aggregates/time; UI indicators; SYS-06/07           | Statuses, unique entrants, period collections and net adjustments reconcile without double refund (AC-13).                       | V12, V17 |
+| REPORT-02 | A filters/permissions; UI history; TEN-03             | Date/plate movement search; collection and cancellation history visible to admin.                                                | V17 |
+| REPORT-03 | A export; D historical context; OPS-05                | Filtered .xlsx opens with Movements/Collections sheets and every PRD column; no default cédula/phone (AC-13).                    | V17 |
+| BACKUP-01 | A scheduler/export; UI backup; OPS-02                 | Midnight local snapshot without browser/Internet; optional admin host-USB copy.                                                  | V20, V21 |
+| BACKUP-02 | A recovery; D snapshot scope; OPS-03                  | Real restore recovers all specified data as of snapshot (AC-14).                                                                 | V21 |
+| BACKUP-03 | A backup outcomes; UI status; OPS-02                  | Last successful snapshot timestamp displayed; failed/incomplete snapshot or USB copy never shown as success.                     | V20, V21 |
+| BACKUP-04 | A maintenance/retention; UI confirmation; OPS-02–04   | Admin authorization, stop/confirm restore, retention safety, missed-run catch-up and accepted data loss (AC-14/17).              | V20, V21 |
+| QUAL-01   | A Windows/LAN deployment; OPS-01                      | Supported Windows browsers complete ordinary workflows with Internet disconnected (AC-15).                                       | V19 |
+| QUAL-02   | A transactions/retries; D constraints; SYS-02–04      | Concurrent/repeated operations preserve every listed invariant (AC-09/16).                                                       | V10, V15 |
+| QUAL-03   | A failure/restart; SYS-02/05/08                       | No false success or partial business writes; committed data survives restart (AC-16).                                            | V10 |
+| QUAL-04   | A exact money; UI totals; SYS-06                      | Revenue, tender and change displayed separately and reconcile (AC-10/13).                                                        | V06 |
+| QUAL-05   | A authorization; SEC-01/03/04; TEN-01–06              | Role/tenant denial through direct page/API access, not just hidden navigation.                                                   | V03, V11 |
+| QUAL-06   | A recovery procedure; OPS-03                          | Restore a real snapshot and compare contents; file creation alone fails acceptance (AC-14).                                      | V21 |
+| QUAL-07   | UI states/reports/exports                             | Spanish interface, errors, reports and exports; understandable alerts, balances, expiry and failures.                            | V22 |
 
 ### Individual SRS verification trace
 
 These are planned checks for supplemental requirements. Client references above
 supply the detailed business expectations. Course evidence remains in section 5.
 
-| SRS ID | Verification focus (planned)                                                                                                                     |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| TEN-01 | Ownership review covers every table/entity and documents shared/system exceptions.                                                               |
-| TEN-02 | TA-01 with altered URL, body, query, form and header tenant input.                                                                               |
-| TEN-03 | TA-01 across reads, writes, aggregates, exports and background job scopes.                                                                       |
-| TEN-04 | TA-02 cross-tenant relationship attempts and TA-03 plate uniqueness.                                                                             |
-| TEN-05 | TA-03 settings/capacity/shift/financial independence; operation identities isolated by tenant.                                                   |
-| TEN-06 | TA-04 snapshot download and restore scope/authority checks.                                                                                      |
-| SEC-01 | AUTH-01–05 and SHIFT-04 role/object matrix tests on pages and API.                                                                               |
-| SEC-02 | Hash/session/cookie configuration review; logout and selected expiry behavior. Review local recovery decision without assuming an email service. |
-| SEC-03 | Input/query checks and running-API CSRF, escaping, origin, header and abuse-limit checks; course red-team logs.                                  |
-| SEC-04 | Denied/not-found responses and logs contain no protected data or credentials.                                                                    |
-| SYS-01 | Tamper with client quotes, role/context flags and stale state; server revalidates.                                                               |
-| SYS-02 | Inject failure at related-write boundaries; no partial business commit or false success.                                                         |
-| SYS-03 | AC-09 plus same-vehicle admission and overlapping-subscription races.                                                                            |
-| SYS-04 | AC-16; repeated identity returns one effect, conflicting payload rejected, isolation maintained.                                                 |
-| SYS-05 | Lose the response after commit; reconcile original result in existing workflow before another collection.                                        |
-| SYS-06 | AC-10/13 plus renewal-credit and correction/refund cases; no duplicated cash/revenue.                                                            |
-| SYS-07 | AC-01–03/08/11/13 plus local-time period boundaries.                                                                                             |
-| SYS-08 | AC-12/16 plus configuration/account changes preserving past attribution and amounts.                                                             |
-| SYS-09 | AC-04/18 and additional PARK-10 acceptance, including denied operator attestation.                                                               |
-| OPS-01 | AC-15 with assets served locally on supported browsers.                                                                                          |
-| OPS-02 | AC-17 plus failed replacement/USB copy and browser-independent execution.                                                                        |
-| OPS-03 | AC-14 plus maintenance authorization, TA-04 and preserved recovery record.                                                                       |
-| OPS-04 | Verify documented snapshot-loss limits and communicated maintenance behavior; no stronger recovery promise.                                      |
-| OPS-05 | AC-13 and REPORT-03 file/column/filter checks plus TA-01 export denial.                                                                          |
+| SRS ID | Verification focus (planned)                                                                                                                     | Planned cases |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| TEN-01 | Ownership review covers every table/entity and documents shared/system exceptions.                                                               | V01 |
+| TEN-02 | TA-01 with altered URL, body, query, form and header tenant input.                                                                               | V03 |
+| TEN-03 | TA-01 across reads, writes, aggregates, exports and background job scopes.                                                                       | V03 |
+| TEN-04 | TA-02 cross-tenant relationship attempts and TA-03 plate uniqueness.                                                                             | V01, V04 |
+| TEN-05 | TA-03 settings/capacity/shift/financial independence; operation identities isolated by tenant.                                                   | V03 |
+| TEN-06 | TA-04 snapshot download and restore scope/authority checks.                                                                                      | V21 |
+| SEC-01 | AUTH-01–05 and SHIFT-04 role/object matrix tests on pages and API.                                                                               | V03, V09 |
+| SEC-02 | Hash/session/cookie configuration review; logout and selected expiry behavior. Review local recovery decision without assuming an email service. | V02 |
+| SEC-03 | Input/query checks and running-API CSRF, escaping, origin, header and abuse-limit checks; course red-team logs.                                  | V11 |
+| SEC-04 | Denied/not-found responses and logs contain no protected data or credentials.                                                                    | V03, V11 |
+| SYS-01 | Tamper with client quotes, role/context flags and stale state; server revalidates.                                                               | V05, V13 |
+| SYS-02 | Inject failure at related-write boundaries; no partial business commit or false success.                                                         | V05, V10 |
+| SYS-03 | AC-09 plus same-vehicle admission and overlapping-subscription races.                                                                            | V15 |
+| SYS-04 | AC-16; repeated identity returns one effect, conflicting payload rejected, isolation maintained.                                                 | V10 |
+| SYS-05 | Lose the response after commit; reconcile original result in existing workflow before another collection.                                        | V10 |
+| SYS-06 | AC-10/13 plus renewal-credit and correction/refund cases; no duplicated cash/revenue.                                                            | V06, V14, V16, V17 |
+| SYS-07 | AC-01–03/08/11/13 plus local-time period boundaries.                                                                                             | V05, V08, V09, V13, V14, V17 |
+| SYS-08 | AC-12/16 plus configuration/account changes preserving past attribution and amounts.                                                             | V09, V10, V16 |
+| SYS-09 | AC-04/18 and additional PARK-10 acceptance, including denied operator attestation.                                                               | V07, V18 |
+| OPS-01 | AC-15 with assets served locally on supported browsers.                                                                                          | V19 |
+| OPS-02 | AC-17 plus failed replacement/USB copy and browser-independent execution.                                                                        | V20 |
+| OPS-03 | AC-14 plus maintenance authorization, TA-04 and preserved recovery record.                                                                       | V21 |
+| OPS-04 | Verify documented snapshot-loss limits and communicated maintenance behavior; no stronger recovery promise.                                      | V21 |
+| OPS-05 | AC-13 and REPORT-03 file/column/filter checks plus TA-01 export denial.                                                                          | V17 |
 
 ### Tenant acceptance scenarios
 
@@ -281,9 +280,9 @@ reviewed screens or operational evidence.
 | D-02 | [Role/object matrix](architecture.md#operation-and-object-permissions) allows operators to retrieve one own receipt by exact ID after shift close and request a correction. Only the administrator can approve or reject it. Account recovery follows SEC-02.                                                                                                                                                                                                                                                           | Exercise direct HTTP access after M4                                                                                                                         |
 | D-03 | Physical types, composite keys, per-lot locking and persistent actor-scoped operation results specified. [Schema and command rules](database.md#write-protocol-and-indexes)                                                                                                                                                                                                                                      | [M4 API baseline](openapi.json) specifies key transport, result lookup, replay, stale terms and workflow permissions. Runtime verification follows implementation.                                                                                                |
 | D-04 | [Agreed stack](architecture.md#data-transactions-and-remaining-work) includes exact core versions, npm, Argon2id and PostgreSQL-backed opaque sessions. Expiry and reset authority are specified for implementation.                                                                                                                                                                                                             | [Dependency review](dependency-review/README.md) records argon2 0.45.2, npm audit and Linux verification. Windows and live database checks remain pending.                                                                                 |
-| D-05 | Tenant-scoped snapshots, USB exports and restores confirmed. The administrator selects, confirms and completes a single-lot restore through a basic interface. The host service performs the database work. LAN HTTPS and service identity design proposed in architecture.                                                                                                                                                                                                            | M6 Windows installation, trust and recovery walkthrough; later real restore                                                                                  |
-| D-06 | Proposed M7 workload: two synthetic lots, three accounts per lot, 1,000 vehicles per lot, 30 days of movements and two devices contending for one covered place or submitting the same paid command. Include a cross-midnight shift and a lost response after commit. M5 reviews empty, denied, stale, failed and uncertain-result states on login, search, payment, exit, renewal and administration workflows. | Attach reviewed screen IDs, OpenAPI operation IDs and test IDs to section 4 when those artifacts exist. Workload is a test fixture, not a capacity guarantee |
+| D-05 | [Windows deployment design](windows-deployment.md) uses reserved LAN addressing, offline CA trust and separated automatic services. The lot administrator confirms a single-lot restore in the browser. The [maintenance worker](windows-recovery.md) owns encrypted snapshots, USB access, staged replacement and the recovery journal. Brandon owns installation and host-loss maintenance. | Build the maintenance migration and services, then execute the [Windows release checks](windows-recovery.md#4-windows-release-evidence-to-collect), including a real USB restore and two-lot isolation. |
+| D-06 | The [M7 verification plan](verification-plan.md) defines deterministic cases and a representative workload with two synthetic lots, three accounts per lot, 1,000 vehicles per lot and 30 days of movements. It maps concurrency, restart and screen states to cases and operations. | Execute the course and client cases at their scheduled milestones. The fixture establishes the test workload. |
 
-Brandon owns planning/design decisions. The implementation handoff includes a
-review with his partner; it does not imply an already agreed feature split or
-commercial arrangement. Review this draft before calling it an approved SRS.
+Brandon owns planning/design decisions. The [course-first roadmap](../ROADMAP.md)
+specifies the first workflow and the later client release. Feature ownership,
+visual sign-off and commercial arrangements remain for the relevant people to confirm.

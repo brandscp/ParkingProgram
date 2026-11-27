@@ -142,6 +142,9 @@ refunds are required even though omitted from this diagram for readability.
 
 Backup files are external artifacts, not database blobs. These supporting
 entities do not introduce cloud backup or physical cash-drawer reconciliation.
+The [M6 recovery procedure](windows-recovery.md#sql-changes-required-before-implementation)
+specifies the scoped replacement routine needed to preserve the constraints
+in the current schema and separates the recovery journal from restored rows.
 
 ## Invariants and acceptance trace
 
@@ -230,7 +233,12 @@ PK and unique indexes support scoped identifiers, plate equality, active visits,
 
 ## Migration tooling decision and verification
 
-Use ordered plain SQL with the PostgreSQL 17 client and server. The migration RFC selects bundled psql over an npm migration runner because M3 needs SQL transactions and error propagation only. It introduces no package, extension, ORM or runtime dependency. Use a supported patched 17.x installation for delivery. [PostgreSQL version policy](https://www.postgresql.org/support/versioning/)
+Use ordered plain SQL with the PostgreSQL 17 client and server. For a fresh
+development database on CachyOS or Windows 11, follow the
+[README setup](../README.md#development-setup). The migration RFC selects bundled
+psql over an npm migration runner because M3 needs SQL transactions and error
+propagation only. Use a supported patched 17.x installation for delivery.
+[PostgreSQL version policy](https://www.postgresql.org/support/versioning/)
 
 Use a fresh database and run the commands below from the repository root. Supply its connection through normal libpq settings. Apply numbered files once, in order, with one migration owner. Each file owns its transaction. If a file fails, disconnect, fix the cause and restart at that file. Do not replay already committed files over live data.
 

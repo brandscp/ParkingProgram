@@ -17,17 +17,19 @@ requirements and full feature selection from the two original proposals, with
 Brandon's subsequent decisions taking precedence. Parking tariffs and monetary
 settings remain because they are product inputs.
 
-COP3851 Web Development II has the earlier presentation. After design, prioritize course-aligned work for that milestone. Track any remaining requirements below through final client delivery. [Course alignment](course-alignment.md) tracks
-academic constraints and evidence separately, while
-[architecture](architecture.md) records technology decisions. This PRD
-remains authoritative for client behavior and local operating requirements.
+COP3851 Web Development II is the first delivery milestone. The
+[implementation roadmap](../ROADMAP.md) schedules the course demonstration
+first, followed by the remaining client workflows and installation.
+[Course alignment](course-alignment.md) tracks academic constraints and evidence
+separately, while [architecture](architecture.md) records technology decisions.
+This PRD remains authoritative for client behavior and local operating
+requirements.
 
 The [SRS](SRS.md) supplements these requirements with system behavior and
 required tenant isolation using `tenant_id`, confirmed by Brandon on 2026-11-20.
 The client deployment remains one parking lot; isolation does not add multi-site
-operator workflows. The
-[planning/design roadmap](planning-design-roadmap.md) tracks Brandon's solo
-design work before his partner joins implementation.
+operator workflows. The [planning/design roadmap](planning-design-roadmap.md)
+tracks Brandon's solo design work before his partner joins implementation.
 
 ## 2. Users and operating context
 
@@ -254,9 +256,9 @@ initial setup, with original subscription dates and no new collection.
 - **PAY-05:** Preserve the values used for completed collections so later
   configuration changes do not rewrite financial history. Preserve the daily
   tariff at entry for that visit's overstay calculations. New purchases and
-  renewals use current configured prices. If the admission charge changes between
-  review and confirmation, show the revised quote and require fresh confirmation
-  before recording payment or admission.
+  renewals use current configured prices. If the admission charge changes
+  between review and confirmation, show the revised quote and require fresh
+  confirmation before recording payment or admission.
 - **PAY-06:** Weekly tariffs are independently configurable. A weekly
   subscription with different vehicle categories uses the higher-priced
   category. Uncovered time uses the category of the vehicle actually inside.

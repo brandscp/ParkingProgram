@@ -1,20 +1,17 @@
 # Planning and design roadmap
 
-Version 0.2 - 2026-11-21. Owner: Brandon, working alone through planning and
+Version 0.3 - 2026-11-26. Owner: Brandon, working alone through planning and
 design. His partner joins during implementation. No dates or effort estimates
 are committed; use the completion checks below to track progress.
 
 ## Starting point and boundaries
 
-The [PRD](PRD.md) is the confirmed client requirements baseline. Architecture,
-logical database, and interface briefs exist as drafts. The [SRS](SRS.md) is now
-a review draft. `tenant_id` and effective tenant isolation are required;
-choosing whether to include them is no longer an open task.
-
-This roadmap ends with a reviewed implementation handoff and committed
-contracts. It does not schedule application coding, execute a red-team audit, or
-claim that Windows installation or recovery works. Keep the complete PRD as the
-final scope.
+The [PRD](PRD.md) is the confirmed client requirements baseline. The
+[SRS](SRS.md) specifies system behavior and required tenant isolation.
+This roadmap covers planning and design through the [implementation roadmap](../ROADMAP.md).
+The handoff sequences the course demonstration before full client acceptance
+and installation. Runtime security, Windows installation and recovery checks
+follow in their respective delivery stages.
 
 ## Milestones
 
@@ -33,7 +30,14 @@ result, not just time spent studying.
 | **M6. Design Windows deployment and recovery**         | Document LAN naming/addressing, HTTPS trust on Chrome/Edge, services, firewall, secrets, filesystem privileges, updates, startup recovery, backup scheduling/retention, USB failure and maintenance restore. Specify tenant data boundaries and who can perform each maintenance action.                                                              | Deployment/recovery sections or linked procedures; D-05 decisions                                                               | A written installation and restoration walkthrough has explicit commands/tool choices, actors, prerequisites and failure handling. List the Windows checks to execute later; do not label the procedure Windows-verified yet.      |
 | **M7. Review readiness and prepare the handoff**       | Attach concrete operation IDs, reviewed screens and planned test cases to the SRS individual PRD/SRS trace. Define synthetic two-tenant data, concurrency cases and course audit evidence. Resolve design blockers; review the package with the partner when implementation begins.                                                                   | Verification plan, final document cross-check, committed schema/OpenAPI baseline, and implementation handoff                    | The checklist below is satisfied, and the next implementation workflow is selected. No AI-generated endpoint precedes its committed schema and contract.                                                                           |
 
-## Current checkpoint — 2026-11-24
+## Current checkpoint — 2026-11-26
+
+M5 workflow drafts and the [desktop acceptance walkthrough](design/m5-review.md) cover AC-01–18, PARK-10 and the tenant-isolation review cases. The design review is recorded. Brandon’s visual sign-off and runtime verification remain pending.
+
+M6 design is documented in the [Windows installation walkthrough](windows-deployment.md)
+and [backup and recovery walkthrough](windows-recovery.md). D-05 records the
+deployment and maintenance choices. Windows service, browser and real-restore
+verification are release checks.
 
 M1–M2 reviewed. The SRS decision register records the fixed account membership,
 permission matrix and tenant-scoped recovery boundary. M3 physical design and
@@ -43,13 +47,27 @@ eleven expected constraint failures, including a movement in one lot referencing
 a vehicle in another.
 [Reproduction commands and scope](database.md#migration-tooling-decision-and-verification)
 
-M4 design completed. The [review](m4-review.md) covers 50 HTTP operations, page/form and permission mappings, the root constitution and dependency evidence. After design and before writing the implementation roadmap, rank tasks
-against the [course rubric](course-alignment.md), identify the demonstrable
-course milestone, then sequence outstanding client work.
+M4 design completed. The [review](m4-review.md) covers 50 HTTP operations,
+page/form and permission mappings, the root constitution and dependency evidence.
 
-M4 owns the HTTP side of D-03 and the package evidence for D-04. M5–M7 own the
-screen review, recovery walkthrough and final trace. Validate and commit the
-schema with OpenAPI before endpoint generation.
+M7 completes the design review and handoff. The [verification plan](verification-plan.md)
+links the individual requirements, all PRD acceptance scenarios and TA-01–04
+to planned cases, API operations and M5 screen references. The
+[course-first roadmap](../ROADMAP.md) selects login through paid
+admission and receipt recovery as the first end-to-end workflow. The course
+demonstration also exercises exit and shift/revenue review. Client installation
+and the remaining PRD workflows follow the course. Plan ordinary use without
+recurring paid support.
+
+The M7 cross-check matched 62 PRD and 24 supplemental SRS requirements,
+18 client and four tenant acceptance scenarios, and all 50 OpenAPI operations
+to 22 planned cases. Local document links, screen anchors and the OpenAPI
+examples passed static checks. Runtime evidence will be collected during delivery.
+
+M4 owns the HTTP side of D-03 and the package evidence for D-04. M5 owns screen
+review, M6 owns the recovery walkthrough and M7 owns the final trace. Review,
+validate and commit any M6 maintenance schema and API revisions before
+generating the affected endpoints.
 
 ## Implementation readiness checklist
 
@@ -59,21 +77,24 @@ schema with OpenAPI before endpoint generation.
 - [x] Physical 3NF schema, foreign keys, constraints and migrations validated.
 - [x] OpenAPI validated; page/form mappings, errors and retry semantics
       specified.
-- [ ] Security choices and Windows deployment/recovery procedures documented.
+- [x] Security choices and Windows deployment/recovery procedures documented.
 - [x] Required backend dependency RFC/audit evidence and root constitution
       present.
-- [ ] All PRD/SRS requirements trace to design and planned verification,
+- [x] All PRD/SRS requirements trace to design and planned verification,
       including PARK-10 and TA-01–04.
-- [ ] Critical screens reviewed and remaining full-scope screen coverage
-      accounted for.
-- [x] Schema and OpenAPI committed before AI-generated backend endpoints.
-- [ ] Handoff reviewed with the partner at implementation start; first workflow
-      and ownership agreed then.
+- [x] Critical screens desk-reviewed and full-scope screen references linked.
+      Brandon's visual sign-off remains a kickoff item.
+- [x] First workflow and delivery order selected in the handoff.
+- [x] Core schema and OpenAPI baseline committed in `7daea10`, with the restore
+      contract refinement in `f98dd24`. Validate and commit future revisions
+      before generating affected controllers.
+- [ ] Handoff reviewed and work assigned with the partner at implementation
+      kickoff.
 
-Brandon can finish the design package independently; the partner review occurs
-when implementation starts. No implementation ownership, deadline, compensation
-or commercial-use agreement is assigned by this roadmap. Runtime security audit,
-Windows release verification and real recovery tests remain later obligations.
+The design package is ready for the partner kickoff. Confirm actual work
+ownership, the course date and visual sign-off at kickoff. Commercial decisions
+are separate. Course security evidence and client installation/recovery remain
+delivery obligations.
 
 ## Updating this roadmap
 
