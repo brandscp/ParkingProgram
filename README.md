@@ -18,9 +18,9 @@ proposals.
 
 ## Development setup
 
-This checkout has the database schema, SQL checks, and API contract. You can
-set up the database and run its checks today. The Express application and
-its start command are upcoming work in [C01](ROADMAP.md#course-delivery).
+This checkout has the application dependencies, database schema, SQL checks,
+and API contract. The Express application and its start command are upcoming
+work in [C01](ROADMAP.md#course-delivery).
 
 ### Requirements
 
@@ -38,6 +38,20 @@ Clone the repo from a terminal after your GitHub account has access:
 git clone https://github.com/brandscp/ParkingProgram.git
 cd ParkingProgram
 ```
+
+### Install Node.js dependencies
+
+From the repo root on Linux or Windows, check your Node.js and npm versions
+and install the dependencies from the committed lockfile:
+
+```text
+node --version
+npm --version
+npm ci
+```
+
+Use `npm ci` for a fresh checkout. Use `npm install` when intentionally
+changing dependencies, and include the updated lockfile with the manifest.
 
 ### CachyOS Linux
 
