@@ -76,6 +76,28 @@ collections, shifts/corrections, reporting, and backup administration. Avoid
 separate services for these modules. Client previews never authorize payment or
 entry.
 
+### Application folder layout
+
+| Path | Responsibility |
+| --- | --- |
+| `src/server.js` | Start HTTPS and close the listener and database pool on shutdown. |
+| `src/app.js` | Assemble Express, register middleware and routes, and handle HTTP errors. |
+| `src/config.js` | Load and validate configuration. |
+| `src/routes/pages/` | Handle page requests and form submissions. |
+| `src/routes/api/` | Handle JSON requests according to OpenAPI. |
+| `src/views/` | Keep EJS templates and partials. Escape user-supplied values. |
+| `src/operations/` | Keep business operations shared by both route families, including object authorization. |
+| `src/middleware/` | Implement request-level session, CSRF and rate-limit checks. |
+| `src/db/` | Keep reusable PostgreSQL pool and transaction code when operations need them. |
+| `src/public/` | Serve local CSS, browser JavaScript and runtime assets. |
+| `src/worker/` | Run maintenance jobs in the separate Windows service process. |
+| `tests/unit/`, `tests/integration/` | Keep Node tests. SQL migrations and SQL checks stay in root `db/`. |
+
+Add a directory when it receives its first file. C01 keeps the pool in
+`server.js` for its startup check. Page and API handlers translate requests
+and call the same operation. The operation applies business rules and the
+[database write protocol](database.md#write-protocol-and-indexes).
+
 ## Pages, REST contracts, and security
 
 Implement a real REST API for the parking workflows alongside server-rendered
