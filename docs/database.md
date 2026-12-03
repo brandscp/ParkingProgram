@@ -248,6 +248,7 @@ Use a fresh database and run the commands below from the repository root. Supply
 psql -X -v ON_ERROR_STOP=1 -f db/migrations/001_parking.sql
 psql -X -v ON_ERROR_STOP=1 -f db/migrations/002_admission.sql
 psql -X -v ON_ERROR_STOP=1 -f db/migrations/003_collections.sql
+psql -X -v ON_ERROR_STOP=1 -f db/migrations/004_session_lookup.sql
 psql -X -v ON_ERROR_STOP=1 -f db/tests/m3.sql
 ```
 

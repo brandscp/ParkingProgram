@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Accessible server-rendered C02 account forms. -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cuenta · ParkingProgram</title></head>
+<body><main>
+<% if (page === 'login') { %>
+<h1>Iniciar sesión</h1>
+<form method="post" action="/login">
+<label>Usuario <input name="login" autocomplete="username" required></label>
+<label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
+<button>Iniciar sesión</button></form>
+<% } else if (page === 'account' || page === 'password') { %>
+<h1>Cuenta de <%= actor.login %></h1>
+<% if (actor.passwordChangeRequired) { %><p>Debe cambiar su contraseña para continuar.</p><% } %>
+<% if (page === 'password') { %>
+<form method="post" action="/account/password">
+<input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>">
+<label>Contraseña actual <input name="currentPassword" type="password" autocomplete="current-password" required></label>
+<label>Nueva contraseña (15 a 128 caracteres) <input name="newPassword" type="password" autocomplete="new-password" required></label>
+<button>Cambiar contraseña</button></form>
+<% } else { %><a href="/account/password">Cambiar contraseña</a>
+<% if (!actor.passwordChangeRequired && actor.role === 'admin') { %><a href="/operators">Operadores</a><% } %>
+<% } %>
+<form method="post" action="/logout"><input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>"><button>Cerrar sesión</button></form>
+<% } else if (page === 'operators') { %>
+<h1>Operadores del parqueo</h1>
+<% for (const operator of operators) { %>
+<form method="post" action="/operators/<%= operator.operatorId %>/password-resets">
+<fieldset><legend><%= operator.login %></legend>
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+<input type="hidden" name="requestId" value="<%= randomUUID() %>">
+<label><input type="checkbox" name="identityConfirmed" value="true" required> Confirmé su identidad en persona</label>
+<button>Restablecer contraseña</button></fieldset></form><% } %>
+<a href="/account">Mi cuenta</a>
+<% } else if (page === 'reset') { %>
+<h1>Contraseña restablecida</h1>
+<% if (result.alreadyReset) { %><p>Esta solicitud ya se procesó.</p>
+<% } else { %><p>Entregue esta contraseña temporal al operador: <code><%= result.temporaryPassword %></code></p><% } %>
+<a href="/operators">Volver a operadores</a>
+<% } else { %><h1>No se pudo completar la solicitud</h1><p><%= message %></p><a href="/login">Iniciar sesión</a><% } %>
+</main></body></html>

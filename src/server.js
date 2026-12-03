@@ -7,8 +7,9 @@ const { loadConfig } = require('./config');
 
 async function start() {
   const { port, database, tls } = loadConfig();
-  const server = https.createServer(tls, createApp());
   const pool = new Pool(database);
+  const origins = [`https://127.0.0.1:${port}`, `https://localhost:${port}`].map(value => new URL(value).origin);
+  const server = https.createServer(tls, createApp(pool, origins));
   pool.on('error', () => console.error('An idle PostgreSQL connection failed.'));
 
   try {

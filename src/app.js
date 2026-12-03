@@ -2,8 +2,9 @@
 const path = require('node:path');
 const express = require('express');
 const home = require('./routes/pages/home');
+const authRoutes = require('./routes/auth');
 
-function createApp() {
+function createApp(pool, origins = []) {
   const app = express();
   app.disable('x-powered-by');
   app.set('views', path.join(__dirname, 'views'));
@@ -17,6 +18,7 @@ function createApp() {
     next();
   });
   app.get('/', home);
+  app.use(authRoutes(pool, origins));
   app.use((_request, response) => {
     response.status(404).type('text').send('Página no encontrada.');
   });

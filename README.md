@@ -210,3 +210,18 @@ before generating the affected controllers.
   still needed, and their relationship to the client product.
 - [Verification plan](docs/verification-plan.md): planned cases linked to
   requirements, API operations, and reviewed screens.
+
+### C02 local verification
+
+With development PostgreSQL and trusted HTTPS configured, run
+`node --env-file=.env.postgres --use-system-ca --test test/c02.test.js`.
+The test creates and removes its own schema and populates synthetic accounts.
+
+For an interactive demonstration, create an empty disposable database named
+`parkingprogram_c02_test`, apply migrations 001–004, and select it with
+`POSTGRES_DB` in your local environment. Set `C02_TEST_PASSWORD` locally to a
+synthetic password of at least 15 characters. Run
+`node --env-file=.env.postgres db/fixtures/c02.js`, then `npm start` using
+the same database. Sign in at `/login` as `admina`, `operatora`, `adminb`
+or `operatorb`. The seed runs once on an empty database. See the
+[C02 specification and acceptance matrix](docs/c02-acceptance.md).
