@@ -1,14 +1,17 @@
-<%- include('../partials/start', { title: 'Cobrar y registrar entrada' }) %>
+<%- include('../partials/start', { title: 'Cobrar y registrar entrada', navSection: 'vehicles' }) %>
 <% const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
-<div class="stack">
-  <div class="card strip">
-    <span>Vehículo · <strong><%= terms.plate %></strong></span>
-    <a href="/vehicles">Cambiar búsqueda</a>
-  </div>
+<div class="section-stack">
+  <header class="page-heading">
+    <a class="meta" href="/vehicles">Volver a vehículos</a>
+    <h1>Cobrar y registrar entrada</h1>
+  </header>
   <div class="workspace">
     <section class="card stack">
       <h2>Datos de ingreso</h2>
-      <div><p class="plate"><%= terms.plate %></p><p class="muted"><%= category %> · <%= terms.driver %></p></div>
+      <div class="with-icon">
+        <span class="icon-tile"><%- include('../partials/icon', { name: 'vehicle' }) %></span>
+        <div><p class="plate"><%= terms.plate %></p><p class="muted"><%= category %> · <%= terms.driver %></p></div>
+      </div>
       <dl class="detail-list">
         <div><dt>Área de asignación</dt><dd>Parqueo general</dd></div>
         <div><dt>Cobertura estimada hasta</dt><dd><%= time.format(new Date(terms.endsAt)) %></dd></div>
@@ -18,15 +21,15 @@
     <div class="stack">
       <%- include('pending') %>
       <section id="admission-edit" class="card stack">
-        <h1>Cobrar y registrar entrada</h1>
+        <h2>Pago de entrada</h2>
         <% if (previous) { %>
         <p class="notice warning" role="alert">La tarifa cambió. Revise y confirme los nuevos términos.</p>
         <dl class="metrics">
-          <div class="metric"><dt>Total anterior</dt><dd class="amount">C$ <%= previous.amountDueNio %></dd></div>
-          <div class="metric total"><dt>Nuevo total</dt><dd class="amount">C$ <%= quote.amountDueNio %></dd></div>
+          <div class="metric"><dt>Total anterior</dt><dd class="amount"><%= format.money(previous.amountDueNio) %></dd></div>
+          <div class="metric total"><dt>Nuevo total</dt><dd class="amount"><%= format.money(quote.amountDueNio) %></dd></div>
         </dl>
         <% } else { %>
-        <p class="metric total">Total a cobrar <strong class="amount">C$ <%= quote.amountDueNio %></strong></p>
+        <p class="metric total">Total a cobrar <strong class="amount"><%= format.money(quote.amountDueNio) %></strong></p>
         <% } %>
         <% if (message) { %><p class="notice error" role="alert"><%= message %></p><% } %>
 
@@ -36,22 +39,22 @@
           <input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
           <input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
           <%- include('tender-fields') %>
-          <button>Calcular vuelto</button>
+          <div><button>Revisar pago</button></div>
         </form>
         <% } %>
         <% if (payment) { %>
         <dl class="metrics">
-          <div class="metric" id="tender-amount"><dt>Total recibido</dt><dd class="amount">C$ <%= payment.convertedTenderNio %></dd></div>
+          <div class="metric" id="tender-amount"><dt>Total recibido equivalente</dt><dd class="amount"><%= format.money(payment.convertedTenderNio) %></dd></div>
           <% if (payment.outstandingNio !== '0') { %>
-          <div class="metric warning" role="status"><dt>Faltante</dt><dd class="amount">C$ <%= payment.outstandingNio %></dd></div>
+          <div class="metric warning" role="status"><dt>Faltante</dt><dd class="amount"><%= format.money(payment.outstandingNio) %></dd></div>
           <% } else { %>
-          <div class="metric success"><dt>Vuelto</dt><dd class="amount">C$ <%= payment.changeNio %></dd></div>
+          <div class="metric success"><dt>Vuelto</dt><dd class="amount"><%= format.money(payment.changeNio) %></dd></div>
           <% } %>
         </dl>
         <% if (payment.outstandingNio === '0') { %>
         <% if (payment.roundingDeltaNio !== '0') { %><p class="muted">Ajuste por redondeo del vuelto: C$ <%= payment.roundingDeltaNio %></p><% } %>
         <ul class="list" aria-label="Importes revisados">
-          <% for (const item of tender) { %><li><%= item.bank || 'Efectivo' %> · <%= item.currency %> <%= item.amount %><% if (item.reference) { %> · <%= item.reference %><% } %></li><% } %>
+          <% for (const item of tender) { %><li><%= format.tenderLabel(item) %> · <%= format.money(item.amount, item.currency) %><% if (item.reference) { %> · <%= item.reference %><% } %></li><% } %>
         </ul>
         <form id="confirm-admission" method="post" action="/parking/daily-admissions"
           data-amount="<%= quote.amountDueNio %>" data-vehicle="<%= terms.plate %>">

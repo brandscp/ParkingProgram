@@ -53,7 +53,7 @@ async function exitTerms(db, actor, id, instant = null) {
   const quote = { quoteToken: payload + '.' + signature(row.key, payload).toString('base64url'),
     amountDueNio: row.due, nioPerUsd: row.rate, creditNio: '0',
     startsAt: new Date(row.start).toISOString(), endsAt: new Date(row.finish).toISOString() };
-  return { row, quote };
+  return { row, quote, vehicle: { plate: row.plate_snapshot, area: row.area } };
 }
 
 async function entitlement(db, lot, id, instant) {
@@ -61,7 +61,8 @@ async function entitlement(db, lot, id, instant) {
     WITH active AS (
       SELECT * FROM vehicle_link WHERE tenant_id=$1 AND tstzrange(starts_at,ends_at) @> $3::timestamptz
     )
-    SELECT p.visit_id,p.billing,dc.id AS coverage,sp.id AS period,sp.plan,
+    SELECT p.visit_id,p.billing,p.area,dc.id AS coverage,sp.id AS period,sp.plan,
+      coalesce(sp.ends_at,dc.ends_at) AS "coverageEndsAt",
       EXISTS (SELECT FROM visit WHERE tenant_id=$1 AND vehicle_id=$2 AND state='inside') AS inside,
       EXISTS (SELECT FROM active l JOIN active other USING(tenant_id,subscription_id)
         JOIN presence occupied ON (occupied.tenant_id,occupied.vehicle_id)=(other.tenant_id,other.vehicle_id)
@@ -81,13 +82,13 @@ async function entitlement(db, lot, id, instant) {
 }
 
 async function checkedExit(db, actor, id, quoteToken, instant) {
-  const { row, quote } = await exitTerms(db, actor, id, instant);
+  const { row, quote, vehicle } = await exitTerms(db, actor, id, instant);
   const { claims, payload, mac } = tokenParts(quoteToken);
   if (claims[0] !== actor.lot || claims[1] !== actor.accountId || claims[2] !== id ||
       claims[3] !== 'exit' || !timingSafeEqual(signature(row.key,payload),mac)) deny(400,'invalid_request');
   if (quoteToken !== quote.quoteToken)
-    throw Object.assign(new AuthError(409,'quote_changed'), { revisedQuote: quote });
-  return { row, quote };
+    throw Object.assign(new AuthError(409,'quote_changed'), { revisedQuote: quote, vehicle });
+  return { row, quote, vehicle };
 }
 
 function movementOperations(pool) {
@@ -97,13 +98,14 @@ function movementOperations(pool) {
   }
 
   async function quoteExit(token, visitId) {
-    return (await exitTerms(pool, await authorize(pool, token), visitId)).quote;
+    const { quote, vehicle } = await exitTerms(pool, await authorize(pool, token), visitId);
+    return { quote, vehicle };
   }
 
   async function preview(token, visitId, quoteToken, tender) {
     const actor = await authorize(pool, token);
-    const { quote } = await checkedExit(pool, actor, identifier(visitId), quoteToken);
-    return { quote, payment: await calculateTender(pool, quote, validateTender(tender)) };
+    const { quote, vehicle } = await checkedExit(pool, actor, identifier(visitId), quoteToken);
+    return { quote, vehicle, payment: await calculateTender(pool, quote, validateTender(tender)) };
   }
 
   async function confirmExit(token, key, visitId, input) {

@@ -2,9 +2,9 @@
   : shift ? { label: 'Turno activo', tone: 'success' } : { label: 'Sin turno abierto', tone: 'warning' };
 const title = canOpen ? 'Apertura de turno' : 'Turno actual';
 const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
-<%- include('../partials/start', { title, layout: 'narrow shift-current', shiftStatus }) %>
+<%- include('../partials/start', { title, layout: 'narrow shift-current', navSection: 'shifts', shiftStatus }) %>
 <section class="card stack">
-<h1><%= title %></h1>
+<h1 class="with-icon"><%- include('../partials/icon', { name: 'clock' }) %><%= title %></h1>
 <% if (blocked) { %>
 <p class="notice warning">Hay un turno sin cerrar. Se requiere la intervención del administrador para abrir otro.</p>
 <% } else if (canOpen) { %>
@@ -16,7 +16,7 @@ const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dat
   <% if (canOpen) { %><div><dt>Operador</dt><dd><%= actor.login %></dd></div><% } %>
   <% if (shift) { %>
   <div><dt>Apertura registrada</dt><dd><%= time.format(shift.openedAt) %></dd></div>
-  <div><dt>Horario programado</dt><dd><%= time.format(shift.scheduledStart) %> a <%= time.format(shift.scheduledEnd) %></dd></div>
+  <div><dt>Horario programado</dt><dd><%= format.schedule(shift.scheduledStart, shift.scheduledEnd) %></dd></div>
   <% } %>
 </dl>
 <% if (canOpen) { %>
@@ -29,7 +29,7 @@ const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dat
 <div class="actions">
   <% if (shift && !blocked) { %><a class="button secondary" href="/shifts/<%= shift.shiftId %>/summary">Revisar y cerrar turno</a><% } %>
   <a href="/vehicles">Buscar vehículo</a>
-  <a href="/account">Mi cuenta</a>
+  <a href="/receipts">Recuperar recibo</a>
 </div>
 </section>
 <%- include('../partials/end') %>

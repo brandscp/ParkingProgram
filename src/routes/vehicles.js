@@ -1,17 +1,23 @@
 const { randomUUID } = require('node:crypto');
 const { csrf } = require('../operations/auth');
 const { vehicleOperations, categories, fields } = require('../operations/vehicles');
+const { shiftOperations } = require('../operations/shifts');
+const { movementOperations } = require('../operations/movements');
 
 module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {
   const ops = vehicleOperations(pool);
+  const shifts = shiftOperations(pool);
+  const movements = movementOperations(pool);
   function registration(req, res, actor, requestId, values = {}, error = null) {
     return res.render('vehicles/register', { actor, categories, csrfToken: csrf(req.token), requestId, values, error });
   }
   async function searchPage(req, res, actor, { search = '', vehicles = null, selected = null } = {}) {
-    const movement = selected && await require('../operations/movements').movementOperations(pool)
-      .state(req.token, selected.vehicleId);
+    const [movement, shiftState] = await Promise.all([
+      selected && movements.state(req.token, selected.vehicleId),
+      shifts.shiftState(req.token)
+    ]);
     return res.render('vehicles/search', { actor, search, vehicles, selected, categories,
-      movement, requestId: randomUUID(),
+      movement, shiftState, requestId: randomUUID(),
       lotId: actor.lot, actorId: actor.accountId, csrfToken: csrf(req.token) });
   }
   route('get', ['/vehicles', '/api/vehicles'], async (req, res) => {
@@ -30,7 +36,8 @@ module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKe
   route('get', ['/vehicles/:vehicleId', '/api/vehicles/:vehicleId'], async (req, res) => {
     const { vehicle, actor, etag } = await ops.getVehicle(req.token, req.params.vehicleId);
     if (isApi(req)) return res.set('ETag', etag).json(vehicle);
-    return searchPage(req, res, actor, { selected: vehicle });
+    const search = typeof req.query.search === 'string' ? req.query.search.slice(0, 500) : '';
+    return searchPage(req, res, actor, { selected: vehicle, search });
   });
   route('post', ['/vehicles', '/api/vehicles'], async (req, res) => {
     const actor = await protect(req);

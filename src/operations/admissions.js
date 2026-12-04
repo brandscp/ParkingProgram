@@ -170,6 +170,7 @@ function admissionOperations(pool) {
       SELECT c.id AS "receiptId",c.actor_id AS "actorId",c.shift_id AS "shiftId",
         c.recorded_at AS "receivedAt",c.service_nio::text AS "serviceNio",
         trim_scale(c.rate::numeric)::text AS "nioPerUsd",c.change_nio::text AS "changeNio",
+        trim_scale(c.rounding_delta)::text AS "roundingDeltaNio",account.login AS "operatorLogin",
         ARRAY(SELECT a.charge_id FROM allocation a
           WHERE (a.tenant_id,a.collection_id)=(c.tenant_id,c.id) ORDER BY a.charge_id) AS "chargeIds",
         ARRAY(SELECT r.id FROM correction r
@@ -188,11 +189,12 @@ function admissionOperations(pool) {
           JOIN presence_event e ON (e.tenant_id,e.vehicle_id,e.visit_id)=(v.tenant_id,v.vehicle_id,v.id)
           WHERE (a.tenant_id,a.collection_id)=(c.tenant_id,c.id) AND ch.kind='daily' AND e.kind='entry'
           ORDER BY e.recorded_at,e.id LIMIT 1) AS admission
-      FROM collection c WHERE c.tenant_id=$1 AND c.id=$2 AND ($3::boolean OR c.actor_id=$4)`,
+      FROM collection c LEFT JOIN account ON (account.tenant_id,account.id)=(c.tenant_id,c.actor_id)
+      WHERE c.tenant_id=$1 AND c.id=$2 AND ($3::boolean OR c.actor_id=$4)`,
       [actor.lot, receiptId, actor.role === 'admin', actor.accountId]);
     if (!row) deny(404, 'not_found');
-    const { admission, ...receipt } = row;
-    return { receipt, admission, actor };
+    const { admission, roundingDeltaNio, operatorLogin, ...receipt } = row;
+    return { receipt, admission, roundingDeltaNio, operatorLogin, actor };
   }
 
   return { quote, preview, confirm, operation, receipt };

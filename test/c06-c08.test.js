@@ -101,6 +101,9 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     await call('/receipts/' + entry.data.receiptId);
     assert.equal((await call('/operations/' + paidKey)).resources[0].id,first);
     await call(path(first)+'/exit-quotes',{},404,foreign);
+    const exitPage = await request(path(first)+'/exit-quotes', { actor: operator, body: { csrfToken: operator.csrfToken }, form: true });
+    assert.equal(exitPage.status, 200);
+    assert.match(exitPage.data, /DEMO-1/);
     const q = await call(path(first)+'/exit-quotes',{});
     assert.equal(q.amountDueNio,'0');
     const key = randomUUID();
@@ -178,6 +181,10 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     const report = await call(revenue,undefined,200,admin);
     assert.equal(report.uniqueVehicles,1);
     assert.equal(report.netNio,total);
+    const reportPage = await request(revenue+'?from=2000-01-01&until=2000-01-02',{ actor: admin });
+    assert.equal(reportPage.status,200);
+    assert.match(reportPage.data,/Resumen general/);
+    assert.match(reportPage.data,/name="until"[^>]*value="2000-01-02"/);
     assert.equal((await call(revenue,undefined,200,foreignAdmin)).collectionsNio,'0');
     await call(revenue+'?from=2026-02-30',undefined,400,admin);
     await call(revenue+'?from=2026-02-02&until=2026-02-01',undefined,400,admin);

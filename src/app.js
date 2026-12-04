@@ -9,6 +9,7 @@ function createApp(pool, origins = []) {
   app.disable('x-powered-by');
   app.set('views', path.join(__dirname, 'views'));
   app.set('view engine', 'ejs');
+  app.locals.format = require('./views/format');
 
   app.use((_request, response, next) => {
     response.set({

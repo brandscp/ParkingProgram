@@ -2,8 +2,9 @@
   login: 'Iniciar sesión', account: 'Mi cuenta', password: 'Cambiar contraseña',
   operators: 'Operadores del parqueo', reset: 'Contraseña restablecida', error: 'Solicitud no completada'
 }[page]; %>
-<%- include('partials/start', { title: pageTitle, layout: page === 'login' ? 'narrow sign-in' : 'narrow' }) %>
+<%- include('partials/start', { title: pageTitle, layout: page === 'login' ? 'narrow sign-in' : 'narrow', navSection: 'account' }) %>
 <section class="card stack">
+<% if (page === 'login') { %><img class="sign-in-mark" src="/assets/parking-mark.svg" alt="" width="48" height="48"><% } %>
 <h1><%= pageTitle %></h1>
 <% if (page === 'login') { %>
 <% if (typeof message !== 'undefined') { %><p class="notice error" role="alert"><%= message %></p><% } %>
@@ -22,15 +23,18 @@
   <button>Cambiar contraseña</button>
 </form>
 <% } else { %>
+<dl class="detail-list">
+  <div><dt>Usuario</dt><dd><%= actor.login %></dd></div>
+  <div><dt>Rol</dt><dd><%= actor.role === 'admin' ? 'Administrador' : 'Operador' %></dd></div>
+</dl>
 <div class="actions">
   <a class="button <%= actor.passwordChangeRequired ? '' : 'secondary' %>" href="/account/password">Cambiar contraseña</a>
   <% if (!actor.passwordChangeRequired) { %>
   <a class="button secondary" href="/shifts/current">Turno actual</a>
   <a class="button secondary" href="/vehicles">Buscar vehículo</a>
+  <a class="button secondary" href="/receipts">Recuperar recibo</a>
   <% if (actor.role === 'admin') { %>
   <a class="button secondary" href="/operators">Operadores</a>
-  <a class="button secondary" href="/shifts">Turnos</a>
-  <a class="button secondary" href="/reports/revenue">Ingresos</a>
   <% } %>
   <% } %>
 </div>

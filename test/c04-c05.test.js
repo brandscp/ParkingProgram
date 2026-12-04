@@ -216,6 +216,15 @@ test('C04 paid entry and C05 recovery over HTTPS', async t => {
     const html = await request('/receipts/' + receiptId, { actor: operator });
     assert.match(html.data, /Cobro y entrada confirmados/);
     assert.match(html.data, /Cobertura hasta/);
+    const receiptLookup = id => '/receipts?' + new URLSearchParams({ receiptId: id });
+    const ownLookup = await request(receiptLookup(receiptId), { actor: operator });
+    assert.equal(ownLookup.status, 200);
+    assert.match(ownLookup.data, /Total pagado/);
+    for (const id of [receiptId, randomUUID()]) {
+      const unavailable = await request(receiptLookup(id), { actor: foreign });
+      assert.equal(unavailable.status, 404);
+      assert.match(unavailable.data, /Recibo no disponible/);
+    }
     const { rows: [counts] } = await pool.query(`SELECT (SELECT count(*) FROM visit)::int AS visits,
       (SELECT count(*) FROM collection)::int AS receipts, (SELECT count(*) FROM daily_coverage)::int AS coverage,
       (SELECT count(*) FROM presence)::int AS presence, (SELECT count(*) FROM allocation)::int AS allocations`);

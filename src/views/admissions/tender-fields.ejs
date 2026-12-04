@@ -4,7 +4,7 @@
   <div class="field-grid">
     <% for (const [key, channel, currency] of lines) { %>
     <% if (channel !== 'Efectivo') continue; %>
-    <label><%= channel %> · <%= currency %>
+    <label><%= channel %> · <%= currency === 'NIO' ? 'C$' : 'USD' %>
       <input name="<%= key %>" inputmode="<%= currency === 'NIO' ? 'numeric' : 'decimal' %>" maxlength="17" value="<%= values[key] ?? '' %>">
     </label>
     <% } %>
@@ -15,7 +15,7 @@
       <% for (const [key, channel, currency] of lines) { %>
       <% if (channel === 'Efectivo') continue; %>
       <div class="field-grid">
-        <label><%= channel %> · <%= currency %>
+        <label><%= channel %> · <%= currency === 'NIO' ? 'C$' : 'USD' %>
           <input name="<%= key %>" inputmode="<%= currency === 'NIO' ? 'numeric' : 'decimal' %>" maxlength="17" value="<%= values[key] ?? '' %>">
         </label>
         <label>Referencia (opcional) <input name="<%= key %>Ref" value="<%= values[key + 'Ref'] ?? '' %>"></label>

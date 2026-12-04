@@ -1,55 +1,67 @@
-<% const {shift, totals} = data;
-const admin = role === 'admin';
+<%
+const { shift, totals } = data;
+const admin = actor.role === 'admin';
 const title = shift.closedAt ? 'Turno cerrado' : 'Resumen de turno';
-const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
-<%- include('../partials/start', { title }) %>
-<div class="stack">
-  <div class="workspace">
+const shiftStatus = shift.closedAt ? {label: 'Turno cerrado', tone: ''} : null;
+%>
+<%- include('../partials/start', { title, navSection: 'shifts', shiftStatus }) %>
+<div class="section-stack">
+  <header class="page-heading">
+    <h1><%= title %></h1>
+    <p class="muted">Apertura registrada · <%= format.dateTime(shift.openedAt) %></p>
+  </header>
+  <div class="workspace balanced">
     <section class="card stack">
-      <h1><%= title %></h1>
+      <h2 class="with-icon"><%- include('../partials/icon', { name: 'clock' }) %>Datos del turno</h2>
       <dl class="detail-list">
-        <div><dt>Operador</dt><dd><code><%= shift.operatorId %></code></dd></div>
-        <div><dt>Apertura</dt><dd><%= time.format(shift.openedAt) %></dd></div>
-        <% if (shift.closedAt) { %><div><dt>Cierre</dt><dd><%= time.format(shift.closedAt) %></dd></div><% } %>
+        <div><dt>Operador</dt><dd><% if (admin) { %><code><%= shift.operatorId %></code><% } else { %><%= actor.login %><% } %></dd></div>
+        <div><dt>Horario programado</dt><dd><%= format.schedule(shift.scheduledStart, shift.scheduledEnd) %></dd></div>
+        <% if (shift.closedAt) { %><div><dt>Cierre registrado</dt><dd><%= format.dateTime(shift.closedAt) %></dd></div><% } %>
         <% if (admin && resolution) { %>
         <div><dt>Resuelto por</dt><dd><code><%= resolution.actorId %></code></dd></div>
         <div><dt>Motivo</dt><dd><%= resolution.reason %></dd></div>
         <% } %>
       </dl>
-      <% if (!shift.closedAt) { %>
-      <form class="stack" method="post" action="/shifts/<%= shift.shiftId %>/<%= admin ? 'resolution' : 'close' %>">
-        <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-        <input type="hidden" name="requestId" value="<%= requestId %>">
-        <% if (admin) { %><label>Motivo <input name="reason" required></label><% } %>
-        <button><%= admin ? 'Resolver turno' : 'Cerrar turno' %></button>
-      </form>
-      <% } %>
     </section>
     <section class="card stack">
-      <table class="money-table">
-        <caption>Cobros por medio y moneda</caption>
-        <thead><tr><th scope="col">Medio</th><th scope="col">C$</th><th scope="col">USD</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Efectivo</th><td><%= totals.cashNio %></td><td><%= totals.cashUsd %></td></tr>
-          <tr><th scope="row">Transferencias</th><td><%= totals.transferNio %></td><td><%= totals.transferUsd %></td></tr>
-        </tbody>
-      </table>
+      <h2 class="with-icon"><%- include('../partials/icon', { name: 'wallet' }) %>Cobros del turno</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Cobros por medio y moneda">
+        <table class="money-table">
+          <caption class="visually-hidden">Cobros por medio y moneda</caption>
+          <thead><tr><th scope="col">Medio</th><th scope="col">C$</th><th scope="col">USD</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Efectivo</th><td><%= format.number(totals.cashNio) %></td><td><%= format.number(totals.cashUsd) %></td></tr>
+            <tr><th scope="row">Transferencias</th><td><%= format.number(totals.transferNio) %></td><td><%= format.number(totals.transferUsd) %></td></tr>
+          </tbody>
+        </table>
+      </div>
       <dl class="metrics">
-        <div class="metric"><dt>Vuelto</dt><dd class="amount">C$ <%= totals.changeNio %></dd></div>
-        <div class="metric"><dt>Fondo</dt><dd class="amount">C$ <%= totals.fundNio %></dd></div>
+        <div class="metric"><dt>Vuelto</dt><dd class="amount"><%= format.money(totals.changeNio) %></dd></div>
+        <div class="metric"><dt>Fondo de cambio</dt><dd class="amount"><%= format.money(totals.fundNio) %></dd></div>
       </dl>
       <% if (data.originalServiceNio !== undefined) { %>
       <dl class="detail-list">
-        <div><dt>Servicios</dt><dd>C$ <%= data.originalServiceNio %></dd></div>
-        <div><dt>Ajustes</dt><dd>C$ <%= data.adjustmentNio %></dd></div>
-        <div><dt>Neto</dt><dd>C$ <%= data.netServiceNio %></dd></div>
+        <div><dt>Servicios</dt><dd><%= format.money(data.originalServiceNio) %></dd></div>
+        <div><dt>Ajustes</dt><dd><%= format.money(data.adjustmentNio) %></dd></div>
+        <div><dt>Neto</dt><dd><%= format.money(data.netServiceNio) %></dd></div>
       </dl>
+      <% } %>
+      <% if (!shift.closedAt) { %>
+      <details class="danger-zone">
+        <summary><%= admin ? 'Revisar resolución del turno' : 'Revisar cierre del turno' %></summary>
+        <form class="stack" method="post" action="/shifts/<%= shift.shiftId %>/<%= admin ? 'resolution' : 'close' %>">
+          <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+          <input type="hidden" name="requestId" value="<%= requestId %>">
+          <% if (admin) { %><label>Motivo <input name="reason" required></label><% } %>
+          <div><button class="secondary danger"><%= admin ? 'Resolver turno' : 'Cerrar turno' %></button></div>
+        </form>
+      </details>
       <% } %>
     </section>
   </div>
-  <nav class="actions" aria-label="Turnos">
-    <% if (admin) { %><a href="/shifts">Turnos</a><% } else { %><a href="/shifts/current">Turno actual</a><% } %>
-    <a href="/account">Mi cuenta</a>
+  <nav class="actions" aria-label="Accesos de turno">
+    <% if (admin) { %><a href="/shifts">Ver turnos</a><% } else { %><a href="/shifts/current">Turno actual</a><% } %>
+    <a href="/receipts">Recuperar recibo</a>
   </nav>
 </div>
 <%- include('../partials/end') %>

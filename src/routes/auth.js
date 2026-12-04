@@ -104,7 +104,7 @@ function authRoutes(pool, origins) {
       const state = await shifts.shiftState(token);
       return res.redirect(303, state.shift && !state.blocked ? '/vehicles' : '/shifts/current');
     }
-    return res.redirect(303, '/account');
+    return res.redirect(303, '/reports/revenue');
   });
   route('get',['/account','/api/session','/account/password'],async (req,res) => {
     const actor = publicActor(await ops.session(req.token),req.token);
@@ -131,7 +131,7 @@ function authRoutes(pool, origins) {
   route('get',['/operators','/api/operators'],async (req,res) => {
     const operators = await ops.operators(req.token);
     if (isApi(req)) return res.json(operators);
-    render(res,'operators',{ operators, csrfToken: csrf(req.token), randomUUID });
+    render(res,'operators',{ actor: await ops.session(req.token), operators, csrfToken: csrf(req.token), randomUUID });
   });
   route('post',['/operators/:id/password-resets','/api/operators/:id/password-resets'],async (req,res) => {
     const actor = await protect(req);

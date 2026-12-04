@@ -1,0 +1,20 @@
+<%- include('../partials/start', { title: 'Recuperar recibo', layout: 'narrow', navSection: 'receipts' }) %>
+<div class="section-stack">
+  <a href="/vehicles">Volver a vehículos</a>
+  <section class="card stack">
+    <div class="icon-tile"><%- include('../partials/icon', { name: 'receipt' }) %></div>
+    <div class="page-heading">
+      <h1>Recuperar recibo</h1>
+      <p class="muted" id="receipt-help">Ingrese el identificador que aparece en el comprobante.</p>
+    </div>
+    <% if (message) { %><p class="notice error" id="receipt-error" role="alert"><%= message %></p><% } %>
+    <form class="stack" method="get" action="/receipts">
+      <label for="receipt-id">ID del recibo
+        <input id="receipt-id" name="receiptId" value="<%= receiptId %>" maxlength="36" autocomplete="off"
+          aria-describedby="receipt-help<%= message ? ' receipt-error' : '' %>"<% if (message) { %> aria-invalid="true"<% } %> required autofocus>
+      </label>
+      <div><button>Buscar recibo</button></div>
+    </form>
+  </section>
+</div>
+<%- include('../partials/end') %>

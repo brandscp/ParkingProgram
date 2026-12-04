@@ -1,125 +1,201 @@
-# Interface design and Stitch brief
+# ParkingProgram interface design
 
-<!-- Records approved visual direction and the context to pass explicitly to Stitch. -->
+This specification guides the redesign of the Spanish-language interface used at
+the parking desk in Diriamba. The operator should be able to identify the right
+vehicle, see its current state, and start the appropriate action in one workspace.
+The administrator should be able to trace every displayed amount back to the
+authorized reporting period and supporting records.
 
-## Authority and status
+The attached references inform the navy palette, operator workspace, administration
+layout, and order of information on the receipt. **Control de Parqueo** and the
+[parking mark](assets/parking-mark.svg) are the current working identity.
+The screen layouts are proposals for visual review. Product behavior and scope
+follow the [PRD](PRD.md), [SRS](SRS.md), and [HTTP contract](openapi.json).
 
-[PRD](PRD.md) controls behavior and scope. [Architecture](architecture.md)
-controls technical design. This file controls UI direction and the Stitch handoff.
-M5 starts with the [operator entry workflow](design/m5-operator-entry.md), which records draft screens and their operation mappings for review.
-
-Implementation target: Express-rendered HTML/CSS templates and browser JavaScript
-for interactions. EJS is the selected template engine. Review screens against the full PRD and use the course-alignment priorities for the earlier presentation.
-
-Required tenant isolation is specified in the [SRS](SRS.md). The client still
-operates one parking lot; do not add a tenant switcher or global administrator
-dashboard. Every screen action and displayed record must respect authenticated
-tenant scope. Brandon reviews the design alone under the
-[planning/design roadmap](planning-design-roadmap.md) before implementation begins.
-
-## Approved direction
-
-A simple, functional light interface in Spanish for operators and the administrator
-of a single parking lot in Diriamba. Supported clients are Windows 11 desktop
-Chrome and Edge. Mobile layouts are outside the agreed scope.
+## Visual system
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Background | #F8FAFC | Application background |
-| Surface | #FFFFFF | Forms and panels |
-| Text | #0F172A | Primary text |
-| Primary | #2563EB | Main actions and identification mark |
-| Font | Segoe UI, sans-serif | Locally available Windows typography |
+| `--navy-deep` | `#0B1F3B` | Operator header, admin sidebar, receipt header, primary text, pressed actions |
+| `--navy-secondary` | `#123A63` | Shift panel header, light-surface links, hover state for primary actions |
+| `--action` | `#2F5D8C` | Primary buttons, selected admin navigation, chart bars, focus on light surfaces |
+| `--border` | `#C9D6E5` | Card borders, table rules, chart gridlines |
+| `--background` | `#F2F5F8` | Page canvas, subdued section headers and total bands |
+| `--surface` | `#FFFFFF` | Forms, cards, tables, text on navy and blue fills |
+| `--muted` | `#475569` | Secondary information on white or the page canvas |
+| `--control-border` | `#64748B` | Input boundaries and outlined control boundaries on light surfaces |
 
-Base body text: 16 px. Emphasize monetary totals and align numerical table values.
-Success, warning and error use green, amber and red respectively, always with text.
-Exact semantic shades and interaction-state colors remain to be chosen and checked
-for contrast. Use visible keyboard focus and persistent labels for inputs.
+| Status | Text | Background | Example |
+| --- | --- | --- | --- |
+| Success | `#166534` | `#DCFCE7` | **Cobro confirmado** |
+| Warning | `#78350F` | `#FEF3C7` | **Saldo pendiente** |
+| Error | `#991B1B` | `#FEE2E2` | **No se pudo completar el cobro** |
+| Neutral | `#123A63` | `#F2F5F8` | **En parqueo** |
 
-Proposed layout tokens for initial Stitch screens: 4 px spacing increments,
-8 px control/panel corners, and 40–44 px control heights. These are proposals;
-the user has approved the palette and typography, not completed screen layouts.
+- Use local Segoe UI with system fallbacks. Use 16 px body text at 1.5 line
+  height, 24–28 px for page titles, 18–20 px for section headings, and 14 px
+  for metadata. Use semibold for labels, plates and values with operational weight.
+  Give confirmed totals and amounts due the largest type in their panel.
+- Use a 4 px spacing grid, 12–16 px between related controls, and 24 px between
+  sections. Use 16–24 px card padding, 8 px control corners and 12 px card
+  corners. Use at least 44 px for control height and 48 px for vehicle search.
+  Let buttons grow vertically when labels wrap.
+- Use one filled primary action per decision. Use outlined buttons for alternatives,
+  underlined links for navigation within text, and error styling for consequential
+  actions when confirmation is available. Disabled controls pair with nearby text
+  that explains how to proceed. Status badges pair readable text with color.
+- Use the same P mark on sign-in, navigation and the receipt. Use small, local
+  line icons alongside labels. Keep decorative icons out of the accessible name.
+  Bundle all assets locally. Use the [existing EJS shell](../src/views/partials/start.ejs)
+  and [stylesheet](../src/public/parking.css) as implementation entry points.
 
-## Identification mark
+## Operator workspace
 
-Purpose: help staff recognize the application at login and in the browser tab.
-Use a white P on a blue rounded square; avoid decorative illustrations or a full
-branding exercise. A vector draft is in [parking-mark.svg](assets/parking-mark.svg).
-Use the provisional label “Control de Parqueo”; the commercial name is unconfirmed.
-Keep the same mark at login, in the navigation header, and as a future favicon.
-Provide an accessible application name; make the icon decorative beside that name.
+Use a compact navy header with the application name, current shift state and
+**Mi cuenta**. Keep the sign-in and open-shift screens focused on one task.
+On entering the active workspace, focus **Placa o cédula**. Keep the search
+and selected vehicle in the wider column and **Turno actual** in the narrower
+column. Place **Registrar vehículo** and **Recuperar recibo** immediately after
+the search workspace in reading order, with secondary visual weight.
 
-## Screen and workflow map
+- **Search and selection.** Keep the label visible above the field. Support partial
+  plate and cédula, with an explicit **Buscar** and ordinary links for results.
+  Start with an empty search. Update results as the operator types, announce the
+  count, and keep focus in the field. Use the plate or **Sin placa** / **En trámite**
+  as the title. Use authorized descriptive details to distinguish similar results.
+  Let the operator select a match and retain the query on returning to results.
+  When there are no matches, keep the query visible and offer registration.
+- **Selected vehicle.** Show the plate or plate status, useful identifying details,
+  current parking state and relevant coverage or area. Bring the next action into
+  the same panel. Use **Cotizar entrada** for uncovered entry, **Confirmar entrada**
+  with an explicit area for covered entry, and **Revisar salida** for a vehicle
+  inside. Covered availability is provisional until entry commits. For valid
+  reentry, show the existing expiration and **Sin cobro adicional**.
+- **Payment and exit.** Keep vehicle identity, server-quoted amount, estimated
+  expiration or overstay, and the tender review visible together. Show original
+  tender amounts by method and currency, the rate used, the outstanding balance
+  or change, and any rounding adjustment. Offer **Confirmar cobro y entrada** or
+  **Confirmar cobro y salida** at the final review. **Confirmar salida** is available
+  for a zero-balance exit. Insufficient tender leaves the visit open for either role.
+- **Shift card.** Show the authorized operator's shift and recorded opening time.
+  Label scheduled hours explicitly, including the next-day end of a night shift.
+  Show **Ver resumen del turno** with totals by currency and method when available.
+  In the summary, place **Cerrar turno** after the breakdown, including change and
+  change fund. A previous unresolved shift directs the operator to administrator
+  assistance. Administrator resolution requires a reason.
+- **Receipt lookup.** Provide a labeled exact-ID field when the lookup form is
+  available. An operator can retrieve a single receipt for a collection they
+  recorded, including after shift closure. Use **Recibo no disponible** for
+  missing or out-of-scope receipts. Keep a copyable full ID on the receipt.
 
-| Screen | Primary workflow |
+## Receipt
+
+Use a white document panel with a navy header. Place **Comprobante de
+estacionamiento** and the full receipt ID in the header or immediately below it.
+Show the local date and time and the committed payment status. Below that, group
+the vehicle, responsible operator and other permitted identifying details when
+they are available in the authorized record.
+
+Use a **Concepto** / **Importe** table, followed by **Monto recibido** by
+payment component and **Vuelto**. Give **Total pagado** a light band and the
+strongest emphasis. Include the recorded rate for USD conversion and the recorded
+rounding detail when available. Display mixed tender as separate rows, preserving
+each original amount and currency. If a correction applies, show the original
+receipt and link its authorized resolution or adjustment when available. A
+confirmed entry also shows its assigned area, recorded entry time and coverage
+expiration, with **Buscar otro vehículo** as the next action.
+
+## Administration
+
+Use a navy sidebar with **Resumen**, **Vehículos**, **Turnos**, **Recibos** and
+**Ingresos** as proposed destinations. Show the current section and role and
+expose destinations as their authorized pages become available. Keep ordinary
+parking operations accessible to the administrator. Place the page title and
+active reporting period above the data.
+
+- **Resumen.** Use three compact cards for **Ingresos netos**, **Vehículos únicos**
+  and **Estado de turnos** when authorized data exists. The revenue and vehicle
+  cards reflect the selected period. Label vehicle counts as distinct vehicles
+  that entered during that period. Label shift status as current and show the
+  number of active shifts when more than one applies.
+- **Revenue trend.** Use a single bar series for daily net revenue, with an
+  explicit period, readable axis labels, and a companion table with equivalent
+  values. Show negative totals below the zero line. Show the chart
+  when the server supplies an authorized daily series. The existing period
+  summary can render the totals and breakdown immediately.
+- **Recibos recientes.** When an authorized history query is available, show
+  date/time, receipt ID, vehicle, total, and status, with **Ver todos** opening
+  filtered history. Limit visible personal data to what the task requires.
+- **Ingresos.** Keep **Desde** and **Hasta inclusive** visible beside **Consultar**.
+  Show collections, administrator collections as part of that total, signed
+  adjustments, actual refunds by currency, and net. Net uses collections plus
+  signed adjustments. Use the same server filters for history and Excel export
+  when export is available. Preserve the original summary and linked adjustments
+  in closed-shift and corrections views.
+
+Format timestamps in `es-NI` with `America/Managua`. Use **C$** and **USD**
+consistently, right-align numeric columns, and use tabular numerals. Render
+recorded amounts with their original currency precision and use server-provided
+rounding and totals.
+
+## Feedback, access and layout
+
+| State | Expected behavior |
 | --- | --- |
-| Sign in / shift | Individual login, open shift, resolve unavailable shift state |
-| Parking operations | Search vehicle, inspect coverage, entry, payment, exit, actual area |
-| Vehicle details | Identification, linked subscription, visit and coverage details |
-| Subscriptions | Create, renew, compare renewal/daily settlement, scheduled plan changes |
-| Current shift | Collections by currency/method, close shift, look up one own receipt by exact ID even after close, submit correction reason |
-| Administration | Indicators, filtered movements/collections, Excel export |
-| Corrections | Inspect originals, approve/reject, record adjustments and refunds |
-| Configuration and recovery | Tariffs, capacity, exchange rate, operator password reset, backup status, USB export, restore a selected snapshot |
-| Initial setup / reconciliation | Administrator onboarding and physical-presence correction |
+| Search or report loading | Keep the query or filters visible and announce progress. Show an empty result only after the request succeeds. |
+| Invalid input or insufficient tender | Show an error beside the field or balance. Preserve valid inputs and focus the first invalid field after submit. |
+| Quote or capacity changed | Show the updated terms or available area and ask for fresh confirmation before committing. |
+| Confirmation pending | Preserve the original request ID and inputs. Disable the action while the outcome is uncertain and offer **Verificar resultado**. When replay is appropriate, offer **Reintentar la misma operación** with the original inputs and ID. |
+| Confirmed or recovered payment | Show the committed receipt once, with the recorded change and the next action. |
+| Session restricted or expired | Direct the user to password change, sign-in, or shift resolution as appropriate. Render actions from the server-authorized role and scope. |
+| Paper ledger reconciliation | Show **Control en libreta — cobro pendiente de verificar**. Keep the current departure unresolved until the administrator attests to paper settlement with a reason and optional ledger reference. Treat the balance as unknown. |
+| Snapshot restore | Show lot and snapshot time, explain that later changes will be replaced, and confirm explicitly. Show maintenance progress until verification succeeds. On failure, show recovery status before operations resume. |
 
-The administrator’s recovery screen lists usable snapshots for the current lot with their actual local timestamps. Selecting one shows the lot, snapshot time and a warning that restoration replaces changes made since that time. Offer “Cancelar” and “Confirmar restauración”. Show progress while operations are paused and report success only after verification. On failure, show the recovery status before allowing operations to resume.
+Use native links, buttons, forms and tables. Keep keyboard order aligned with
+reading order, include a skip link, and keep focus visible with a 3 px ring and
+3 px offset. Use action blue on light surfaces and the light canvas color on
+navy or blue. Give tables captions or headings and scoped column headers.
+Announce result changes and pending states with a status region. Reserve alert
+announcements for errors that need immediate attention.
 
-Each workflow needs loading, empty, invalid, denied, stale-data, failed, and success
-states. A failed request preserves useful form input. An uncertain payment result
-must be reconciled using its operation identity before allowing a new collection.
-Hide unauthorized navigation and independently enforce authorization on page/form
-routes and the API. Show server validation errors next to the relevant fields.
-Browser interactions use the same backend rules as ordinary form submissions;
-avoid separate client implementations of billing or permission rules.
+Design for Windows 11 Chrome and Edge, starting at 1280 × 720 CSS px. Stack
+operator panels below roughly 960 CSS px with search first. On narrower desktop
+windows or at increased zoom, move admin navigation above the content and stack
+metric cards as needed. Let long IDs and labels wrap. If a wide data table needs
+horizontal scrolling, make its scroll region keyboard-accessible and keep
+column headers visible. Verify at 200% browser zoom on both supported browsers.
 
-Start wireframes with: vehicle search → coverage/quote → payment when needed →
-confirmed entry. Then cover exit with overstay, subscription renewal, and corrections.
-Show covered-space availability as informational until admission is committed.
+Color pair checks use a minimum of 4.5:1 for ordinary text and 3:1 for required
+control boundaries and focus indicators. White on action blue is 6.85:1.
+Muted text on the canvas is 6.93:1. The control border is 4.35:1 against the
+canvas. The pale border is reserved for decorative dividers and card edges.
 
-After opening or returning to a shift, focus plate search on the operations page.
-The landing state has no parked-vehicle list. Search also accepts cédula and shows
-matching vehicles as the operator types. Keep the selected vehicle, coverage or
-quote, amount due and payment controls visible in the same workspace. Use an inline
-confirmation state after the server confirms the entry. The parking desk monitor
-resolution is unknown. Draft for a standard desktop browser and let the panels
-stack on narrower desktop windows.
+## Delivery and review
 
-## Stitch handoff
+Follow the [roadmap](../ROADMAP.md) for delivery order. Start with the shared
+shell, sign-in and shift, then vehicle search, entry payment and recovery. Apply
+the same components to exit, receipts, shift summaries and the existing revenue
+page. The chart and recent-receipt table shown in the reference depend on
+authorized daily reporting and receipt history data. Subsequent client screens
+cover subscriptions, corrections, settings, reconciliation and recovery.
 
-Use Stitch MCP for screen design. Pass this brief and relevant PRD requirements
-explicitly: Stitch must not be assumed to receive the repository or chat history.
+Use the [M5 entry operation map](design/m5-operator-entry.md) and
+[M5 acceptance walkthrough](design/m5-review.md) for existing routes and
+exceptional states. Keep server-rendered EJS forms and JSON endpoints mapped to
+the same authorized operations. Preserve normal form submission for search and
+payments. Use browser JavaScript for search enhancement, announcements and
+recovery interactions. Check lot and role scope on the server for every screen
+and request.
 
-First screen batch: login, parking operations with vehicle search, and the entry
-payment flow. Apply the palette, typography, proposed spacing and simple P mark.
-Show realistic Spanish copy and C$ / USD formatting. Favor readable operational
-forms and tables, a clear primary action, and concise status messages.
+For a future Stitch handoff, provide this specification and the relevant PRD
+scenarios explicitly. Keep mockups and their review notes under `docs/design/`.
+The references and M5 drafts are visual evidence. Record runtime checks and
+Windows recovery results in their existing verification locations.
 
-Include subscribed entry with no extra charge, uncovered entry requiring payment,
-full covered area with general-area fallback, and failed/stale submission states.
-Do not imply success until the server confirms the operation. Show outstanding
-balances clearly and block unpaid checkout for both roles.
-
-Do not introduce cloud dependencies, mobile support, customer self-service,
-reservations, thermal receipts, bank verification, historical outage capture,
-or Google Drive backup. These are outside the PRD scope.
-
-Keep generated screens and exported assets under docs/design/ when available;
-record Stitch project/screen identifiers and review status there. Generated code
-must be reviewed for adaptation to server-rendered HTML/CSS templates and browser
-JavaScript, accessibility, safe output escaping, and behavior before application
-integration. React/TypeScript output is not application-ready for this stack.
-All shipped assets must work without Internet.
-
-## M5 review
-
-The [workflow review](design/m5-review.md) links the desktop wireframes, exceptional states, acceptance walkthrough and M4 operation mappings. The later wireframes are standalone HTML for offline review. Stitch was unavailable during this pass. Brandon's visual sign-off remains pending, including the provisional name and P mark.
-
-For the review layouts use white panels, 16 px Segoe UI, 8 px corners and visible blue keyboard focus. Status messages pair text with dark green (#166534), amber (#78350F) or red (#991B1B) on a pale background. Mockups use synthetic values. Verify the implemented controls and layouts on the Windows clients.
-
-## Confirmed outage interface behavior
-
-For PRD PARK-10 show “Control en libreta — cobro pendiente de verificar” for
-reconciled presence with unknown entry/coverage. Only administrators can confirm
-paper settlement and current departure; require a reason and allow a ledger
-reference. Do not display unknown billing as zero or create an ordinary checkout.
+Walk the redesigned screens with synthetic records in Chrome and Edge. Verify
+keyboard search and selection, unplated matches, mixed tender, stale quotes,
+lost-response recovery, unpaid exits, exact-ID receipt retrieval, a shift across
+midnight, and a filtered report. Check that actions and status text remain
+visible at zoom and that the app loads over the LAN with Internet disconnected.
+Use the [verification plan](verification-plan.md) for linked test cases and
+record Brandon's visual sign-off with the screen review.

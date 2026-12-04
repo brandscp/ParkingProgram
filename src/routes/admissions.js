@@ -1,7 +1,7 @@
 // HTML adapters and JSON endpoints for quoting, confirming and recovering paid entry.
 const { randomUUID } = require('node:crypto');
 const { csrf, deny } = require('../operations/auth');
-const { admissionOperations } = require('../operations/admissions');
+const { admissionOperations, authorize } = require('../operations/admissions');
 const { tokenParts } = require('../operations/admission-terms');
 const { movementOperations } = require('../operations/movements');
 const { categories } = require('../operations/vehicles');
@@ -133,9 +133,28 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
     return res.render('operations/result', { result });
   });
 
-  route('get', ['/receipts/:receiptId', '/api/receipts/:receiptId'], async (req, res) => {
-    const model = await ops.receipt(req.token, req.params.receiptId);
-    return isApi(req) ? res.json(model.receipt) : res.render('admissions/receipt', model);
+  async function receiptPage(req, res, receiptId) {
+    if (receiptId === undefined)
+      return res.render('admissions/lookup', { actor: await authorize(pool, req.token), receiptId: '', message: '' });
+    try {
+      return res.render('admissions/receipt', await ops.receipt(req.token, receiptId));
+    } catch (error) {
+      if (!['invalid_request', 'not_found'].includes(error.message)) throw error;
+      const actor = await authorize(pool, req.token);
+      const message = error.message === 'not_found' ? 'Recibo no disponible.' : 'Ingrese el ID completo del recibo.';
+      return res.status(error.status).render('admissions/lookup', {
+        actor, receiptId: typeof receiptId === 'string' ? receiptId.slice(0, 36) : '', message
+      });
+    }
+  }
+
+  route('get', ['/receipts', '/receipts/:receiptId'], async (req, res) => {
+    const input = req.params.receiptId ?? req.query.receiptId;
+    return receiptPage(req, res, typeof input === 'string' ? input.trim() : input);
+  });
+  route('get', '/api/receipts/:receiptId', async (req, res) => {
+    const { receipt } = await ops.receipt(req.token, req.params.receiptId);
+    return res.json(receipt);
   });
 };
 Object.assign(module.exports, { lines, formFields, readTender, formValues });

@@ -1,41 +1,67 @@
-<%- include('../partials/start', { title: 'Ingresos del parqueo' }) %>
-<div class="stack">
-  <section class="card stack">
-    <h1>Ingresos del parqueo</h1>
-    <p class="muted"><%= from || until || 'Hoy' %><%= until && from ? ' a ' + until : '' %> · Managua</p>
-    <form class="actions" method="get">
-      <label>Desde <input name="from" type="date" value="<%= from %>" required></label>
-      <label>Hasta inclusive <input name="until" type="date" value="<%= until %>" required></label>
+<%
+const { shift, blocked } = shiftState;
+const period = [...new Set([from, until].filter(Boolean))];
+const range = period.length ? period.map(day => format.date(day + 'T12:00:00Z')).join(' a ') : format.date(new Date());
+const shiftLabel = blocked ? 'Pendiente de cierre' : shift ? 'Activo' : 'Sin turno abierto';
+%>
+<%- include('../partials/start', { title: 'Resumen general', navSection: 'overview' }) %>
+<div class="section-stack">
+  <header class="page-heading">
+    <h1>Resumen general</h1>
+    <p class="muted"><%= range %> · Hora de Nicaragua</p>
+  </header>
+  <div class="metric-grid">
+    <dl class="card compact-stack">
+      <dt class="compact-stack"><%- include('../partials/icon', { name: 'wallet' }) %>Ingresos netos</dt>
+      <dd class="amount"><%= format.money(data.netNio) %></dd>
+    </dl>
+    <dl class="card compact-stack">
+      <dt class="compact-stack"><%- include('../partials/icon', { name: 'vehicle' }) %>Vehículos únicos</dt>
+      <dd class="amount"><%= data.uniqueVehicles.toLocaleString('es-NI') %></dd>
+    </dl>
+    <dl class="card compact-stack">
+      <dt class="compact-stack"><%- include('../partials/icon', { name: 'clock' }) %>Estado de turnos</dt>
+      <dd><span class="badge <%= blocked ? 'warning' : shift ? 'success' : '' %>"><%= shiftLabel %></span></dd>
+      <% if (shift) { %><dd class="meta"><a href="/shifts/<%= shift.shiftId %>/summary">Ver resumen del turno</a></dd><% } %>
+    </dl>
+  </div>
+  <section class="card stack" id="ingresos" aria-labelledby="revenue-title" tabindex="-1">
+    <div class="page-heading">
+      <h2 id="revenue-title">Ingresos del parqueo</h2>
+      <p class="muted meta">Vehículos únicos que ingresaron durante el período.</p>
+    </div>
+    <form class="report-filters" method="get">
+      <label>Desde <input name="from" type="date" value="<%= from || until || '' %>" required></label>
+      <label>Hasta inclusive <input name="until" type="date" value="<%= until || from || '' %>" required></label>
       <button>Consultar</button>
     </form>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Importes del período">
+      <table class="money-table">
+        <caption>Desglose del período</caption>
+        <thead><tr><th scope="col">Concepto</th><th scope="col">Importe</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Cobros</th><td><%= format.money(data.collectionsNio) %></td></tr>
+          <tr><th scope="row">De los cuales, cobros de administración</th><td><%= format.money(data.administratorCollectionsNio) %></td></tr>
+          <tr><th scope="row">Ajustes</th><td><%= format.money(data.adjustmentsNio) %></td></tr>
+          <tr><th scope="row">Reembolsos efectuados en córdobas</th><td><%= format.money(data.refundsNio) %></td></tr>
+          <tr><th scope="row">Reembolsos efectuados en dólares</th><td><%= format.money(data.refundsUsd, 'USD') %></td></tr>
+        </tbody>
+        <tfoot><tr class="total"><th scope="row">Neto</th><td><strong><%= format.money(data.netNio) %></strong></td></tr></tfoot>
+      </table>
+    </div>
   </section>
-  <div class="workspace">
-    <section class="card stack">
-      <h2>Resumen de ingresos</h2>
-      <p class="metric total">Neto <strong class="amount">C$ <%= data.netNio %></strong></p>
-      <dl class="detail-list">
-        <div><dt>Vehículos distintos</dt><dd><%= data.uniqueVehicles %></dd></div>
-        <div><dt>Cobros</dt><dd>C$ <%= data.collectionsNio %></dd></div>
-        <div><dt>Cobros de administración</dt><dd>C$ <%= data.administratorCollectionsNio %></dd></div>
-        <div><dt>Ajustes</dt><dd>C$ <%= data.adjustmentsNio %></dd></div>
-        <div><dt>Reembolsos</dt><dd>C$ <%= data.refundsNio %> · USD <%= data.refundsUsd %></dd></div>
-      </dl>
-    </section>
-    <section class="card stack">
-      <h2>Alertas actuales de suscripción</h2>
-      <% if (!data.expiringOrExpired.length) { %><p class="muted">Sin alertas de suscripción.</p><% } else { %>
-      <ul class="list">
-        <% for (const item of data.expiringOrExpired) { %>
-        <li class="strip">
-          <div><code><%= item.subscriptionId %></code>
-            <p><%= new Date(item.expiresAt).toLocaleString('es-NI', {timeZone:'America/Managua'}) %></p></div>
-          <span class="badge warning"><%= item.status === 'expired' ? 'Vencida' : 'Por vencer' %></span>
-        </li>
-        <% } %>
-      </ul>
+  <section class="card stack">
+    <h2>Alertas actuales de suscripción</h2>
+    <% if (!data.expiringOrExpired.length) { %><p class="muted">Sin alertas de suscripción.</p><% } else { %>
+    <ul class="list">
+      <% for (const item of data.expiringOrExpired) { %>
+      <li class="strip">
+        <div><code><%= item.subscriptionId %></code><p class="muted meta"><%= format.dateTime(item.expiresAt) %></p></div>
+        <span class="badge warning"><%= item.status === 'expired' ? 'Vencida' : 'Por vencer' %></span>
+      </li>
       <% } %>
-    </section>
-  </div>
-  <nav class="actions" aria-label="Administración"><a href="/shifts">Turnos</a><a href="/account">Mi cuenta</a></nav>
+    </ul>
+    <% } %>
+  </section>
 </div>
 <%- include('../partials/end') %>

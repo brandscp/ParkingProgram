@@ -1,5 +1,17 @@
-<!doctype html>
-<!-- Shared document shell for the offline parking workspace. -->
+<%
+const viewer = typeof actor === 'undefined' ? null : actor;
+const section = typeof navSection === 'undefined' ? '' : navSection;
+const adminShell = viewer?.role === 'admin' && !viewer.passwordChangeRequired;
+const pageLayout = typeof layout === 'undefined' ? '' : layout;
+const shift = typeof shiftStatus === 'undefined' ? null : shiftStatus;
+const navigation = [
+  ['overview', section === 'overview' ? '#contenido' : '/reports/revenue', 'Resumen', 'grid'],
+  ['vehicles', '/vehicles', 'Vehículos', 'vehicle'],
+  ['shifts', '/shifts', 'Turnos', 'clock'],
+  ['receipts', '/receipts', 'Recibos', 'receipt'],
+  ['revenue', section === 'overview' ? '#ingresos' : '/reports/revenue#ingresos', 'Ingresos', 'chart']
+];
+%><!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -8,20 +20,38 @@
   <link rel="icon" href="/assets/parking-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/parking.css">
 </head>
-<body>
-<% const viewer = typeof actor === 'undefined' ? null : actor; %>
+<body class="<%= adminShell ? 'admin-shell' : '' %>">
 <a class="skip-link" href="#contenido">Ir al contenido</a>
-<header class="site-header">
+<% if (adminShell) { %>
+<aside class="sidebar dark">
+  <a class="brand" href="/reports/revenue">
+    <img src="/assets/parking-mark.svg" alt="" width="36" height="36"><span>Control de Parqueo</span>
+  </a>
+  <nav class="sidebar-nav" aria-label="Administración">
+    <% for (const [key, url, label, icon] of navigation) { %>
+    <a href="<%= url %>"<% if (section === key) { %> aria-current="page"<% } %>>
+      <%- include('icon', { name: icon }) %><%= label %>
+    </a>
+    <% } %>
+  </nav>
+  <a class="sidebar-account" href="/account"<% if (section === 'account') { %> aria-current="page"<% } %>>
+    <%- include('icon', { name: 'user' }) %>
+    <span>Mi cuenta <small>Administrador · <%= viewer.login %></small></span>
+  </a>
+</aside>
+<% } else { %>
+<header class="site-header dark">
   <div class="header-content">
-    <div class="brand"><img src="/assets/parking-mark.svg" alt="" width="36" height="36">Control de Parqueo</div>
+    <a class="brand" href="<%= viewer ? (viewer.passwordChangeRequired ? '/account/password' : '/vehicles') : '/login' %>">
+      <img src="/assets/parking-mark.svg" alt="" width="36" height="36"><span>Control de Parqueo</span>
+    </a>
     <% if (viewer) { %>
     <div class="header-context">
-      <% if (typeof shiftStatus !== 'undefined') { %>
-      <span class="badge <%= shiftStatus.tone %>"><%= shiftStatus.label %></span>
-      <% } %>
-      <a href="/account"><%= viewer.role === 'admin' ? 'Administrador' : 'Operador' %> · <%= viewer.login %></a>
+      <% if (shift) { %><span class="badge <%= shift.tone %>"><%= shift.label %></span><% } %>
+      <a class="account-link" href="/account"><%- include('icon', { name: 'user' }) %>Mi cuenta</a>
     </div>
     <% } %>
   </div>
 </header>
-<main id="contenido" class="page <%= typeof layout === 'undefined' ? '' : layout %>">
+<% } %>
+<main id="contenido" class="page <%= pageLayout %>" tabindex="-1">

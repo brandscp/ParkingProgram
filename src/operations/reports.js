@@ -53,14 +53,15 @@ function reportOperations(pool) {
   async function list(token) {
     const actor = await authorize(pool,token);
     requireRole(actor,['admin']);
-    return (await pool.query(`SELECT ${projection} FROM shift WHERE tenant_id=$1
-      ORDER BY opened_at DESC,id`,[actor.lot])).rows;
+    const { rows: shifts } = await pool.query(`SELECT ${projection} FROM shift WHERE tenant_id=$1
+      ORDER BY opened_at DESC,id`,[actor.lot]);
+    return { actor, shifts };
   }
 
   async function review(token,id) {
     const actor = await authorize(pool,token);
     const { resolution,...data } = await summary(pool,actor,identifier(id));
-    return { role: actor.role, resolution, data };
+    return { actor, resolution, data };
   }
 
   async function close(token,key,id,resolve,reason) {

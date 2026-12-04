@@ -1,81 +1,157 @@
-<%- include('../partials/start', { title: 'Buscar vehículo' }) %>
-<div class="stack">
-<%- include('../admissions/pending') %>
-<section id="admission-edit" class="stack">
-<% if (selected) {
-  const { details } = selected;
-  const plate = details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa');
+<%
+const { shift, blocked, canOpen } = shiftState;
+const shiftStatus = blocked ? { label: 'Turno sin resolver', tone: 'warning' }
+  : shift ? { label: 'Turno activo', tone: 'success' } : { label: 'Sin turno abierto', tone: '' };
+const searchQuery = search ? '?' + new URLSearchParams({ search }) : '';
+const title = 'Control de vehículos';
 %>
-<div class="card strip">
-  <span>Vehículo seleccionado · <strong><%= plate %></strong></span>
-  <a href="/vehicles">Buscar otro vehículo</a>
-</div>
-<div class="workspace">
-  <section class="card stack">
-    <h1>Datos del vehículo</h1>
-    <div><p class="plate"><%= plate %></p><p class="muted"><%= categories[details.category] %></p></div>
-    <dl class="detail-list">
-      <div><dt>Conductor</dt><dd><%= details.driver %></dd></div>
-      <% for (const [label, value] of [['Cédula', details.cedula], ['Marca', details.make], ['Color', details.color], ['Descripción', details.description]]) { %>
-      <% if (value) { %><div><dt><%= label %></dt><dd><%= value %></dd></div><% } %>
-      <% } %>
-      <div><dt>Identificador</dt><dd><code><%= selected.vehicleId %></code></dd></div>
-    </dl>
-  </section>
-  <section class="card stack">
-    <h2>Operación del vehículo</h2>
-    <% if (movement.billing === 'paper') { %><p class="notice warning">Control en libreta — cobro pendiente de verificar.</p>
-    <% } else if (movement.visit_id) { %>
-    <p class="notice">Vehículo en parqueo.</p>
-    <form method="post" action="/visits/<%= movement.visit_id %>/exit-quotes">
-      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-      <button>Revisar salida</button>
-    </form>
-    <% } else if (movement.linked || movement.inside) { %><p class="notice warning">Hay un vehículo en parqueo.</p>
-    <% } else if (movement.coverage || movement.period) { %>
-    <p class="notice success">Cobertura disponible para la entrada.</p>
-    <form class="actions" method="post" action="/parking/entitled-admissions">
-      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-      <input type="hidden" name="requestId" value="<%= requestId %>">
-      <input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
-      <button name="area" value="general">Confirmar entrada general sin cobro</button>
-      <% if (movement.plan === 'monthly_covered') { %>
-      <button class="secondary" name="area" value="covered">Confirmar entrada bajo techo sin cobro</button>
-      <% } %>
-    </form>
-    <% } else { %>
-    <form method="post" action="/parking/daily-admissions/quote">
-      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-      <input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
-      <button>Cotizar entrada</button>
-    </form>
-    <% } %>
-  </section>
-</div>
-<% } else { %>
-<div class="card stack">
-  <h1>Buscar vehículo</h1>
-  <form method="get" action="/vehicles" id="vehicle-search" class="search-row">
-    <label>Placa o cédula <input name="search" value="<%= search %>" placeholder="Escriba la placa" maxlength="500" autocomplete="off" aria-describedby="search-help" autofocus required></label>
-    <button>Buscar</button>
-  </form>
-  <p class="muted" id="search-help">Puede ingresar la placa o la cédula completa o parcial.</p>
-</div>
-<div id="vehicle-results" class="card" aria-live="polite"><% if (vehicles) { %>
-  <% if (!vehicles.length) { %><p>No se encontraron vehículos.</p><% } else { %>
-  <ul>
-    <% for (const {vehicleId, details} of vehicles) { %>
-    <li><a href="/vehicles/<%= vehicleId %>"><%= [details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa'), details.driver, details.cedula, details.make, details.color, details.description].filter(Boolean).join(' · ') %></a></li>
-    <% } %>
-  </ul>
-  <% } %>
-  <% } %></div>
-<div class="actions"><a class="button secondary" href="/vehicles/register">Registrar vehículo</a></div>
-<script src="/assets/vehicle-search.js" defer></script>
-<% } %>
-</section>
-<nav class="actions" aria-label="Operaciones del parqueo">
-  <a href="/shifts/current">Turno actual</a><a href="/parking/occupancy">Ocupación</a><a href="/parking/alerts">Alertas</a>
-</nav>
+<%- include('../partials/start', { title, navSection: 'vehicles', shiftStatus }) %>
+<div class="section-stack">
+  <header class="page-heading">
+    <h1><%= title %></h1>
+    <p class="muted">Gestiona entradas, salidas y cobros del parqueo.</p>
+  </header>
+  <div class="desk-grid">
+    <div class="stack">
+      <%- include('../admissions/pending') %>
+      <div id="admission-edit" class="stack">
+        <% if (selected) {
+          const { details } = selected;
+          const plate = details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa');
+        %>
+        <section class="card stack" aria-labelledby="selected-vehicle">
+          <div class="strip">
+            <div class="with-icon">
+              <span class="icon-tile"><%- include('../partials/icon', { name: 'vehicle' }) %></span>
+              <div>
+                <h2 class="plate" id="selected-vehicle"><%= plate %></h2>
+                <p class="muted"><%= [categories[details.category], details.make, details.driver].filter(Boolean).join(' · ') %></p>
+              </div>
+            </div>
+            <a href="/vehicles<%= searchQuery %>"><%= search ? 'Volver a resultados' : 'Buscar otro vehículo' %></a>
+          </div>
+          <% if (movement.billing === 'paper') { %>
+          <p class="notice warning">Control en libreta — cobro pendiente de verificar.</p>
+          <% } else if (movement.visit_id) { %>
+          <div class="actions">
+            <span class="badge">En parqueo</span>
+            <% if (movement.area) { %><span class="muted meta"><%= movement.area === 'covered' ? 'Parqueo bajo techo' : 'Parqueo general' %></span><% } %>
+          </div>
+          <form method="post" action="/visits/<%= movement.visit_id %>/exit-quotes">
+            <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+            <button>Revisar salida</button>
+          </form>
+          <% } else if (movement.linked || movement.inside) { %>
+          <p class="notice warning">Hay un vehículo en parqueo.</p>
+          <% } else if (movement.coverage || movement.period) { %>
+          <div class="notice success">
+            <strong>Sin cobro adicional</strong>
+            <% if (movement.coverageEndsAt) { %><p>Cobertura vigente hasta <%= format.dateTime(movement.coverageEndsAt) %></p><% } %>
+          </div>
+          <form class="stack" method="post" action="/parking/entitled-admissions">
+            <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+            <input type="hidden" name="requestId" value="<%= requestId %>">
+            <input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
+            <% if (movement.plan === 'monthly_covered') { %>
+            <label>Área de entrada
+              <select name="area" required>
+                <option value="">Seleccione el área</option>
+                <% if (!movement.full) { %><option value="covered">Parqueo bajo techo</option><% } %>
+                <option value="general">Parqueo general</option>
+              </select>
+            </label>
+            <p class="muted meta"><%= movement.full ? 'El área bajo techo está llena.' : 'El cupo bajo techo se confirma al registrar la entrada.' %></p>
+            <% } else { %>
+            <input type="hidden" name="area" value="general">
+            <p class="muted">Área de entrada · Parqueo general</p>
+            <% } %>
+            <div><button>Confirmar entrada</button></div>
+          </form>
+          <% } else { %>
+          <p class="muted">Sin cobertura vigente</p>
+          <form method="post" action="/parking/daily-admissions/quote">
+            <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+            <input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
+            <button>Cotizar entrada</button>
+          </form>
+          <% } %>
+          <details class="vehicle-details">
+            <summary>Datos del vehículo</summary>
+            <dl class="detail-list">
+              <% for (const [label, value] of [['Conductor', details.driver], ['Cédula', details.cedula], ['Marca', details.make], ['Color', details.color], ['Descripción', details.description]]) { %>
+              <% if (value) { %><div><dt><%= label %></dt><dd><%= value %></dd></div><% } %>
+              <% } %>
+              <div><dt>Identificador</dt><dd><code><%= selected.vehicleId %></code></dd></div>
+            </dl>
+          </details>
+        </section>
+        <% } else { %>
+        <section class="card stack" aria-label="Buscar vehículo">
+          <form method="get" action="/vehicles" id="vehicle-search" class="search-row" role="search">
+            <div class="compact-stack">
+              <label for="vehicle-query">Placa o cédula</label>
+              <div class="search-control">
+                <%- include('../partials/icon', { name: 'search' }) %>
+                <input id="vehicle-query" name="search" value="<%= search %>" placeholder="Escriba la placa o cédula"
+                  maxlength="500" autocomplete="off" aria-describedby="search-help" autofocus required>
+              </div>
+            </div>
+            <button>Buscar</button>
+          </form>
+          <p class="muted meta" id="search-help">Puede ingresar la placa o la cédula completa o parcial.</p>
+          <p class="meta muted" id="vehicle-search-status" role="status"><% if (vehicles) { %><%= vehicles.length === 0 ? 'No se encontraron vehículos.' : vehicles.length === 1 ? '1 vehículo encontrado' : vehicles.length + ' vehículos encontrados' %><% } %></p>
+          <div id="vehicle-results" aria-busy="false"><% if (vehicles?.length) { %>
+            <ul class="result-list">
+              <% for (const { vehicleId, details } of vehicles) { %>
+              <li><a class="result-link" href="/vehicles/<%= vehicleId %><%= searchQuery %>">
+                <span><strong><%= details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa') %></strong>
+                <span class="muted meta"><%= [details.driver, details.plate ? null : details.cedula, details.make, details.color, details.description].filter(Boolean).join(' · ') %></span></span>
+              </a></li>
+              <% } %>
+            </ul>
+          <% } %></div>
+        </section>
+        <script src="/assets/vehicle-search.js" defer></script>
+        <% } %>
+      </div>
+      <nav class="quick-links" aria-label="Accesos del parqueo">
+        <a class="quick-link" href="/vehicles/register">
+          <span class="icon-tile"><%- include('../partials/icon', { name: 'vehicle' }) %></span>
+          Registrar vehículo <%- include('../partials/icon', { name: 'arrow' }) %>
+        </a>
+        <a class="quick-link" href="/receipts">
+          <span class="icon-tile"><%- include('../partials/icon', { name: 'receipt' }) %></span>
+          Recuperar recibo <%- include('../partials/icon', { name: 'arrow' }) %>
+        </a>
+      </nav>
+      <nav class="actions meta" aria-label="Estado del parqueo">
+        <a href="/parking/occupancy">Ocupación</a><a href="/parking/alerts">Alertas</a>
+      </nav>
+    </div>
+    <aside class="card shift-panel" aria-labelledby="desk-shift-title">
+      <header class="panel-header compact-stack">
+        <h2 class="with-icon" id="desk-shift-title"><%- include('../partials/icon', { name: 'clock' }) %><%= actor.role === 'admin' ? 'Turno del parqueo' : 'Turno actual' %></h2>
+        <p class="meta"><%= shiftStatus.label %></p>
+      </header>
+      <div class="panel-body stack">
+        <% if (shift) { %>
+        <dl class="compact-stack">
+          <div><dt class="meta">Apertura registrada</dt><dd><%= format.dateTime(shift.openedAt) %></dd></div>
+          <div><dt class="meta">Horario programado</dt><dd><%= format.schedule(shift.scheduledStart, shift.scheduledEnd) %></dd></div>
+        </dl>
+        <% } %>
+        <% if (blocked) { %>
+        <p class="notice warning meta"><%= actor.role === 'admin' ? 'Revise el turno pendiente de cierre.' : 'Se requiere la intervención del administrador.' %></p>
+        <% } %>
+        <% if (shift && (!blocked || actor.role === 'admin')) { %>
+        <a class="button secondary full-width" href="/shifts/<%= shift.shiftId %>/summary">Ver resumen del turno</a>
+        <% } else if (actor.role === 'admin') { %>
+        <a class="button secondary full-width" href="/shifts">Ver turnos</a>
+        <% } else { %>
+        <a class="button secondary full-width" href="/shifts/current"><%= canOpen ? 'Ir a apertura de turno' : 'Ver estado del turno' %></a>
+        <% } %>
+      </div>
+    </aside>
+  </div>
 </div>
 <%- include('../partials/end') %>
