@@ -90,4 +90,4 @@ function reviewedQuote(actor, terms, token) {
   return { vehicleId, quoteToken: token, amountDueNio, nioPerUsd, coverageRule };
 }
 
-module.exports = { admissionTerms, eligibleTerms, makeQuote, reviewedQuote, tokenParts };
+module.exports = { admissionTerms, eligibleTerms, makeQuote, reviewedQuote, tokenParts, signature };

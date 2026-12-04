@@ -56,6 +56,12 @@ async function postAdmission(db, actor, shiftId, terms, tender, payment) {
     (tenant_id,visit_id,kind,starts_at,ends_at,unit_price,due)
     VALUES ($1,$2,'daily',$3,$4,$5,$6) RETURNING id`,
     [lot, visitId, instant, endsAt, daily, payment.serviceNio]);
+  const receiptId = await postCollection(db, actor, shiftId, terms, tender, payment, chargeId);
+  return { visitId, receiptId };
+}
+
+async function postCollection(db, { lot, accountId }, shiftId, terms, tender, payment, chargeId) {
+  const { instant } = terms;
   const { rows: [{ id: receiptId }] } = await db.query(`INSERT INTO collection
     (tenant_id,actor_id,shift_id,recorded_at,service_nio,rate,change_nio,rounding_delta)
     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
@@ -66,7 +72,7 @@ async function postAdmission(db, actor, shiftId, terms, tender, payment) {
     [lot, receiptId, JSON.stringify(tender)]);
   await db.query(`INSERT INTO allocation (tenant_id,collection_id,charge_id,amount)
     VALUES ($1,$2,$3,$4)`, [lot, receiptId, chargeId, payment.serviceNio]);
-  return { visitId, receiptId };
+  return receiptId;
 }
 
 async function recover(db, actor, result) {
@@ -125,11 +131,22 @@ function admissionOperations(pool) {
     if (entry.command === command) {
       const { visitId, receiptId } = await recover(pool, actor, entry.result);
       resources = [{ kind: 'visit', id: visitId }, { kind: 'receipt', id: receiptId }];
+    } else if (['confirmExit', 'admitCoveredByEntitlement'].includes(entry.command)) {
+      const result = await recoverMovement(pool, actor, entry.result);
+      resources = [{ kind: 'visit', id: result.visitId }];
+      if (result.receiptId) resources.push({ kind: 'receipt', id: result.receiptId });
     } else if (entry.command === 'registerVehicle') {
       const id = entry.result.vehicleId;
       const found = await pool.query('SELECT id FROM vehicle WHERE tenant_id=$1 AND id=$2', [actor.lot, id]);
       if (!found.rowCount) deny(409, 'operation_removed_by_restore');
       resources = [{ kind: 'vehicle', id }];
+    } else if (['closeOwnShift','resolveShift'].includes(entry.command)) {
+      requireRole(actor, [entry.command === 'resolveShift' ? 'admin' : 'operator']);
+      const id = entry.result.shiftId;
+      const found = await pool.query('SELECT 1 FROM shift WHERE tenant_id=$1 AND closed_by=$2 AND id=$3',
+        [actor.lot, actor.accountId, id]);
+      if (!found.rowCount) deny(409, 'operation_removed_by_restore');
+      resources = [{ kind: 'shift', id }];
     } else if (entry.command === 'openShift') {
       requireRole(actor, ['operator']);
       const id = entry.result.shiftId;
@@ -181,4 +198,16 @@ function admissionOperations(pool) {
   return { quote, preview, confirm, operation, receipt };
 }
 
-module.exports = { admissionOperations };
+async function recoverMovement(db, actor, result) {
+  const found = await db.query(`SELECT 1 FROM visit v WHERE tenant_id=$1 AND id=$2
+    AND (CASE WHEN $4 THEN exit_actor ELSE entry_actor END)=$3
+    AND ($5::uuid IS NULL OR EXISTS (SELECT FROM collection c
+      JOIN allocation a ON (a.tenant_id,a.collection_id)=(c.tenant_id,c.id)
+      JOIN charge ch ON (ch.tenant_id,ch.id)=(a.tenant_id,a.charge_id)
+      WHERE c.tenant_id=$1 AND c.id=$5 AND c.actor_id=$3 AND ch.visit_id=v.id))`,
+    [actor.lot, result.visitId, actor.accountId, Object.hasOwn(result,'receiptId'), result.receiptId]);
+  if (!found.rowCount) deny(409, 'operation_removed_by_restore');
+  return result;
+}
+
+module.exports = { admissionOperations, authorize, collectionShift, postCollection, recoverMovement };

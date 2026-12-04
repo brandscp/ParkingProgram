@@ -12,6 +12,11 @@ const cookie = 'parking_session';
 const options = { secure: true, httpOnly: true, sameSite: 'strict', path: '/' };
 
 const messages = {
+  shift_closed: 'El turno ya está cerrado.',
+  reason_required: 'Indique el motivo de la resolución.',
+  ineligible: 'El movimiento no está disponible. Revise la presencia y la cobertura.',
+  covered_full: 'No hay cupos bajo techo. Seleccione general si corresponde.',
+  credit_requires_correction: 'Un administrador debe revisar los cobros anteriores.',
   login_required: 'Inicie sesión para continuar.',
   invalid_credentials: 'Usuario o contraseña incorrectos.',
   forbidden: 'La solicitud no está autorizada.',
@@ -156,6 +161,8 @@ function authRoutes(pool, origins) {
   shiftRoutes(pool, workflow);
   vehicleRoutes(pool, workflow);
   admissionRoutes(pool, workflow);
+  require('./movements')(pool, workflow);
+  require('./reports')(pool, workflow);
 
   router.use((error,req,res,next) => {
     if (res.headersSent) return next(error);

@@ -7,8 +7,11 @@ module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKe
   function registration(req, res, requestId, values = {}, error = null) {
     return res.render('vehicles/register', { categories, csrfToken: csrf(req.token), requestId, values, error });
   }
-  function searchPage(req, res, actor, { search = '', vehicles = null, selected = null } = {}) {
+  async function searchPage(req, res, actor, { search = '', vehicles = null, selected = null } = {}) {
+    const movement = selected && await require('../operations/movements').movementOperations(pool)
+      .state(req.token, selected.vehicleId);
     return res.render('vehicles/search', { search, vehicles, selected, categories,
+      movement, requestId: randomUUID(),
       lotId: actor.lot, actorId: actor.accountId, csrfToken: csrf(req.token) });
   }
   route('get', ['/vehicles', '/api/vehicles'], async (req, res) => {

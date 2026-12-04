@@ -16,7 +16,7 @@ function shiftOperations(pool) {
     const { expired, ...shift } = row;
     const own = shift.operatorId === actor.accountId;
     return { shift: actor.role === 'admin' || own ? shift : null,
-      blocked: expired || !own, canOpen: false };
+      blocked: expired || (!own && actor.role !== 'admin'), canOpen: false };
   }
 
   async function openShift(token, key) {
@@ -57,4 +57,4 @@ function shiftOperations(pool) {
   return { shiftState, openShift };
 }
 
-module.exports = { shiftOperations };
+module.exports = { shiftOperations, projection };

@@ -4,6 +4,7 @@
 <h1>Turno actual</h1>
 <% const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
 <% if (shift) { %>
+<% if (!blocked) { %><a href="/shifts/<%= shift.shiftId %>/summary">Revisar y cerrar turno</a><% } %>
 <p>Apertura registrada: <%= time.format(shift.openedAt) %>.</p>
 <p>Horario programado: <%= time.format(shift.scheduledStart) %> a <%= time.format(shift.scheduledEnd) %>.</p>
 <% } else if (!blocked) { %><p>No hay un turno abierto.</p><% } %>

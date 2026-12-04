@@ -9,11 +9,26 @@
  · <%= categories[selected.details.category] %> · <%= selected.details.driver %></p>
 <p><%= [selected.details.cedula, selected.details.make, selected.details.color, selected.details.description].filter(Boolean).join(' · ') %></p>
 <p>Identificador: <code><%= selected.vehicleId %></code></p>
+<% if (movement.billing === 'paper') { %><p>Control en libreta</p>
+<% } else if (movement.visit_id) { %>
+<form method="post" action="/visits/<%= movement.visit_id %>/exit-quotes">
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button>Revisar salida</button></form>
+<% } else if (movement.linked || movement.inside) { %><p>Hay un vehículo en parqueo.</p>
+<% } else if (movement.coverage || movement.period) { %>
+<form method="post" action="/parking/entitled-admissions">
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+<input type="hidden" name="requestId" value="<%= requestId %>">
+<input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
+<button name="area" value="general">Confirmar entrada general sin cobro</button>
+<% if (movement.plan === 'monthly_covered') { %>
+<button name="area" value="covered">Confirmar entrada bajo techo sin cobro</button><% } %></form>
+<% } else { %>
 <form method="post" action="/parking/daily-admissions/quote">
 <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
 <input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
 <button>Cotizar entrada</button>
 </form>
+<% } %>
 <a href="/vehicles">Buscar otro vehículo</a>
 <% } else { %>
 <h1>Buscar vehículo</h1>

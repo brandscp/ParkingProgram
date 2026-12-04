@@ -2,6 +2,8 @@
 const { randomUUID } = require('node:crypto');
 const { csrf, deny } = require('../operations/auth');
 const { admissionOperations } = require('../operations/admissions');
+const { tokenParts } = require('../operations/admission-terms');
+const { movementOperations } = require('../operations/movements');
 const { calculateTender, validateTender } = require('../operations/tender');
 
 const lines = [
@@ -64,6 +66,13 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
       ['vehicleId', 'quoteToken', 'tender', ...formFields]);
     const tender = isApi(req) ? input.tender : readTender(input);
     try {
+      if (isApi(req)) {
+        const { claims } = tokenParts(input.quoteToken);
+        if (claims[3] === 'exit') {
+          const { payment } = await movementOperations(pool).preview(req.token, claims[2], input.quoteToken, tender);
+          return res.json(payment);
+        }
+      }
       const model = await ops.preview(req.token, { quoteToken: input.quoteToken, tender });
       return isApi(req) ? res.json(model.payment) : review(req, res, model);
     } catch (error) {
@@ -128,3 +137,4 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
     return isApi(req) ? res.json(model.receipt) : res.render('admissions/receipt', model);
   });
 };
+Object.assign(module.exports, { lines, formFields, readTender, formValues });

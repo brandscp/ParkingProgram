@@ -1,0 +1,14 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Ingresos</title><main>
+<h1>Ingresos del parqueo</h1>
+<p><%= from || until || 'Hoy' %><%= until && from ? ' a '+until : '' %> · Managua</p>
+<form method="get"><label>Desde <input name="from" type="date" value="<%= from %>" required></label>
+<label>Hasta inclusive <input name="until" type="date" value="<%= until %>" required></label><button>Consultar</button></form>
+<p>Vehículos distintos <%= data.uniqueVehicles %></p>
+<p>Cobros C$<%= data.collectionsNio %>, incluidos C$<%= data.administratorCollectionsNio %> de administración.</p>
+<p>Ajustes C$<%= data.adjustmentsNio %> · Neto C$<%= data.netNio %></p>
+<p>Reembolsos C$<%= data.refundsNio %> · USD <%= data.refundsUsd %></p>
+<h2>Alertas actuales de suscripción</h2>
+<% for (const item of data.expiringOrExpired) { %>
+<p><%= item.subscriptionId %> · <%= item.status === 'expired' ? 'Vencida' : 'Por vencer' %>
+ · <%= new Date(item.expiresAt).toLocaleString('es-NI',{timeZone:'America/Managua'}) %></p><% } %>
+<a href="/shifts">Turnos</a> <a href="/account">Mi cuenta</a></main></html>
