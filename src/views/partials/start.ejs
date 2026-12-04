@@ -9,6 +9,7 @@ const navigation = [
   ['vehicles', '/vehicles', 'Vehículos', 'vehicle'],
   ['shifts', '/shifts', 'Turnos', 'clock'],
   ['receipts', '/receipts', 'Recibos', 'receipt'],
+  ['receipt-history', '/receipts/history', 'Historial de recibos', 'receipt'],
   ['revenue', section === 'overview' ? '#ingresos' : '/reports/revenue#ingresos', 'Ingresos', 'chart']
 ];
 const sectionLabel = navigation.find(([key]) => key === section)?.[2] ?? (section === 'account' ? 'Cuenta' : title);

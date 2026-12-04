@@ -309,4 +309,53 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     assert.equal(balance.remaining,'0');
   });
 
+  await t.test('receipt history scopes Managua days, filters, totals, pagination and original receipts', async () => {
+    const { transaction } = require('../src/operations/auth');
+    const { postCollection } = require('../src/operations/admissions');
+    const records = await transaction(pool, async db => {
+      const dates = ['2025-04-10T05:59:59.999Z', '2025-04-10T06:00:00Z',
+        ...Array(25).fill('2025-04-11T05:59:59.999Z'), '2025-04-11T06:00:00Z'];
+      const idsForDates = [];
+      for (const instant of dates) {
+        const { rows: [charge] } = await db.query(`INSERT INTO charge
+          (tenant_id,visit_id,kind,starts_at,ends_at,unit_price,due)
+          VALUES ($1,$2,'overstay',$3::timestamptz,$3::timestamptz + interval '1 day',10,10) RETURNING id`,
+          [lot, first, instant]);
+        idsForDates.push(await postCollection(db, { lot, accountId: ids.admina }, null, { instant, rate: '36.5' },
+          [cash('NIO','4'), { method: 'transfer', currency: 'NIO', bank: 'BAC', amount: '6' }],
+          { serviceNio: '10', changeNio: '0', roundingDeltaNio: '0' }, [{ id: charge.id, amount: '10' }]));
+      }
+      return idsForDates;
+    });
+    const history = (params = {}, actor = admin) => request('/receipts/history?' +
+      new URLSearchParams({ date: '2025-04-10', ...params }), { actor });
+    const listed = html => [...html.matchAll(/href="\/receipts\/([a-f0-9-]{36})"/g)].map(match => match[1]);
+    const expected = records.slice(2, -1).sort().reverse();
+    const firstPage = await history();
+    assert.equal(firstPage.status, 200);
+    assert.deepEqual(listed(firstPage.data), expected);
+    assert.match(firstPage.data, /Página 1 de 2/);
+    assert.match(firstPage.data, /26<\/strong> recibos/);
+    assert.match(firstPage.data, /260<\/strong> total emitido/);
+    const secondPage = await history({ page: '2', search: ' demo-1 ' });
+    assert.deepEqual(listed(secondPage.data), [records[1]]);
+    assert.match(secondPage.data, /260<\/strong> total emitido/);
+    assert.deepEqual(listed((await history({ date: '2025-04-09' })).data), [records[0]]);
+    assert.deepEqual(listed((await history({ date: '2025-04-11' })).data), [records.at(-1)]);
+    assert.deepEqual(listed((await history({ search: records[2].toUpperCase() })).data), [records[2]]);
+    assert.deepEqual(listed((await history({ search: '%' })).data), []);
+    assert.deepEqual(listed((await history({ search: records[2] }, foreignAdmin)).data), []);
+    assert.equal((await history({}, operator)).status, 403);
+    for (const date of ['2025-02-29', '2025-4-10', '0000-01-01', '']) {
+      assert.equal((await history({ date })).status, 400);
+    }
+    assert.equal((await history({ page: '0' })).status, 400);
+    const countReceipts = async () => (await pool.query('SELECT count(*) FROM collection WHERE tenant_id=$1', [lot])).rows[0].count;
+    const before = await countReceipts();
+    const original = await request('/receipts/' + records[2], { actor: admin });
+    assert.equal(original.status, 200);
+    assert.match(original.data, /Comprobante de estacionamiento/);
+    assert.match(original.data, /Transferencia BAC/);
+    assert.equal(await countReceipts(), before);
+  });
 });

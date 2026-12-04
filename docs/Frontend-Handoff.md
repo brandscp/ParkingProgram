@@ -87,9 +87,12 @@ node --use-system-ca --env-file=.env.postgres src/server.js
 ## Límites
 
 El resumen muestra agregados reales y alertas devueltas por el backend
-actual. El gráfico diario y la tabla de recibos recientes de la referencia
-requieren una serie diaria y un historial de recibos autorizados. El
-comprobante es interno y la impresión usa el diálogo normal del navegador.
+actual. El gráfico diario y la tabla de recibos recientes quedan pendientes
+en el resumen. El comprobante es interno y la impresión usa el diálogo
+normal del navegador.
+
+El administrador puede consultar comprobantes por día en el
+[historial de recibos](Receipt-History-Handoff.md).
 
 ## Capturas de Edge
 

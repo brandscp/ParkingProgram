@@ -2,6 +2,7 @@
 const { randomUUID } = require('node:crypto');
 const { csrf, deny } = require('../operations/auth');
 const { admissionOperations, authorize } = require('../operations/admissions');
+const { receiptHistoryOperations } = require('../operations/receipt-history');
 const { tokenParts } = require('../operations/admission-terms');
 const { movementOperations } = require('../operations/movements');
 const { categories } = require('../operations/vehicles');
@@ -140,6 +141,12 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
     const actor = await authorize(pool, req.token);
     return res.render('admissions/lookup', { actor, receiptId: '', requestId: '', receiptError: '', operationError: '', ...fields });
   }
+
+  const receiptHistory = receiptHistoryOperations(pool);
+  route('get', '/receipts/history', async (req, res) => {
+    const model = await receiptHistory.history(req.token, req.query);
+    return res.status(model.error ? 400 : 200).render('admissions/history', model);
+  });
 
   route('get', ['/receipts', '/receipts/:receiptId'], async (req, res) => {
     const receiptId = req.params.receiptId ?? req.query.receiptId;

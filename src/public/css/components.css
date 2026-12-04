@@ -69,6 +69,9 @@ code { overflow-wrap: anywhere; }
 .line-list > li + li { border-top: 1px solid var(--border); }
 .line-list > li { padding: var(--space-2) 0; overflow-wrap: anywhere; }
 .empty-state { padding-block: var(--space-3); color: var(--muted); }
+.history-submit { align-self: flex-end; }
+.receipt-history-table { min-width: 44rem; }
+.receipt-history-table td:nth-child(5), .receipt-history-table th:nth-child(5) { text-align: right; }
 
 .card.strip { padding-block: .85rem; }
 .detail-list > div {
