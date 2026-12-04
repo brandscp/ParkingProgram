@@ -1,4 +1,4 @@
-const { deny, digest, session } = require('./auth');
+const { AuthError, deny, digest, session } = require('./auth');
 const { requireRole, runCommand, uuid } = require('./command');
 
 const roles = ['admin', 'operator'];
@@ -16,15 +16,43 @@ function record({ vehicleId, ...details }) {
   return { vehicleId, details: Object.fromEntries(Object.entries(details).filter(([, value]) => value !== null)) };
 }
 
-function clean(value) {
-  if (typeof value !== 'string' || value.length > 500 || /[\x00-\x1f\x7f]/.test(value))
-    deny(422, 'invalid_vehicle');
-  const trimmed = value.trim();
-  if (!trimmed) deny(422, 'invalid_vehicle');
-  return trimmed;
+function invalidField(field) {
+  throw Object.assign(new AuthError(422, 'invalid_vehicle'), { field });
+}
+
+function clean(field, value) {
+  if (typeof value !== 'string' || value.length > 500 || /[\x00-\x1f\x7f]/.test(value) || !value.trim())
+    invalidField(field);
+  return value.trim();
 }
 
 function vehicleOperations(pool) {
+  // shortcut: one loopback app process owns these counters, use a shared limiter if the app runs multiple processes.
+  const searches = new Map();
+  const windowMs = 60_000;
+  let sweepAt = 0;
+
+  function limitSearch(actor) {
+    const now = Date.now();
+    if (now >= sweepAt) {
+      for (const [key, bucket] of searches) {
+        if (bucket.until <= now) searches.delete(key);
+      }
+      sweepAt = now + windowMs;
+    }
+    const key = actor.lot + ':' + actor.accountId;
+    let bucket = searches.get(key);
+    if (!bucket || bucket.until <= now) {
+      bucket = { until: now + windowMs, count: 0 };
+      searches.set(key, bucket);
+    }
+    if (bucket.count >= 60) {
+      throw Object.assign(new AuthError(429, 'search_rate_limited'),
+        { retryAfter: Math.ceil((bucket.until - now) / 1000) });
+    }
+    bucket.count++;
+  }
+
   async function authorize(token) {
     const actor = await session(pool, token);
     requireRole(actor, roles);
@@ -33,6 +61,7 @@ function vehicleOperations(pool) {
 
   async function searchVehicles(token, search) {
     const actor = await authorize(token);
+    limitSearch(actor);
     if (typeof search !== 'string' || !search.trim() || search.length > 500 || /[\x00-\x1f\x7f]/.test(search))
       deny(400, 'invalid_request');
     const { rows } = await pool.query(
@@ -40,7 +69,7 @@ function vehicleOperations(pool) {
         ((${normalizePlate('$2')} <> '' AND strpos(plate,${normalizePlate('$2')}) > 0) OR
          strpos(lower(cedula),lower($2)) > 0)
         ORDER BY plate NULLS LAST, cedula, driver, id`, [actor.lot, search.trim()]);
-    return rows.map(record);
+    return { actor, vehicles: rows.map(record) };
   }
 
   async function getVehicle(token, vehicleId) {
@@ -50,24 +79,28 @@ function vehicleOperations(pool) {
       `SELECT ${projection} FROM vehicle WHERE tenant_id=$1 AND id=$2`, [actor.lot, vehicleId]);
     if (!row) deny(404, 'not_found');
     const vehicle = record(row);
-    return { vehicle, etag: '"' + digest(JSON.stringify(vehicle)).toString('hex') + '"' };
+    return { vehicle, actor, etag: '"' + digest(JSON.stringify(vehicle)).toString('hex') + '"' };
   }
 
   async function registerVehicle(token, key, details) {
     return runCommand(pool, token, roles, key, 'registerVehicle', async db => {
       if (!details || Object.keys(details).some(field => !fields.includes(field))) deny(400, 'invalid_request');
       const data = Object.fromEntries(fields.filter(field => Object.hasOwn(details, field))
-        .map(field => [field, clean(details[field])]));
-      if (!data.driver || !Object.hasOwn(categories, data.category) ||
-          !['plated', 'none', 'pending'].includes(data.plateStatus)) deny(422, 'invalid_vehicle');
+        .map(field => [field, clean(field, details[field])]));
+      if (!data.driver) invalidField('driver');
+      if (!Object.hasOwn(categories, data.category)) invalidField('category');
+      if (!['plated', 'none', 'pending'].includes(data.plateStatus)) invalidField('plateStatus');
       if (data.plateStatus === 'plated') {
-        if (!data.plate) deny(422, 'invalid_vehicle');
+        if (!data.plate) invalidField('plate');
         const { rows: [{ plate }] } = await db.query(
           `SELECT ${normalizePlate('$1')} AS plate`, [data.plate]);
-        if (!plate) deny(422, 'invalid_vehicle');
+        if (!plate) invalidField('plate');
         data.plate = plate;
-      } else if (data.plate || !data.cedula || !data.color || !data.description || !data.make) {
-        deny(422, 'invalid_vehicle');
+      } else {
+        if (data.plate) invalidField('plate');
+        for (const field of ['cedula', 'make', 'color', 'description']) {
+          if (!data[field]) invalidField(field);
+        }
       }
       return data;
     }, async (db, actor, input) => {

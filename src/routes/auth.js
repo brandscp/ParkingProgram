@@ -1,7 +1,9 @@
 // Adapt HTML forms and JSON to the same session and operator operations.
 const express = require('express');
 const shiftRoutes = require('./shifts');
+const admissionRoutes = require('./admissions');
 const vehicleRoutes = require('./vehicles');
+const { shiftOperations } = require('../operations/shifts');
 const { randomUUID, timingSafeEqual } = require('node:crypto');
 const { authOperations, AuthError, csrf, deny } = require('../operations/auth');
 
@@ -16,6 +18,7 @@ const messages = {
   incorrect_current_password: 'La contraseña actual es incorrecta.',
   new_password_rejected: 'Elija una contraseña diferente de 15 a 128 caracteres.',
   rate_limited: 'Demasiados intentos. Espere 15 minutos antes de volver a intentar.',
+  search_rate_limited: 'Demasiadas búsquedas. Espere un momento antes de volver a intentar.',
   invalid_request: 'Revise los campos de la solicitud.',
   invalid_input: 'Confirme la identidad del operador.',
   unsupported_media_type: 'El formato de la solicitud no es compatible.',
@@ -26,12 +29,18 @@ const messages = {
   unresolved_shift: 'El turno anterior sigue abierto. Se requiere la intervención del administrador.',
   shift_already_open: 'Su turno ya está abierto.',
   operation_removed_by_restore: 'La operación requiere revisión después de la restauración.',
+  vehicle_not_found: 'No se encontró el vehículo.',
+  admission_ineligible: 'El vehículo ya está en parqueo o requiere otro tipo de entrada.',
+  tariff_unavailable: 'La tarifa diaria o el tipo de cambio no están disponibles. Avise al administrador.',
+  invalid_tender: 'Revise el importe y las monedas del pago.',
+  shift_required: 'Abra su turno antes de confirmar el cobro.',
   service_unavailable: 'El servicio no está disponible.'
 };
 
 function authRoutes(pool, origins) {
   const router = express.Router();
   const ops = authOperations(pool);
+  const shifts = shiftOperations(pool);
   const json = express.json({ limit: '32kb' });
   const form = express.urlencoded({ extended: false, limit: '32kb', parameterLimit: 16 });
   const isApi = req => req.path.startsWith('/api/');
@@ -85,7 +94,12 @@ function authRoutes(pool, origins) {
     const { token, actor } = await ops.login(body,req.socket.remoteAddress,req.token);
     res.cookie(cookie,token,options);
     if (isApi(req)) return res.json(publicActor(actor,token));
-    res.redirect(303,actor.passwordChangeRequired ? '/account/password' : '/account');
+    if (actor.passwordChangeRequired) return res.redirect(303, '/account/password');
+    if (actor.role === 'operator') {
+      const state = await shifts.shiftState(token);
+      return res.redirect(303, state.shift && !state.blocked ? '/vehicles' : '/shifts/current');
+    }
+    return res.redirect(303, '/account');
   });
   route('get',['/account','/api/session','/account/password'],async (req,res) => {
     const actor = publicActor(await ops.session(req.token),req.token);
@@ -141,12 +155,14 @@ function authRoutes(pool, origins) {
   const workflow = { route, isApi, protect, requestKey, commandBody };
   shiftRoutes(pool, workflow);
   vehicleRoutes(pool, workflow);
+  admissionRoutes(pool, workflow);
 
   router.use((error,req,res,next) => {
     if (res.headersSent) return next(error);
     const invalid = ['entity.parse.failed','entity.too.large','parameters.too.many'].includes(error.type);
     const status = error instanceof AuthError ? error.status : invalid ? 400 : 503;
     const code = error instanceof AuthError ? error.message : invalid ? 'invalid_request' : 'service_unavailable';
+    if (error.retryAfter) res.set('Retry-After', String(error.retryAfter));
     res.status(status);
     return isApi(req) ? res.json({ code }) : render(res,'error',{ message: messages[code] });
   });

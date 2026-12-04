@@ -1,17 +1,24 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vehículos · ParkingProgram</title></head>
 <body><main>
+<%- include('../admissions/pending') %>
+<section id="admission-edit">
 <% if (selected) { %>
 <h1>Vehículo seleccionado</h1>
 <p><%= selected.details.plate || (selected.details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa') %>
  · <%= categories[selected.details.category] %> · <%= selected.details.driver %></p>
 <p><%= [selected.details.cedula, selected.details.make, selected.details.color, selected.details.description].filter(Boolean).join(' · ') %></p>
 <p>Identificador: <code><%= selected.vehicleId %></code></p>
+<form method="post" action="/parking/daily-admissions/quote">
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+<input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
+<button>Cotizar entrada</button>
+</form>
 <a href="/vehicles">Buscar otro vehículo</a>
 <% } else { %>
 <h1>Buscar vehículo</h1>
 <form method="get" action="/vehicles" id="vehicle-search">
-<label>Placa o cédula <input name="search" value="<%= search %>" maxlength="500" autocomplete="off" required></label>
+<label>Placa o cédula <input name="search" value="<%= search %>" placeholder="Escriba la placa" maxlength="500" autocomplete="off" autofocus required></label>
 <button>Buscar</button>
 </form>
 <div id="vehicle-results" aria-live="polite">
@@ -25,5 +32,6 @@
 <a href="/vehicles/register">Registrar vehículo</a>
 <script src="/assets/vehicle-search.js" defer></script>
 <% } %>
+</section>
 <a href="/account">Mi cuenta</a>
 </main></body></html>

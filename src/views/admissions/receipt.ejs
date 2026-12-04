@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Recibo · ParkingProgram</title></head>
+<body><main data-receipt="<%= receipt.receiptId %>" data-actor="<%= actor.accountId %>">
+<h1><%= admission ? 'Cobro y entrada confirmados' : 'Recibo' %></h1>
+<% const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
+<p>Recibo <code><%= receipt.receiptId %></code> · <%= time.format(new Date(receipt.receivedAt)) %></p>
+<% if (admission) { %>
+<p><%= admission.plate %> · <%= admission.area === 'general' ? 'Parqueo general' : 'Parqueo bajo techo' %></p>
+<p>Entrada <%= time.format(new Date(admission.enteredAt)) %> · Cobertura hasta <%= time.format(new Date(admission.endsAt)) %></p>
+<% } %>
+<p>Importe cobrado: C$<%= receipt.serviceNio %> · Tipo de cambio: C$<%= receipt.nioPerUsd %> por USD 1</p>
+<ul>
+<% for (const item of receipt.tender) { %>
+<li><%= item.method === 'cash' ? 'Efectivo' : 'Transferencia ' + item.bank %> <%= item.currency %> <%= item.amount %><% if (item.reference) { %> · <%= item.reference %><% } %></li>
+<% } %>
+</ul>
+<p>Vuelto: C$<%= receipt.changeNio %></p>
+<a href="/vehicles">Buscar otro vehículo</a>
+<script src="/assets/admission-recovery.js" defer></script>
+</main></body></html>

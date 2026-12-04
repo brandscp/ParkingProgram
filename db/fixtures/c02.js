@@ -27,6 +27,13 @@ async function seedLots(pool, password) {
             VALUES ($1,$2,now(),now()+interval '8 hours',now())`, [lot, id]);
         }
       }
+      const administrator = ids['admin' + name.toLowerCase()];
+      await db.query('INSERT INTO settings (tenant_id,changed_by,changed_at) VALUES ($1,$2,now())',
+        [lot, administrator]);
+      await db.query(`INSERT INTO tariff (tenant_id,category_code,daily,weekly,changed_by,changed_at)
+        SELECT $1,category,daily,weekly,$2,now() FROM (VALUES
+          ('moto',30,210),('sedan',40,280),('camioneta',60,420),('liviano',100,700),('grande',150,1050)
+        ) AS prices(category,daily,weekly)`, [lot, administrator]);
     }
     await db.query('COMMIT');
     return ids;

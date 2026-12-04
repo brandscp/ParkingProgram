@@ -187,6 +187,11 @@ test('C03 over HTTPS with two isolated lots', async t => {
     assert.match(response.headers.get('etag'), /^"[a-f0-9]{64}"$/);
     const page = await send('GET', '/vehicles/register', 200, administrator);
     const field = name => page.data.match(new RegExp('name="' + name + '" value="([^"]+)"'))[1];
+    const invalid = await send('POST', '/vehicles', 422, administrator, {
+      ...unplated, make: '', csrfToken: field('csrfToken'), requestId: field('requestId')
+    });
+    assert.match(invalid.data, /name="make"[^>]*aria-invalid="true"/);
+    assert.match(invalid.data, /name="driver"[^>]*value="Persona ficticia"/);
     const posted = await send('POST', '/vehicles', 303, administrator, {
       ...unplated, description: 'Modelo <ficticio>', csrfToken: field('csrfToken'), requestId: field('requestId')
     });
@@ -203,7 +208,11 @@ test('C03 over HTTPS with two isolated lots', async t => {
       send('POST', '/shifts', 303, other, { requestId, csrfToken: other.csrfToken }),
       open(other, 200, { 'Idempotency-Key': requestId })
     ]);
-    assert.equal(posted.response.headers.get('location'), '/shifts/current');
+    assert.equal(posted.response.headers.get('location'), '/vehicles');
+    const landing = await send('GET', '/vehicles', 200, other);
+    assert.match(landing.data, /name="search"[^>]*autofocus/);
+    const signedIn = await send('POST', '/login', 303, null, { login: 'operatorb', password });
+    assert.equal(signedIn.response.headers.get('location'), '/vehicles');
     assert.deepEqual((await send('GET', current, 200, other)).data, result.data);
     assert.equal((await pool.query('SELECT count(*) FROM shift WHERE operator_id=$1', [ids.operatorb])).rows[0].count, '1');
     const base = { ...plated, plate: 'RACE-1' };
@@ -216,5 +225,19 @@ test('C03 over HTTPS with two isolated lots', async t => {
     const retry = key();
     const copies = await Promise.all([register(unplated, 200, other, retry), register(unplated, 200, other, retry)]);
     assert.deepEqual(copies[0].data, copies[1].data);
+  });
+  await t.test('HTML and JSON search share a per-account limit', async () => {
+    let limited;
+    for (let i = 0; i < 61; i++) {
+      const response = await fetch(origin + '/api/vehicles?search=unknown', {
+        headers: { Cookie: administrator.cookie }
+      });
+      await response.json();
+      if (response.status === 429) { limited = response; break; }
+      assert.equal(response.status, 200);
+    }
+    assert.ok(Number(limited?.headers.get('Retry-After')) > 0);
+    await send('GET', '/vehicles?search=unknown', 429, administrator);
+    await search('unknown', 200, other);
   });
 });

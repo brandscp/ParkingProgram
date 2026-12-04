@@ -1,0 +1,119 @@
+// HTML adapters and JSON endpoints for quoting, confirming and recovering paid entry.
+const { randomUUID } = require('node:crypto');
+const { csrf, deny } = require('../operations/auth');
+const { admissionOperations } = require('../operations/admissions');
+const { calculateTender, validateTender } = require('../operations/tender');
+
+const lines = [
+  ['cashNio', 'Efectivo', 'NIO'], ['cashUsd', 'Efectivo', 'USD'],
+  ['bacNio', 'BAC', 'NIO'], ['bacUsd', 'BAC', 'USD'],
+  ['lafiseNio', 'Lafise', 'NIO'], ['lafiseUsd', 'Lafise', 'USD']
+];
+const formFields = lines.flatMap(([key, method]) => method === 'Efectivo' ? [key] : [key, key + 'Ref']);
+
+function readTender(body) {
+  if (typeof body.tender === 'string') {
+    try { return JSON.parse(body.tender); }
+    catch { deny(422, 'invalid_tender'); }
+  }
+  return lines.filter(([key]) => body[key] !== undefined).map(([key, channel, currency]) => ({
+    method: channel === 'Efectivo' ? 'cash' : 'transfer', currency, amount: body[key],
+    ...(channel !== 'Efectivo' && { bank: channel }),
+    ...(channel !== 'Efectivo' && body[key + 'Ref'] !== undefined && { reference: body[key + 'Ref'] })
+  }));
+}
+
+function formValues(tender) {
+  const values = {};
+  for (const item of tender) {
+    if (!item || typeof item.amount !== 'string') continue;
+    const line = lines.find(([, channel, currency]) => item.currency === currency &&
+      (item.method === 'cash' ? channel === 'Efectivo' : channel === item.bank));
+    if (!line) continue;
+    values[line[0]] = item.amount;
+    if (typeof item.reference === 'string') values[line[0] + 'Ref'] = item.reference;
+  }
+  return values;
+}
+
+module.exports = function admissionRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {
+  const ops = admissionOperations(pool);
+  function review(req, res, { quote, terms, actor, previous = null, payment = null, tender = null,
+    values = tender ? formValues(tender) : {}, message = '' }) {
+    return res.render('admissions/review', { quote, terms, actorId: actor.accountId, previous, payment, tender,
+      values, message, lines, csrfToken: csrf(req.token), requestId: randomUUID() });
+  }
+
+  route('post', ['/parking/daily-admissions/quote', '/api/daily-admission-quotes'], async (req, res) => {
+    await protect(req);
+    const { vehicleId } = commandBody(req, ['vehicleId']);
+    const model = await ops.quote(req.token, vehicleId);
+    return isApi(req) ? res.json(model.quote) : review(req, res, model);
+  });
+
+  route('post', ['/payments/change-preview', '/api/payments/change-preview'], async (req, res) => {
+    const actor = await protect(req);
+    const input = commandBody(req, isApi(req) ? ['quoteToken', 'tender'] :
+      ['vehicleId', 'quoteToken', 'tender', ...formFields]);
+    const tender = isApi(req) ? input.tender : readTender(input);
+    try {
+      const model = await ops.preview(req.token, { quoteToken: input.quoteToken, tender });
+      return isApi(req) ? res.json(model.payment) : review(req, res, model);
+    } catch (error) {
+      if (isApi(req)) throw error;
+      if (error.message === 'quote_changed') {
+        const model = { quote: error.revisedQuote, terms: error.terms, previous: error.previous, actor, values: input };
+        try {
+          model.tender = validateTender(tender);
+          model.payment = await calculateTender(pool, model.quote, model.tender);
+          model.values = formValues(model.tender);
+        } catch (invalid) {
+          if (invalid.message !== 'invalid_tender') throw invalid;
+          model.message = 'Revise los importes y las monedas.';
+        }
+        return review(req, res.status(409), model);
+      }
+      if (error.message !== 'invalid_tender') throw error;
+      const model = await ops.quote(req.token, input.vehicleId);
+      return review(req, res.status(422), { ...model, values: input, message: 'Revise los importes y las monedas.' });
+    }
+  });
+
+  route('post', ['/parking/daily-admissions', '/api/daily-admissions'], async (req, res) => {
+    const actor = await protect(req);
+    const input = commandBody(req, ['vehicleId', 'quoteToken', 'tender']);
+    const tender = isApi(req) ? input.tender : readTender(input);
+    try {
+      const { result, replayed } = await ops.confirm(req.token, requestKey(req), { ...input, tender });
+      return isApi(req) ? res.status(replayed ? 200 : 201).json(result) :
+        res.redirect(303, '/receipts/' + result.receiptId);
+    } catch (error) {
+      if (error.message === 'quote_changed') {
+        if (isApi(req)) return res.status(409).json({ code: error.message, revisedQuote: error.revisedQuote });
+        const quote = error.revisedQuote;
+        let payment = null;
+        try { payment = await calculateTender(pool, quote, validateTender(tender)); }
+        catch (invalid) { if (invalid.message !== 'invalid_tender') throw invalid; }
+        return review(req, res.status(409), { quote, terms: error.terms, previous: error.previous,
+          payment, tender, actor });
+      }
+      if (!isApi(req) && error.message === 'invalid_tender') {
+        const model = await ops.quote(req.token, input.vehicleId);
+        return review(req, res.status(422), { ...model, tender: Array.isArray(tender) ? tender : [],
+          message: 'Revise el pago. No se registró ningún cobro.' });
+      }
+      throw error;
+    }
+  });
+
+  route('get', ['/operations/:requestId', '/api/operations/:requestId'], async (req, res) => {
+    const result = await ops.operation(req.token, req.params.requestId);
+    if (isApi(req)) return res.json(result);
+    return res.redirect(303, '/receipts/' + result.resources.find(item => item.kind === 'receipt').id);
+  });
+
+  route('get', ['/receipts/:receiptId', '/api/receipts/:receiptId'], async (req, res) => {
+    const model = await ops.receipt(req.token, req.params.receiptId);
+    return isApi(req) ? res.json(model.receipt) : res.render('admissions/receipt', model);
+  });
+};

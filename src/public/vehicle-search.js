@@ -15,6 +15,11 @@ input.addEventListener('input', () => {
     try {
       const response = await fetch('/api/vehicles?' + new URLSearchParams({ search }),
         { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      if (response.status === 429) {
+        results.textContent = 'Demasiadas búsquedas. Espere un momento antes de volver a intentar.';
+        return;
+      }
       if (!response.ok) throw new Error('Search failed');
       const vehicles = await response.json();
       if (controller.signal.aborted) return;

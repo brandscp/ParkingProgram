@@ -13,6 +13,8 @@ module.exports = function shiftRoutes(pool, { route, isApi, protect, requestKey,
     await protect(req);
     commandBody(req, []);
     const shift = await ops.openShift(req.token, requestKey(req));
-    return isApi(req) ? res.json(shift) : res.redirect(303, '/shifts/current');
+    if (isApi(req)) return res.json(shift);
+    const current = await ops.shiftState(req.token);
+    return res.redirect(303, current.shift?.shiftId === shift.shiftId && !current.blocked ? '/vehicles' : '/shifts/current');
   }, { emptyBody: true });
 };

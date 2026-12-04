@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cobrar y registrar entrada · ParkingProgram</title></head>
+<body><main>
+<h1>Cobrar y registrar entrada</h1>
+<p><%= terms.plate %> · <%= terms.driver %> · Parqueo general</p>
+<% if (previous) { %><p role="alert">La tarifa cambió. Importe anterior C$<%= previous.amountDueNio %>. Revise y confirme los nuevos términos.</p><% } %>
+<p>Importe por cobrar: C$<%= quote.amountDueNio %> · Tipo de cambio: C$<%= quote.nioPerUsd %> por USD 1</p>
+<p>Cobertura estimada hasta <%= new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short',
+  timeStyle: 'short' }).format(new Date(terms.endsAt)) %>.</p>
+<% if (message) { %><p role="alert"><%= message %></p><% } %>
+
+<%- include('pending') %>
+
+<section id="admission-edit">
+<form id="edit-tender" method="post" action="/payments/change-preview">
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+<input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
+<input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
+<fieldset><legend>Dinero recibido</legend>
+<% for (const [key, channel, currency] of lines) { %>
+<p><label><%= channel %> <%= currency %> <input name="<%= key %>" inputmode="<%= currency === 'NIO' ? 'numeric' : 'decimal' %>"
+  maxlength="17" value="<%= values[key] ?? '' %>"></label>
+<% if (channel !== 'Efectivo') { %>
+<label>Referencia (opcional) <input name="<%= key %>Ref" value="<%= values[key + 'Ref'] ?? '' %>"></label>
+<% } %></p>
+<% } %>
+</fieldset>
+<button>Calcular vuelto</button>
+</form>
+<% if (payment) { %>
+<p id="tender-amount">Total recibido: C$<%= payment.convertedTenderNio %></p>
+<% if (payment.outstandingNio !== '0') { %>
+<p role="status">Faltan C$<%= payment.outstandingNio %>.</p>
+<% } else { %>
+<p>Vuelto: C$<%= payment.changeNio %></p>
+<ul aria-label="Importes revisados">
+<% for (const item of tender) { %><li><%= item.bank || 'Efectivo' %> <%= item.currency %> <%= item.amount %></li><% } %>
+</ul>
+<form id="confirm-admission" method="post" action="/parking/daily-admissions"
+  data-amount="<%= quote.amountDueNio %>" data-vehicle="<%= terms.plate %>">
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+<input type="hidden" name="requestId" value="<%= requestId %>">
+<input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
+<input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
+<input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
+<button>Confirmar cobro y entrada</button>
+</form>
+<% } %>
+<% } %>
+</section>
+<a href="/vehicles">Volver a vehículos</a>
+</main></body></html>

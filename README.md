@@ -226,3 +226,16 @@ synthetic password of at least 15 characters. Run
 the same database. Sign in at `/login` as `admina`, `operatora`, `adminb`
 or `operatorb`. The seed runs once on an empty database. See the
 [C02 specification and acceptance matrix](docs/c02-acceptance.md).
+
+### C03–C05 local verification
+
+The same fixture supplies synthetic lots with configured tariffs and an open
+operator shift. Sign in as `operatora`, register or select a vehicle, and choose
+**Cotizar entrada**. Enter the received amounts, calculate change, and confirm
+to open the committed receipt. If a response is lost, keep the tab open and use
+**Verificar resultado** in the checkout or vehicle search.
+
+Run the HTTPS integration suite with
+`node --env-file=.env.postgres --use-system-ca --test`.
+The tests apply the migrations in temporary schemas, exercise two-lot isolation,
+and check receipt recovery after a dropped response and a new app process.

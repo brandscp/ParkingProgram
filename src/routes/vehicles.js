@@ -4,29 +4,43 @@ const { vehicleOperations, categories, fields } = require('../operations/vehicle
 
 module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {
   const ops = vehicleOperations(pool);
+  function registration(req, res, requestId, values = {}, error = null) {
+    return res.render('vehicles/register', { categories, csrfToken: csrf(req.token), requestId, values, error });
+  }
+  function searchPage(req, res, actor, { search = '', vehicles = null, selected = null } = {}) {
+    return res.render('vehicles/search', { search, vehicles, selected, categories,
+      actorId: actor.accountId, csrfToken: csrf(req.token) });
+  }
   route('get', ['/vehicles', '/api/vehicles'], async (req, res) => {
     const search = req.query.search;
     if (isApi(req) || (search !== undefined && (typeof search !== 'string' || search.trim()))) {
-      const vehicles = await ops.searchVehicles(req.token, search);
+      const { actor, vehicles } = await ops.searchVehicles(req.token, search);
       if (isApi(req)) return res.json(vehicles);
-      return res.render('vehicles/search', { search, vehicles, selected: null, categories });
+      return searchPage(req, res, actor, { search, vehicles });
     }
-    await ops.authorize(req.token);
-    return res.render('vehicles/search', { search: '', vehicles: null, selected: null, categories });
+    return searchPage(req, res, await ops.authorize(req.token));
   });
   route('get', '/vehicles/register', async (req, res) => {
     await ops.authorize(req.token);
-    return res.render('vehicles/register', { categories, csrfToken: csrf(req.token), requestId: randomUUID() });
+    return registration(req, res, randomUUID());
   });
   route('get', ['/vehicles/:vehicleId', '/api/vehicles/:vehicleId'], async (req, res) => {
-    const { vehicle, etag } = await ops.getVehicle(req.token, req.params.vehicleId);
+    const { vehicle, actor, etag } = await ops.getVehicle(req.token, req.params.vehicleId);
     if (isApi(req)) return res.set('ETag', etag).json(vehicle);
-    return res.render('vehicles/search', { search: '', vehicles: null, selected: vehicle, categories });
+    return searchPage(req, res, actor, { selected: vehicle });
   });
   route('post', ['/vehicles', '/api/vehicles'], async (req, res) => {
     await protect(req);
     const details = commandBody(req, fields);
-    const result = await ops.registerVehicle(req.token, requestKey(req), details);
+    const key = requestKey(req);
+    let result;
+    try {
+      result = await ops.registerVehicle(req.token, key, details);
+    } catch (error) {
+      if (isApi(req) || !['invalid_vehicle', 'duplicate_plate'].includes(error.message)) throw error;
+      const values = Object.fromEntries(Object.entries(details).filter(([, value]) => typeof value === 'string'));
+      return registration(req, res.status(error.status), key, values, error);
+    }
     return isApi(req) ? res.json(result) : res.redirect(303, '/vehicles/' + result.vehicleId);
   });
 };
