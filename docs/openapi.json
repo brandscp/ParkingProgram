@@ -1083,7 +1083,7 @@
       "get": {
         "operationId": "searchVehicles",
         "summary": "Search vehicles",
-        "description": "Return tenant-scoped partial plate or cédula matches. Operator selects the stable ID when several vehicles match.",
+        "description": "Return tenant-scoped partial plate or cédula matches. Operator selects the stable ID when several vehicles match. HTML and API searches share a per-account limit.",
         "x-requirements": [
           "VEH-01",
           "VEH-02",
@@ -1133,6 +1133,20 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "description": "Search rate exceeded.",
+            "headers": {
+              "Retry-After": {
+                "schema": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "code": "search_rate_limited" }
+              }
+            }
           },
           "503": {
             "$ref": "#/components/responses/Error503"
