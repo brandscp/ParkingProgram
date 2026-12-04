@@ -25,7 +25,7 @@ Las migraciones 001–005 ya contienen las claves compuestas, eventos, visitas, 
 | Archivos compartidos modificados | Integración |
 | --- | --- |
 | `src/operations/admission-terms.js` | Expone `signature(key, payload)`. |
-| `src/operations/admissions.js` | Comparte `authorize(pool, token)`, `collectionShift(db, actor, instant)`, `postCollection(db, { lot, accountId }, shiftId, terms, tender, payment, chargeId)` y `recoverMovement(db, actor, result)`. Amplía la consulta de operaciones. |
+| `src/operations/admissions.js` | Comparte `authorize(pool, token)`, `collectionShift(db, actor, instant)`, `postCollection(db, { lot, accountId }, shiftId, terms, tender, payment, allocations)` y `recoverMovement(db, actor, result)`. Amplía la consulta de operaciones. |
 | `src/operations/shifts.js` | Comparte `projection` y corrige el aviso al administrador con turno vigente. |
 | `src/routes/admissions.js` | Expone `lines`, `formFields`, `readTender(body)` y `formValues(tender)`. El preview JSON admite cotizaciones de salida. |
 | `src/routes/auth.js`, `src/routes/vehicles.js` | Registro de rutas, mensajes y estado del vehículo seleccionado. |

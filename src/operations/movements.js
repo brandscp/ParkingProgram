@@ -1,5 +1,5 @@
 const { timingSafeEqual } = require('node:crypto');
-const { deny, AuthError } = require('./auth');
+const { deny, AuthError, transaction } = require('./auth');
 const { runCommand, uuid } = require('./command');
 const { authorize, collectionShift, postCollection, recoverMovement } = require('./admissions');
 const { admissionTerms, signature, tokenParts } = require('./admission-terms');
@@ -119,11 +119,30 @@ function movementOperations(pool) {
         if (!tender.length) deny(422, 'invalid_tender');
         const payment = await calculateTender(db, quote, tender);
         if (payment.outstandingNio !== '0') deny(422, 'invalid_tender');
-        const { rows: [charge] } = await db.query(`INSERT INTO charge
-          (tenant_id,visit_id,kind,starts_at,ends_at,unit_price,due)
-          VALUES ($1,$2,'overstay',$3,$4,$5,$6) RETURNING id`,
-          [actor.lot,id,row.start,row.finish,row.daily_rate,row.due]);
-        receiptId = await postCollection(db, actor, shift, { instant, rate: row.rate }, tender, payment, charge.id);
+        const { rows: charges } = await db.query(`SELECT ch.id, ch.starts_at::text AS start, ch.ends_at::text AS finish,
+          ch.due, (ch.due-coalesce(sum(a.amount),0))::text AS unpaid
+          FROM charge ch LEFT JOIN allocation a ON (a.tenant_id,a.charge_id)=(ch.tenant_id,ch.id)
+          WHERE ch.tenant_id=$1 AND ch.visit_id=$2 AND ch.kind='overstay' AND ch.superseded_by IS NULL
+          GROUP BY ch.tenant_id,ch.id ORDER BY ch.starts_at,ch.id`, [actor.lot,id]);
+        const allocations = [];
+        let start = row.start;
+        let remaining = BigInt(row.due);
+        for (const charge of charges) {
+          const unpaid = BigInt(charge.unpaid);
+          if (new Date(start).getTime() !== new Date(charge.start).getTime() || unpaid < 0n || unpaid > remaining) deny(409,'credit_requires_correction');
+          if (unpaid) allocations.push({ id: charge.id, amount: charge.unpaid });
+          remaining -= unpaid;
+          start = charge.finish;
+        }
+        if (remaining) {
+          if (new Date(start) >= new Date(row.finish)) deny(409,'credit_requires_correction');
+          const { rows: [charge] } = await db.query(`INSERT INTO charge
+            (tenant_id,visit_id,kind,starts_at,ends_at,unit_price,due)
+            VALUES ($1,$2,'overstay',$3,$4,$5,$6) RETURNING id`,
+            [actor.lot,id,start,row.finish,row.daily_rate,String(remaining)]);
+          allocations.push({ id: charge.id, amount: String(remaining) });
+        }
+        receiptId = await postCollection(db, actor, shift, { instant, rate: row.rate }, tender, payment, allocations);
       } else if (tender.length) deny(422, 'invalid_tender');
       await db.query(`INSERT INTO presence_event
         (tenant_id,vehicle_id,visit_id,actor_id,recorded_at,kind,prior_area,plate_snapshot,category_code)
@@ -162,7 +181,38 @@ function movementOperations(pool) {
       return { result, response: result };
     }, recoverMovement);
   }
-  return { state, quoteExit, preview, confirmExit, admit };
+  async function parkingStatus(token, alertsOnly) {
+    const actor = await authorize(pool,token);
+    return transaction(pool, async db => {
+      await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+      const { rows: [settings] } = await db.query('SELECT capacity, now()::text AS instant FROM settings WHERE tenant_id=$1',[actor.lot]);
+      if (!settings) deny(503,'service_unavailable');
+      const { rows: vehicles } = await db.query(`SELECT vehicle_id AS "vehicleId", visit_id AS "visitId", area, billing
+        FROM presence WHERE tenant_id=$1 ORDER BY vehicle_id`,[actor.lot]);
+      const overstay = [];
+      for (const vehicle of vehicles) {
+        const terms = vehicle.visitId && await exitTerms(db,actor,vehicle.visitId,settings.instant);
+        vehicle.expiresAt = terms?.quote.startsAt ?? null;
+        vehicle.amountDueNio = terms?.quote.amountDueNio ?? null;
+        if (terms && vehicle.amountDueNio !== '0') overstay.push({kind:'overstay',vehicleId:vehicle.vehicleId,
+          expiresAt:vehicle.expiresAt,amountDueNio:vehicle.amountDueNio});
+      }
+      if (!alertsOnly) return {coveredCapacity:settings.capacity,
+        coveredOccupied:vehicles.filter(v=>v.area==='covered').length,vehicles};
+      const { rows } = await db.query(`WITH spans AS (
+        SELECT subscription_id,unnest(range_agg(tstzrange(starts_at,ends_at))) AS span
+        FROM subscription_period WHERE tenant_id=$1 GROUP BY subscription_id
+      ), deadlines AS (SELECT subscription_id,max(upper(span)) AS expiry FROM spans
+        WHERE lower(span)<=now() GROUP BY subscription_id)
+      SELECT DISTINCT l.vehicle_id AS "vehicleId",d.subscription_id AS "subscriptionId",expiry AS "expiresAt",
+        CASE WHEN expiry<=now() THEN 'expired' ELSE 'expiring' END AS kind
+      FROM deadlines d JOIN vehicle_link l ON l.tenant_id=$1 AND l.subscription_id=d.subscription_id
+      WHERE expiry<=now()+interval '72 hours' AND tstzrange(l.starts_at,l.ends_at) @> least(now(),expiry-interval '1 microsecond')
+      ORDER BY "expiresAt","subscriptionId","vehicleId"`,[actor.lot]);
+      return [...overstay,...rows];
+    });
+  }
+  return { parkingStatus, state, quoteExit, preview, confirmExit, admit };
 }
 
 module.exports = { movementOperations, exitTerms, identifier };

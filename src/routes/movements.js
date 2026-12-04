@@ -5,19 +5,25 @@ const { lines, formFields, readTender, formValues } = require('./admissions');
 
 module.exports = function movementRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {
   const ops = movementOperations(pool);
+  for (const kind of ['occupancy','alerts']) {
+    route('get',['/parking/'+kind,'/api/parking/'+kind], async (req,res) => {
+      const data = await ops.parkingStatus(req.token,kind==='alerts');
+      return isApi(req) ? res.json(data) : res.render('movements/status',{ kind,data });
+    });
+  }
   function review(req, res, quote, extra = {}) {
-    return res.render('movements/exit', { quote, visitId: req.params.id, lines, values: {},
+    return res.render('movements/exit', { lotId:res.locals.actor.lot, actorId:res.locals.actor.accountId, quote, visitId: req.params.id, lines, values: {},
       payment: null, message: '', csrfToken: csrf(req.token), requestId: randomUUID(), ...extra });
   }
   route('post', ['/visits/:id/exit-quotes','/api/visits/:id/exit-quotes'], async (req,res) => {
-    await protect(req);
+    res.locals.actor = await protect(req);
     commandBody(req, []);
     const quote = await ops.quoteExit(req.token, req.params.id);
     return isApi(req) ? res.json(quote) : review(req,res,quote);
   }, { emptyBody: true });
 
   route('post', ['/visits/:id/exits','/api/visits/:id/exits'], async (req,res) => {
-    await protect(req);
+    res.locals.actor = await protect(req);
     const api = isApi(req);
     const input = commandBody(req, api ? ['quoteToken','tender'] : ['quoteToken','tender','preview',...formFields]);
     const tender = api ? input.tender : readTender(input);

@@ -127,6 +127,7 @@ test('C06–C08 daily workflow over HTTPS', async t => {
       WHERE tenant_id=$1 RETURNING ends_at::text AS expiry`,[lot]);
     const { exitTerms } = require('../src/operations/movements');
     assert.equal((await exitTerms(pool,{lot,accountId:ids.operatora},second,expiry)).quote.amountDueNio,'0');
+    assert.ok((await call('/parking/alerts')).some(a=>a.kind==='overstay' && a.amountDueNio==='80'));
     const exits = path(second)+'/exits';
     const stale = await call(exits,{quoteToken:initial.quoteToken,tender:[]},409);
     assert.equal(stale.revisedQuote.amountDueNio,'80');
@@ -193,6 +194,10 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     await call(url+'/resolution',{reason:'Cambio pendiente'},200,admin);
     const {rows:[resolved]} = await pool.query('SELECT closed_by,resolution_reason FROM shift WHERE id=$1',[shiftId]);
     assert.deepEqual(resolved,{closed_by:ids.admina,resolution_reason:'Cambio pendiente'});
+    const history = await request(url+'/summary',{actor:admin});
+    assert.equal(history.status,200);
+    assert.ok(history.data.includes(ids.admina));
+    assert.match(history.data,/Cambio pendiente/);
     assert.equal((await call('/shifts',undefined,200,admin)).length,2);
   });
 
@@ -245,6 +250,24 @@ test('C06–C08 daily workflow over HTTPS', async t => {
       [lot,sub,ids.admina]);
     await pool.query('UPDATE settings SET capacity=0 WHERE tenant_id=$1',[lot]);
     await call(entitled,{vehicleId:one,area:'covered'},409,admin);
+    const independent = await vehicle(admin,'INDEPENDENT');
+    const secondSub = randomUUID();
+    await pool.query('INSERT INTO subscription (tenant_id,id) VALUES ($1,$2)',[lot,secondSub]);
+    await pool.query(`INSERT INTO vehicle_link(tenant_id,subscription_id,vehicle_id,starts_at)
+      VALUES ($1,$2,$3,now()-interval '1 day')`,[lot,secondSub,independent]);
+    await pool.query(`INSERT INTO subscription_period(tenant_id,subscription_id,starts_at,ends_at,plan,price,origin,actor_id,recorded_at)
+      VALUES ($1,$2,now(),now()+interval '30 days','monthly_covered',2000,'onboarding',$3,now())`,[lot,secondSub,ids.admina]);
+    await pool.query('UPDATE settings SET capacity=1 WHERE tenant_id=$1',[lot]);
+    const attempts = await Promise.all([one,independent].map(vehicleId =>
+      request('/api'+entitled,{actor:admin,key:randomUUID(),body:{vehicleId,area:'covered'}})));
+    assert.deepEqual(attempts.map(r=>r.status).sort(),[200,409]);
+    assert.equal(attempts.find(r=>r.status===409).data.code,'covered_full');
+    assert.equal((await call('/parking/occupancy')).coveredOccupied,1);
+    assert.equal((await call('/parking/occupancy',undefined,200,foreign)).coveredOccupied,0);
+    assert.ok((await call('/parking/alerts')).some(a=>a.vehicleId===one && a.kind==='expiring'));
+    const winner = attempts.find(r=>r.status===200).data.visitId;
+    const free = await call(path(winner)+'/exit-quotes',{},200,admin);
+    await call(path(winner)+'/exits',{quoteToken:free.quoteToken,tender:[]},200,admin);
     await call(entitled,{vehicleId:one,area:'general'},200,admin);
     await call(entitled,{vehicleId:two,area:'general'},409,admin);
     const q = await quote(admin,await vehicle(admin,'ADMIN'));
@@ -254,4 +277,29 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     assert.equal(report.expiringOrExpired[0].subscriptionId,sub);
     assert.equal(report.expiringOrExpired[0].status,'expiring');
   });
+  await t.test('exit settles an existing partially paid overstay charge',async()=>{
+    const vehicleId=await vehicle(admin,'PARTIAL');
+    const q=await quote(admin,vehicleId);
+    const visit=(await confirm(admin,randomUUID(),payment(q,[cash('NIO',q.amountDueNio)]))).data.visitId;
+    await pool.query("UPDATE daily_coverage SET starts_at=now()-interval '49 hours',ends_at=now()-interval '25 hours' WHERE vehicle_id=$1",[vehicleId]);
+    const x=await call(path(visit)+'/exit-quotes',{},200,admin);
+    const db=await pool.connect();
+    try {
+      await db.query('BEGIN');
+      const {rows:[ch]}=await db.query("INSERT INTO charge(tenant_id,visit_id,kind,starts_at,ends_at,unit_price,due) VALUES($1,$2,'overstay',$3,$4,40,80) RETURNING id",[lot,visit,x.startsAt,x.endsAt]);
+      await require('../src/operations/admissions').postCollection(db,{lot,accountId:ids.admina},null,{instant:new Date(),rate:x.nioPerUsd},[cash('NIO','40')],{serviceNio:'40',changeNio:'0',roundingDeltaNio:'0'},[{id:ch.id,amount:'40'}]);
+      await db.query('COMMIT');
+    } finally { db.release(); }
+    const next=await call(path(visit)+'/exit-quotes',{},200,admin);
+    await call(path(visit)+'/exits',{quoteToken:next.quoteToken,tender:[cash('NIO',next.amountDueNio)]},200,admin);
+    const { rows:[ledger] } = await pool.query(`SELECT count(*)::int AS count,sum(due)::text AS total
+      FROM charge WHERE visit_id=$1 AND kind='overstay'`,[visit]);
+    assert.deepEqual(ledger,{count:1,total:'80'});
+    assert.equal(next.amountDueNio,'40');
+    const { rows:[balance] } = await pool.query(`SELECT ch.due-sum(a.amount) AS remaining
+      FROM charge ch JOIN allocation a ON (a.tenant_id,a.charge_id)=(ch.tenant_id,ch.id)
+      WHERE ch.tenant_id=$1 AND ch.visit_id=$2 AND ch.kind='overstay' GROUP BY ch.id,ch.due`,[lot,visit]);
+    assert.equal(balance.remaining,'0');
+  });
+
 });

@@ -24,12 +24,12 @@ async function summary(db, actor, id, mode = 'read', instant = null) {
       coalesce((SELECT sum(a.delta_nio) FROM receipts c
         JOIN correction r ON (r.tenant_id,r.collection_id)=(c.tenant_id,c.id)
         JOIN adjustment a ON (a.tenant_id,a.correction_id)=(r.tenant_id,r.id)),0)::text AS "adjustmentNio"
-    FROM (SELECT ${projection},closed_by,scheduled_end <= coalesce($5::timestamptz,clock_timestamp()) AS expired
+    FROM (SELECT ${projection},closed_by,resolution_reason,scheduled_end <= coalesce($5::timestamptz,clock_timestamp()) AS expired
       FROM shift WHERE tenant_id=$1 AND id=$2 AND ($3::boolean OR operator_id=$4)) sh
     CROSS JOIN components t LEFT JOIN shift_close f ON f.tenant_id=$1 AND f.shift_id=$2
     LEFT JOIN settings s ON s.tenant_id=$1`,[actor.lot,id,actor.role==='admin',actor.accountId,instant]);
   if (!row) deny(404,'not_found');
-  const { closed_by, expired, cashNio,cashUsd,transferNio,transferUsd,changeNio,fundNio,
+  const { closed_by, resolution_reason, expired, cashNio,cashUsd,transferNio,transferUsd,changeNio,fundNio,
     originalServiceNio,adjustmentNio,...shift } = row;
   if (mode === 'read' && actor.role === 'operator' && (shift.closedAt || expired)) deny(404,'not_found');
   if (mode === 'close' && shift.closedAt) deny(409,'shift_closed');
@@ -37,7 +37,7 @@ async function summary(db, actor, id, mode = 'read', instant = null) {
   if (mode === 'recover' && closed_by !== actor.accountId) deny(409,'operation_removed_by_restore');
   if (fundNio === null) deny(503,'service_unavailable');
   const totals = { cashNio,cashUsd,transferNio,transferUsd,changeNio,fundNio };
-  return { shift,totals,originalServiceNio,adjustmentNio,
+  return { resolution:resolution_reason ? { actorId:closed_by, reason:resolution_reason } : null, shift,totals,originalServiceNio,adjustmentNio,
     netServiceNio: String(BigInt(originalServiceNio)+BigInt(adjustmentNio)) };
 }
 
@@ -59,7 +59,8 @@ function reportOperations(pool) {
 
   async function review(token,id) {
     const actor = await authorize(pool,token);
-    return { role: actor.role, data: await summary(pool,actor,identifier(id)) };
+    const { resolution,...data } = await summary(pool,actor,identifier(id));
+    return { role: actor.role, resolution, data };
   }
 
   async function close(token,key,id,resolve,reason) {

@@ -4,6 +4,7 @@
 <p>Operador <%= shift.operatorId %></p>
 <p>Apertura <%= shift.openedAt.toLocaleString('es-NI',{timeZone:'America/Managua'}) %></p>
 <% if (shift.closedAt) { %><p>Cierre <%= shift.closedAt.toLocaleString('es-NI',{timeZone:'America/Managua'}) %></p><% } %>
+<% if (admin && resolution) { %><p>Resuelto por <%= resolution.actorId %> · Motivo: <%= resolution.reason %></p><% } %>
 <table><thead><tr><th>Medio</th><th>C$</th><th>USD</th></tr></thead><tbody>
 <tr><th>Efectivo</th><td><%= totals.cashNio %></td><td><%= totals.cashUsd %></td></tr>
 <tr><th>Transferencias</th><td><%= totals.transferNio %></td><td><%= totals.transferUsd %></td></tr>

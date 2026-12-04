@@ -4,7 +4,9 @@
 <p>Cobertura hasta <%= new Date(quote.startsAt).toLocaleString('es-NI',{timeZone:'America/Managua'}) %></p>
 <p><%= quote.amountDueNio === '0' ? 'Sin saldo pendiente' : 'Sobreestadía' %> · C$<%= quote.amountDueNio %></p>
 <% if (message) { %><p role="alert"><%= message %></p><% } %>
-<form method="post" action="/visits/<%= visitId %>/exits">
+<%- include('../admissions/pending') %>
+<section id="admission-edit">
+<form <% if (payment && payment.outstandingNio === '0') { %>id="confirm-admission" data-visit="<%= visitId %>" data-vehicle="Visita <%= visitId %>" data-amount="<%= quote.amountDueNio %>"<% } %> method="post" action="/visits/<%= visitId %>/exits">
 <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
 <input type="hidden" name="requestId" value="<%= requestId %>">
 <input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
@@ -21,5 +23,5 @@
 <% if (method !== 'Efectivo') { %><label>Referencia <input name="<%= key %>Ref" value="<%= values[key+'Ref'] || '' %>"></label><% } %></p>
 <% } %><button name="preview" value="1">Revisar pago</button>
 <% } } else { %><button>Confirmar salida</button><% } %>
-</form><p>Solicitud <a href="/operations/<%= requestId %>"><%= requestId %></a></p>
+</form><p>Solicitud <a href="/operations/<%= requestId %>"><%= requestId %></a></p></section>
 <a href="/vehicles">Volver a vehículos</a></main></html>

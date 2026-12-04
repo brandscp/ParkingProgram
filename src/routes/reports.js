@@ -10,9 +10,9 @@ module.exports = function reportRoutes(pool,{ route,isApi,protect,requestKey,com
     return isApi(req) ? res.json(shifts) : res.render('shifts/list',{ shifts });
   });
   route('get',paths('/shifts/:id/summary'),async (req,res) => {
-    const { role,data } = await ops.review(req.token,req.params.id);
+    const { role,resolution,data } = await ops.review(req.token,req.params.id);
     return isApi(req) ? res.json(data) : res.render('shifts/summary',{
-      data, role, csrfToken:csrf(req.token), requestId:randomUUID()
+      data, role, resolution, csrfToken:csrf(req.token), requestId:randomUUID()
     });
   });
   for (const action of ['close','resolution']) {
@@ -21,7 +21,7 @@ module.exports = function reportRoutes(pool,{ route,isApi,protect,requestKey,com
       const actor = await protect(req);
       const { reason } = commandBody(req,resolve ? ['reason'] : []);
       const data = await ops.close(req.token,requestKey(req),req.params.id,resolve,reason);
-      return isApi(req) ? res.json(data) : res.render('shifts/summary',{ data,role:actor.role });
+      return isApi(req) ? res.json(data) : (resolve ? res.redirect(303,'/shifts/'+data.shift.shiftId+'/summary') : res.render('shifts/summary',{ data,role:actor.role,resolution:null }));
     },{ emptyBody:!resolve });
   }
   route('get',paths('/reports/revenue'),async (req,res) => {

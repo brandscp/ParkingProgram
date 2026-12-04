@@ -65,7 +65,12 @@ if (receipt) {
   }
 
   function clearForReview(text, quoteToken = draft.input.quoteToken) {
-    revise.elements.vehicleId.value = draft.input.vehicleId;
+    if (draft.visitId) {
+      revise.action = '/visits/' + encodeURIComponent(draft.visitId) + '/exit-quotes';
+      for (const name of ['vehicleId','quoteToken','tender']) revise.elements[name].disabled = true;
+    } else {
+      revise.elements.vehicleId.value = draft.input.vehicleId;
+    }
     revise.elements.quoteToken.value = quoteToken;
     revise.elements.tender.value = JSON.stringify(draft.input.tender);
     show(text);
@@ -86,7 +91,7 @@ if (receipt) {
       const submitting = mode === 'confirm';
       const signal = AbortSignal.timeout(10_000);
       const response = submitting ?
-        await fetch('/api/daily-admissions', { method: 'POST', signal,
+        await fetch(draft.visitId ? '/api/visits/' + encodeURIComponent(draft.visitId) + '/exits' : '/api/daily-admissions', { method: 'POST', signal,
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': draft.key,
             'X-CSRF-Token': pending.dataset.csrf }, body: JSON.stringify(draft.input) }) :
         await fetch('/api/operations/' + encodeURIComponent(draft.key), { signal });
@@ -113,8 +118,8 @@ if (receipt) {
       } else if (submitting && result.code === 'shift_required') {
         show('Abra su turno antes de reintentar el mismo cobro.');
         shift.hidden = retry.hidden = false;
-      } else if (submitting && ['admission_ineligible', 'vehicle_not_found'].includes(result.code)) {
-        show('La entrada fue rechazada y este intento no registró un cobro. Revise el estado del vehículo.');
+      } else if (submitting && ['admission_ineligible', 'vehicle_not_found', 'ineligible', 'not_found'].includes(result.code)) {
+        show('La operación fue rechazada y este intento no registró un cobro. Revise el estado del vehículo.');
         localStorage.removeItem(prefix + draft.key);
         draft = null;
         check.hidden = true;
@@ -148,7 +153,8 @@ if (receipt) {
     }
     const fields = confirm.elements;
     const next = { key: fields.requestId.value, amount: confirm.dataset.amount, vehicle: confirm.dataset.vehicle,
-      input: { vehicleId: fields.vehicleId.value, quoteToken: fields.quoteToken.value, tender: JSON.parse(fields.tender.value) } };
+      visitId: confirm.dataset.visit,
+      input: { ...(fields.vehicleId && { vehicleId: fields.vehicleId.value }), quoteToken: fields.quoteToken.value, tender: JSON.parse(fields.tender.value) } };
     try { localStorage.setItem(prefix + next.key, JSON.stringify(next)); }
     catch {
       show('Habilite el almacenamiento del navegador para conservar el resultado del cobro.');

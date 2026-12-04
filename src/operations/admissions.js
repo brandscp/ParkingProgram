@@ -56,11 +56,11 @@ async function postAdmission(db, actor, shiftId, terms, tender, payment) {
     (tenant_id,visit_id,kind,starts_at,ends_at,unit_price,due)
     VALUES ($1,$2,'daily',$3,$4,$5,$6) RETURNING id`,
     [lot, visitId, instant, endsAt, daily, payment.serviceNio]);
-  const receiptId = await postCollection(db, actor, shiftId, terms, tender, payment, chargeId);
+  const receiptId = await postCollection(db, actor, shiftId, terms, tender, payment, [{ id: chargeId, amount: payment.serviceNio }]);
   return { visitId, receiptId };
 }
 
-async function postCollection(db, { lot, accountId }, shiftId, terms, tender, payment, chargeId) {
+async function postCollection(db, { lot, accountId }, shiftId, terms, tender, payment, allocations) {
   const { instant } = terms;
   const { rows: [{ id: receiptId }] } = await db.query(`INSERT INTO collection
     (tenant_id,actor_id,shift_id,recorded_at,service_nio,rate,change_nio,rounding_delta)
@@ -71,7 +71,7 @@ async function postCollection(db, { lot, accountId }, shiftId, terms, tender, pa
     FROM jsonb_to_recordset($3::jsonb) AS t(method text,currency text,amount numeric,bank text,reference text)`,
     [lot, receiptId, JSON.stringify(tender)]);
   await db.query(`INSERT INTO allocation (tenant_id,collection_id,charge_id,amount)
-    VALUES ($1,$2,$3,$4)`, [lot, receiptId, chargeId, payment.serviceNio]);
+    SELECT $1,$2,id,amount FROM jsonb_to_recordset($3::jsonb) AS a(id uuid,amount bigint)`, [lot, receiptId, JSON.stringify(allocations)]);
   return receiptId;
 }
 
