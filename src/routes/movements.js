@@ -1,7 +1,7 @@
 const { randomUUID } = require('node:crypto');
-const { csrf } = require('../operations/auth');
-const { movementOperations } = require('../operations/movements');
-const { authorize } = require('../operations/admissions');
+const { csrf } = require('../operations/auth/auth');
+const { movementOperations } = require('../operations/movements/movements');
+const { authorize } = require('../operations/admissions/admissions');
 const { lines, formFields, readTender, formValues } = require('./admissions');
 
 module.exports = function movementRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {

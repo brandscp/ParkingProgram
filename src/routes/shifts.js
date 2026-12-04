@@ -1,6 +1,6 @@
 const { randomUUID } = require('node:crypto');
-const { csrf } = require('../operations/auth');
-const { shiftOperations } = require('../operations/shifts');
+const { csrf } = require('../operations/auth/auth');
+const { shiftOperations } = require('../operations/shifts/shifts');
 
 module.exports = function shiftRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {
   const ops = shiftOperations(pool);

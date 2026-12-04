@@ -1,12 +1,12 @@
 // HTML adapters and JSON endpoints for quoting, confirming and recovering paid entry.
 const { randomUUID } = require('node:crypto');
-const { csrf, deny } = require('../operations/auth');
-const { admissionOperations, authorize } = require('../operations/admissions');
-const { receiptHistoryOperations } = require('../operations/receipt-history');
-const { tokenParts } = require('../operations/admission-terms');
-const { movementOperations } = require('../operations/movements');
-const { categories } = require('../operations/vehicles');
-const { calculateTender, validateTender } = require('../operations/tender');
+const { csrf, deny } = require('../operations/auth/auth');
+const { admissionOperations, authorize } = require('../operations/admissions/admissions');
+const { receiptHistoryOperations } = require('../operations/reports/receipt-history');
+const { tokenParts } = require('../operations/admissions/admission-terms');
+const { movementOperations } = require('../operations/movements/movements');
+const { categories } = require('../operations/vehicles/vehicles');
+const { calculateTender, validateTender } = require('../operations/payments/tender');
 
 const lines = [
   ['cashNio', 'Efectivo', 'NIO'], ['cashUsd', 'Efectivo', 'USD'],

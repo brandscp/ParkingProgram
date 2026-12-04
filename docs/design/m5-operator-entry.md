@@ -2,7 +2,7 @@
 
 <!-- Maps the first M5 screen batch and entry states to the approved HTTP contract. -->
 
-[Private Stitch project](https://stitch.withgoogle.com/projects/2141806657184605031) · [Interface direction](../design.md) · [M4 contract](../openapi.json)
+[Private Stitch project](https://stitch.withgoogle.com/projects/2141806657184605031) · [Interface direction](../architecture/design.md) · [M4 contract](../openapi.json)
 
 ## Desktop layout
 
@@ -21,7 +21,7 @@
 | [Entrada confirmada](m5-screens/entry-confirmed.png) | `690905a2e0ab4262930338aaddc79544` |
 
 The [updated search](m5-workflows.html#search) accepts complete or partial plate or cédula. The [expanded mixed payment](m5-workflows.html#mixed) shows estimated expiration, original currencies, the example exchange rate and rounded change. These local review screens supersede the corresponding PNG drafts for these details.
-Use the [repository interface brief](../design.md) for reusable components. The
+Use the [repository interface brief](../architecture/design.md) for reusable components. The
 automatically generated Stitch guide includes parking bay maps and barrier controls
 outside the project scope.
 

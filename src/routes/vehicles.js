@@ -1,9 +1,9 @@
 const { randomUUID } = require('node:crypto');
-const { csrf } = require('../operations/auth');
-const { vehicleOperations, categories, fields } = require('../operations/vehicles');
-const { shiftOperations } = require('../operations/shifts');
-const { movementOperations } = require('../operations/movements');
-const { reportOperations } = require('../operations/reports');
+const { csrf } = require('../operations/auth/auth');
+const { vehicleOperations, categories, fields } = require('../operations/vehicles/vehicles');
+const { shiftOperations } = require('../operations/shifts/shifts');
+const { movementOperations } = require('../operations/movements/movements');
+const { reportOperations } = require('../operations/reports/reports');
 
 module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {
   const ops = vehicleOperations(pool);

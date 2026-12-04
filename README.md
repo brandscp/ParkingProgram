@@ -1,6 +1,9 @@
 # ParkingProgram
 
-Local parking management for a single parking lot in Diriamba, Nicaragua.
+ParkingProgram manages vehicle entry and exit, parking charges, operator
+shifts, receipts, and revenue for a parking lot in Diriamba, Nicaragua. A
+deployment can hold isolated lot records. Staff work in the lot assigned to
+their account.
 
 COP3851 Web Development II is the first delivery milestone. The
 [implementation roadmap](ROADMAP.md) starts with a running
@@ -8,13 +11,53 @@ parking workflow and course evidence, then schedules the remaining PRD work and
 installation at the parking lot. The accepted stack is JavaScript,
 Node.js/Express, PostgreSQL, and server-rendered EJS pages with local CSS and
 browser JavaScript for interactions. See the
-[agreed versions](docs/architecture.md#data-transactions-and-remaining-work) and
+[agreed versions](docs/architecture/architecture.md#data-transactions-and-remaining-work) and
 [M4 API contract](docs/openapi.json).
 
-The [Product Requirements Document](docs/PRD.md) is the canonical source for
+The [Product Requirements Document](docs/requirements/PRD.md) is the canonical source for
 scope, operating rules, permissions, acceptance criteria, and confirmed
 decisions. It is self-contained and does not depend on the original Word
 proposals.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B[Browser] -->|HTTPS form or JSON request| R[Express routes]
+    R -->|Authorized operation| O[Domain operations]
+    O -->|Parameterized SQL through pg| P[(PostgreSQL)]
+    P -->|Rows or committed result| O
+    O -->|Result| R
+    R -->|EJS HTML, JSON, or redirect| B
+```
+
+`src/server.js` starts the development HTTPS listener and owns the database
+pool. `src/app.js` assembles Express. The route adapters handle request format,
+session cookies and CSRF where applicable, then call the same operations for
+HTML and JSON. Operations recheck roles and lot ownership. Mutating commands
+take the lot lock, revalidate state, write the business effect and replay
+record on one PostgreSQL connection, and report success after commit.
+Passwords use Argon2id. PostgreSQL stores session-token digests. The server
+sets Secure, HttpOnly and SameSite=Strict attributes on the session cookie.
+EJS escapes record values and the CSP restricts browser assets to the same
+origin. See the [database write protocol](docs/architecture/database.md#write-protocol-and-indexes).
+
+| Directory | Responsibility |
+| --- | --- |
+| `src/config/` | Environment validation and development certificate loading |
+| `src/routes/` | Express route adapters for pages, forms, and JSON |
+| `src/operations/auth/`, `shifts/`, `vehicles/` | Accounts and sessions, shift lifecycle, vehicle registration and search |
+| `src/operations/admissions/`, `movements/`, `payments/` | Entry quotes and posting, exit and reentry, tender validation and change |
+| `src/operations/reports/`, `shared/` | Shift and revenue summaries, receipt history, and shared command handling |
+| `src/views/`, `src/public/css/`, `src/public/js/` | EJS views, styles, and local browser interactions |
+| `db/`, `test/integration/` | SQL migrations and fixtures, and HTTPS/PostgreSQL integration tests |
+| `docs/` | Requirements, design, planning, handoffs, verification, and deployment |
+
+**Operators** open and close their own shifts, locate and register vehicles,
+record authorized entries, payments and exits, and retrieve their own receipts.
+**Administrators** can perform authorized parking operations, review and resolve
+shifts, manage operator password resets, and consult lot revenue and receipt
+history. Each account remains subject to lot and session restrictions.
 
 ## Development setup
 
@@ -143,7 +186,7 @@ docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d park
 ```
 
 Look for `M3 schema checks passed`. The check validates database constraints.
-The [Windows client installation](docs/windows-deployment.md) is a later release
+The [Windows client installation](docs/deployment/windows-deployment.md) is a later release
 step and uses native Windows services.
 
 ### Start the HTTPS app
@@ -191,31 +234,15 @@ migrations you applied. The project currently applies them manually with
 order on a fresh database. Commit the schema and any affected OpenAPI changes
 before generating the affected controllers.
 
-## Project documents
+## Documentation
 
-- [Software Requirements Specification](docs/SRS.md): review draft covering
-  system behavior, required tenant isolation, and verification trace.
-- [Planning and design roadmap](docs/planning-design-roadmap.md): Brandon's solo
-  milestones through the implementation handoff; his partner joins during
-  implementation.
-- [Architecture](docs/architecture.md): deployment, application boundaries, data
-  and transactions.
-- [Windows deployment](docs/windows-deployment.md) and
-  [backup and recovery](docs/windows-recovery.md): M6 runbooks and later Windows
-  release checks.
-- [Physical database design](docs/database.md): tenant ownership, transaction
-  rules, PostgreSQL migrations and repeatable constraint checks.
-- [Interface design and Stitch brief](docs/design.md): visual rules,
-  identification mark, and screen workflows.
-- [Course alignment](docs/course-alignment.md): rubric requirements, evidence
-  still needed, and their relationship to the client product.
-- [Verification plan](docs/verification-plan.md): planned cases linked to
-  requirements, API operations, and reviewed screens.
+Use the [documentation index](docs/README.md) to find the requirements, OpenAPI
+contract, implementation notes, design evidence and verification records.
 
-### C02 local verification
+## Automated testing
 
 With development PostgreSQL and trusted HTTPS configured, run
-`node --env-file=.env.postgres --use-system-ca --test test/c02.test.js`.
+`node --env-file=.env.postgres --use-system-ca --test test/integration/c02.test.js`.
 The test creates and removes its own schema and populates synthetic accounts.
 
 For an interactive demonstration, create an empty disposable database named
@@ -225,7 +252,7 @@ synthetic password of at least 15 characters. Run
 `node --env-file=.env.postgres db/fixtures/c02.js`, then `npm start` using
 the same database. Sign in at `/login` as `admina`, `operatora`, `adminb`
 or `operatorb`. The seed runs once on an empty database. See the
-[C02 specification and acceptance matrix](docs/c02-acceptance.md).
+[C02 specification and acceptance matrix](docs/verification/c02-acceptance.md).
 
 ### C03–C05 local verification
 
@@ -238,3 +265,11 @@ Run the HTTPS integration suite with
 `node --env-file=.env.postgres --use-system-ca --test`.
 The tests apply the migrations in temporary schemas, exercise two-lot isolation,
 and check receipt recovery after a dropped response and a new app process.
+
+## Current limitations
+
+The development listener binds to loopback. The [roadmap](ROADMAP.md) tracks
+the client LAN installation and recovery work, subscription purchases and
+renewals, corrections, Excel export, and paper reconciliation. The revenue
+dashboard shows authorized period totals, and receipt history is a separate
+day-filtered screen. Receipts are internal parking records with browser printing.
