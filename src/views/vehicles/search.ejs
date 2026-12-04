@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vehículos · ParkingProgram</title></head>
+<body><main>
+<% if (selected) { %>
+<h1>Vehículo seleccionado</h1>
+<p><%= selected.details.plate || (selected.details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa') %>
+ · <%= categories[selected.details.category] %> · <%= selected.details.driver %></p>
+<p><%= [selected.details.cedula, selected.details.make, selected.details.color, selected.details.description].filter(Boolean).join(' · ') %></p>
+<p>Identificador: <code><%= selected.vehicleId %></code></p>
+<a href="/vehicles">Buscar otro vehículo</a>
+<% } else { %>
+<h1>Buscar vehículo</h1>
+<form method="get" action="/vehicles" id="vehicle-search">
+<label>Placa o cédula <input name="search" value="<%= search %>" maxlength="500" autocomplete="off" required></label>
+<button>Buscar</button>
+</form>
+<div id="vehicle-results" aria-live="polite">
+<% if (vehicles) { %>
+<% if (!vehicles.length) { %><p>No se encontraron vehículos.</p><% } else { %><ul>
+<% for (const {vehicleId, details} of vehicles) { %>
+<li><a href="/vehicles/<%= vehicleId %>"><%= [details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa'), details.driver, details.cedula, details.make, details.color, details.description].filter(Boolean).join(' · ') %></a></li>
+<% } %></ul><% } %>
+<% } %>
+</div>
+<a href="/vehicles/register">Registrar vehículo</a>
+<script src="/assets/vehicle-search.js" defer></script>
+<% } %>
+<a href="/account">Mi cuenta</a>
+</main></body></html>

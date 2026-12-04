@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Registrar vehículo · ParkingProgram</title></head>
+<body><main>
+<h1>Registrar vehículo</h1>
+<form method="post" action="/vehicles">
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+<input type="hidden" name="requestId" value="<%= requestId %>">
+<p><label>Conductor <input name="driver" required maxlength="500"></label></p>
+<p><label>Categoría <select name="category" required>
+<option value="">Seleccione una categoría</option>
+<% for (const [code, label] of Object.entries(categories)) { %><option value="<%= code %>"><%= label %></option><% } %>
+</select></label></p>
+<p><label>Estado de placa <select name="plateStatus" required>
+<option value="">Seleccione un estado</option>
+<option value="plated">Con placa</option><option value="none">Sin placa</option><option value="pending">En trámite</option>
+</select></label></p>
+<p><label>Placa (solo si tiene placa) <input name="plate" maxlength="500"></label></p>
+<p>Sin placa o en trámite, indique cédula, marca, color y descripción.</p>
+<p><label>Cédula <input name="cedula" maxlength="500"></label></p>
+<p><label>Marca <input name="make" maxlength="500"></label></p>
+<p><label>Color <input name="color" maxlength="500"></label></p>
+<p><label>Descripción <input name="description" maxlength="500"></label></p>
+<p><label>Teléfono (opcional) <input name="phone" type="tel" maxlength="500"></label></p>
+<button>Registrar y seleccionar</button>
+</form>
+<a href="/vehicles">Volver a la búsqueda</a>
+</main></body></html>

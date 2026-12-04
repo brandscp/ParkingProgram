@@ -18,6 +18,7 @@ function createApp(pool, origins = []) {
     next();
   });
   app.get('/', home);
+  app.get('/assets/vehicle-search.js', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'vehicle-search.js')));
   app.use(authRoutes(pool, origins));
   app.use((_request, response) => {
     response.status(404).type('text').send('Página no encontrada.');

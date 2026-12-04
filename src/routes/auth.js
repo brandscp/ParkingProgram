@@ -1,5 +1,7 @@
 // Adapt HTML forms and JSON to the same session and operator operations.
 const express = require('express');
+const shiftRoutes = require('./shifts');
+const vehicleRoutes = require('./vehicles');
 const { randomUUID, timingSafeEqual } = require('node:crypto');
 const { authOperations, AuthError, csrf, deny } = require('../operations/auth');
 
@@ -19,6 +21,11 @@ const messages = {
   unsupported_media_type: 'El formato de la solicitud no es compatible.',
   not_found: 'No se encontró el registro.',
   idempotency_mismatch: 'La confirmación corresponde a otra solicitud.',
+  invalid_vehicle: 'Revise los campos obligatorios para el estado de placa elegido.',
+  duplicate_plate: 'Ya existe un vehículo con esa placa.',
+  unresolved_shift: 'El turno anterior sigue abierto. Se requiere la intervención del administrador.',
+  shift_already_open: 'Su turno ya está abierto.',
+  operation_removed_by_restore: 'La operación requiere revisión después de la restauración.',
   service_unavailable: 'El servicio no está disponible.'
 };
 
@@ -26,12 +33,12 @@ function authRoutes(pool, origins) {
   const router = express.Router();
   const ops = authOperations(pool);
   const json = express.json({ limit: '32kb' });
-  const form = express.urlencoded({ extended: false, limit: '32kb', parameterLimit: 8 });
+  const form = express.urlencoded({ extended: false, limit: '32kb', parameterLimit: 16 });
   const isApi = req => req.path.startsWith('/api/');
   function render(res, page, data = {}) {
     return res.render('auth', { page, actor: null, ...data });
   }
-  function route(method, paths, handler) {
+  function route(method, paths, handler, { emptyBody = false } = {}) {
     router[method](paths, (req, res, next) => {
       res.set('Cache-Control','no-store');
       const origin = req.get('origin');
@@ -43,6 +50,7 @@ function authRoutes(pool, origins) {
       req.token = /^[a-zA-Z0-9_-]{43}$/.test(raw) ? raw : null;
       if (method === 'get' || method === 'delete') return next();
       const api = isApi(req);
+      if (api && emptyBody && !req.get('transfer-encoding') && Number(req.get('content-length') || 0) === 0) return next();
       if (!req.is(api ? 'application/json' : 'application/x-www-form-urlencoded'))
         return next(new AuthError(415,'unsupported_media_type'));
       return (api ? json : form)(req,res,next);
@@ -116,6 +124,24 @@ function authRoutes(pool, origins) {
     const result = await ops.reset(req.token,req.params.id,key);
     return isApi(req) ? res.json(result) : render(res,'reset',{ result });
   });
+  function requestKey(req) {
+    const key = isApi(req) ? req.get('Idempotency-Key') : req.body?.requestId;
+    if (typeof key !== 'string' || !uuid.test(key)) deny(400, 'invalid_request');
+    return key;
+  }
+  function commandBody(req, fields) {
+    const body = req.body ?? {};
+    const api = isApi(req);
+    const allowed = api ? fields : [...fields, 'csrfToken', 'requestId'];
+    if (typeof body !== 'object' || Array.isArray(body) ||
+        Object.keys(body).some(key => !allowed.includes(key))) deny(400, 'invalid_request');
+    return Object.fromEntries(fields.filter(key => Object.hasOwn(body, key) && (api || body[key] !== ''))
+      .map(key => [key, body[key]]));
+  }
+  const workflow = { route, isApi, protect, requestKey, commandBody };
+  shiftRoutes(pool, workflow);
+  vehicleRoutes(pool, workflow);
+
   router.use((error,req,res,next) => {
     if (res.headersSent) return next(error);
     const invalid = ['entity.parse.failed','entity.too.large','parameters.too.many'].includes(error.type);
