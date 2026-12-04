@@ -1,52 +1,81 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vehículos · ParkingProgram</title></head>
-<body><main>
+<%- include('../partials/start', { title: 'Buscar vehículo' }) %>
+<div class="stack">
 <%- include('../admissions/pending') %>
-<section id="admission-edit">
-<% if (selected) { %>
-<h1>Vehículo seleccionado</h1>
-<p><%= selected.details.plate || (selected.details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa') %>
- · <%= categories[selected.details.category] %> · <%= selected.details.driver %></p>
-<p><%= [selected.details.cedula, selected.details.make, selected.details.color, selected.details.description].filter(Boolean).join(' · ') %></p>
-<p>Identificador: <code><%= selected.vehicleId %></code></p>
-<% if (movement.billing === 'paper') { %><p>Control en libreta</p>
-<% } else if (movement.visit_id) { %>
-<form method="post" action="/visits/<%= movement.visit_id %>/exit-quotes">
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>"><button>Revisar salida</button></form>
-<% } else if (movement.linked || movement.inside) { %><p>Hay un vehículo en parqueo.</p>
-<% } else if (movement.coverage || movement.period) { %>
-<form method="post" action="/parking/entitled-admissions">
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-<input type="hidden" name="requestId" value="<%= requestId %>">
-<input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
-<button name="area" value="general">Confirmar entrada general sin cobro</button>
-<% if (movement.plan === 'monthly_covered') { %>
-<button name="area" value="covered">Confirmar entrada bajo techo sin cobro</button><% } %></form>
-<% } else { %>
-<form method="post" action="/parking/daily-admissions/quote">
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-<input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
-<button>Cotizar entrada</button>
-</form>
-<% } %>
-<a href="/vehicles">Buscar otro vehículo</a>
-<% } else { %>
-<h1>Buscar vehículo</h1>
-<form method="get" action="/vehicles" id="vehicle-search">
-<label>Placa o cédula <input name="search" value="<%= search %>" placeholder="Escriba la placa" maxlength="500" autocomplete="off" autofocus required></label>
-<button>Buscar</button>
-</form>
-<div id="vehicle-results" aria-live="polite">
-<% if (vehicles) { %>
-<% if (!vehicles.length) { %><p>No se encontraron vehículos.</p><% } else { %><ul>
-<% for (const {vehicleId, details} of vehicles) { %>
-<li><a href="/vehicles/<%= vehicleId %>"><%= [details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa'), details.driver, details.cedula, details.make, details.color, details.description].filter(Boolean).join(' · ') %></a></li>
-<% } %></ul><% } %>
-<% } %>
+<section id="admission-edit" class="stack">
+<% if (selected) {
+  const { details } = selected;
+  const plate = details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa');
+%>
+<div class="card strip">
+  <span>Vehículo seleccionado · <strong><%= plate %></strong></span>
+  <a href="/vehicles">Buscar otro vehículo</a>
 </div>
-<a href="/vehicles/register">Registrar vehículo</a>
+<div class="workspace">
+  <section class="card stack">
+    <h1>Datos del vehículo</h1>
+    <div><p class="plate"><%= plate %></p><p class="muted"><%= categories[details.category] %></p></div>
+    <dl class="detail-list">
+      <div><dt>Conductor</dt><dd><%= details.driver %></dd></div>
+      <% for (const [label, value] of [['Cédula', details.cedula], ['Marca', details.make], ['Color', details.color], ['Descripción', details.description]]) { %>
+      <% if (value) { %><div><dt><%= label %></dt><dd><%= value %></dd></div><% } %>
+      <% } %>
+      <div><dt>Identificador</dt><dd><code><%= selected.vehicleId %></code></dd></div>
+    </dl>
+  </section>
+  <section class="card stack">
+    <h2>Operación del vehículo</h2>
+    <% if (movement.billing === 'paper') { %><p class="notice warning">Control en libreta — cobro pendiente de verificar.</p>
+    <% } else if (movement.visit_id) { %>
+    <p class="notice">Vehículo en parqueo.</p>
+    <form method="post" action="/visits/<%= movement.visit_id %>/exit-quotes">
+      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+      <button>Revisar salida</button>
+    </form>
+    <% } else if (movement.linked || movement.inside) { %><p class="notice warning">Hay un vehículo en parqueo.</p>
+    <% } else if (movement.coverage || movement.period) { %>
+    <p class="notice success">Cobertura disponible para la entrada.</p>
+    <form class="actions" method="post" action="/parking/entitled-admissions">
+      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+      <input type="hidden" name="requestId" value="<%= requestId %>">
+      <input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
+      <button name="area" value="general">Confirmar entrada general sin cobro</button>
+      <% if (movement.plan === 'monthly_covered') { %>
+      <button class="secondary" name="area" value="covered">Confirmar entrada bajo techo sin cobro</button>
+      <% } %>
+    </form>
+    <% } else { %>
+    <form method="post" action="/parking/daily-admissions/quote">
+      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+      <input type="hidden" name="vehicleId" value="<%= selected.vehicleId %>">
+      <button>Cotizar entrada</button>
+    </form>
+    <% } %>
+  </section>
+</div>
+<% } else { %>
+<div class="card stack">
+  <h1>Buscar vehículo</h1>
+  <form method="get" action="/vehicles" id="vehicle-search" class="search-row">
+    <label>Placa o cédula <input name="search" value="<%= search %>" placeholder="Escriba la placa" maxlength="500" autocomplete="off" aria-describedby="search-help" autofocus required></label>
+    <button>Buscar</button>
+  </form>
+  <p class="muted" id="search-help">Puede ingresar la placa o la cédula completa o parcial.</p>
+</div>
+<div id="vehicle-results" class="card" aria-live="polite"><% if (vehicles) { %>
+  <% if (!vehicles.length) { %><p>No se encontraron vehículos.</p><% } else { %>
+  <ul>
+    <% for (const {vehicleId, details} of vehicles) { %>
+    <li><a href="/vehicles/<%= vehicleId %>"><%= [details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa'), details.driver, details.cedula, details.make, details.color, details.description].filter(Boolean).join(' · ') %></a></li>
+    <% } %>
+  </ul>
+  <% } %>
+  <% } %></div>
+<div class="actions"><a class="button secondary" href="/vehicles/register">Registrar vehículo</a></div>
 <script src="/assets/vehicle-search.js" defer></script>
 <% } %>
 </section>
-<a href="/account">Mi cuenta</a> · <a href="/parking/occupancy">Ocupación</a> · <a href="/parking/alerts">Alertas</a>
-</main></body></html>
+<nav class="actions" aria-label="Operaciones del parqueo">
+  <a href="/shifts/current">Turno actual</a><a href="/parking/occupancy">Ocupación</a><a href="/parking/alerts">Alertas</a>
+</nav>
+</div>
+<%- include('../partials/end') %>

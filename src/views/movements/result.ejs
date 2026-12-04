@@ -1,4 +1,11 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title><%= title %></title><main>
-<h1><%= title %></h1><p>Visita <%= result.visitId %></p>
-<% if (result.receiptId) { %><a href="/receipts/<%= result.receiptId %>">Ver recibo</a><% } %>
-<a href="/vehicles">Buscar vehículo</a> <a href="/shifts/current">Turno actual</a></main></html>
+<%- include('../partials/start', { title, layout: 'narrow' }) %>
+<section class="card stack">
+  <h1 class="notice success"><%= title %></h1>
+  <p>Visita <code><%= result.visitId %></code></p>
+  <div class="actions">
+    <a class="button" href="/vehicles">Buscar otro vehículo</a>
+    <% if (result.receiptId) { %><a class="button secondary" href="/receipts/<%= result.receiptId %>">Ver recibo</a><% } %>
+    <a href="/shifts/current">Turno actual</a>
+  </div>
+</section>
+<%- include('../partials/end') %>

@@ -1,21 +1,55 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title>Resumen de turno</title><main>
-<% const {shift,totals} = data; const admin = role === 'admin'; %>
-<h1><%= shift.closedAt ? 'Turno cerrado' : 'Resumen de turno' %></h1>
-<p>Operador <%= shift.operatorId %></p>
-<p>Apertura <%= shift.openedAt.toLocaleString('es-NI',{timeZone:'America/Managua'}) %></p>
-<% if (shift.closedAt) { %><p>Cierre <%= shift.closedAt.toLocaleString('es-NI',{timeZone:'America/Managua'}) %></p><% } %>
-<% if (admin && resolution) { %><p>Resuelto por <%= resolution.actorId %> · Motivo: <%= resolution.reason %></p><% } %>
-<table><thead><tr><th>Medio</th><th>C$</th><th>USD</th></tr></thead><tbody>
-<tr><th>Efectivo</th><td><%= totals.cashNio %></td><td><%= totals.cashUsd %></td></tr>
-<tr><th>Transferencias</th><td><%= totals.transferNio %></td><td><%= totals.transferUsd %></td></tr>
-</tbody></table>
-<p>Vuelto C$<%= totals.changeNio %> · Fondo C$<%= totals.fundNio %></p>
-<% if (data.originalServiceNio !== undefined) { %>
-<p>Servicios C$<%= data.originalServiceNio %> · Ajustes C$<%= data.adjustmentNio %> · Neto C$<%= data.netServiceNio %></p><% } %>
-<% if (!shift.closedAt) { %>
-<form method="post" action="/shifts/<%= shift.shiftId %>/<%= admin ? 'resolution' : 'close' %>">
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-<input type="hidden" name="requestId" value="<%= requestId %>">
-<% if (admin) { %><label>Motivo <input name="reason" required></label><% } %>
-<button><%= admin ? 'Resolver turno' : 'Cerrar turno' %></button></form><% } %>
-<% if (admin) { %><a href="/shifts">Turnos</a><% } %> <a href="/account">Mi cuenta</a></main></html>
+<% const {shift, totals} = data;
+const admin = role === 'admin';
+const title = shift.closedAt ? 'Turno cerrado' : 'Resumen de turno';
+const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
+<%- include('../partials/start', { title }) %>
+<div class="stack">
+  <div class="workspace">
+    <section class="card stack">
+      <h1><%= title %></h1>
+      <dl class="detail-list">
+        <div><dt>Operador</dt><dd><code><%= shift.operatorId %></code></dd></div>
+        <div><dt>Apertura</dt><dd><%= time.format(shift.openedAt) %></dd></div>
+        <% if (shift.closedAt) { %><div><dt>Cierre</dt><dd><%= time.format(shift.closedAt) %></dd></div><% } %>
+        <% if (admin && resolution) { %>
+        <div><dt>Resuelto por</dt><dd><code><%= resolution.actorId %></code></dd></div>
+        <div><dt>Motivo</dt><dd><%= resolution.reason %></dd></div>
+        <% } %>
+      </dl>
+      <% if (!shift.closedAt) { %>
+      <form class="stack" method="post" action="/shifts/<%= shift.shiftId %>/<%= admin ? 'resolution' : 'close' %>">
+        <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+        <input type="hidden" name="requestId" value="<%= requestId %>">
+        <% if (admin) { %><label>Motivo <input name="reason" required></label><% } %>
+        <button><%= admin ? 'Resolver turno' : 'Cerrar turno' %></button>
+      </form>
+      <% } %>
+    </section>
+    <section class="card stack">
+      <table class="money-table">
+        <caption>Cobros por medio y moneda</caption>
+        <thead><tr><th scope="col">Medio</th><th scope="col">C$</th><th scope="col">USD</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Efectivo</th><td><%= totals.cashNio %></td><td><%= totals.cashUsd %></td></tr>
+          <tr><th scope="row">Transferencias</th><td><%= totals.transferNio %></td><td><%= totals.transferUsd %></td></tr>
+        </tbody>
+      </table>
+      <dl class="metrics">
+        <div class="metric"><dt>Vuelto</dt><dd class="amount">C$ <%= totals.changeNio %></dd></div>
+        <div class="metric"><dt>Fondo</dt><dd class="amount">C$ <%= totals.fundNio %></dd></div>
+      </dl>
+      <% if (data.originalServiceNio !== undefined) { %>
+      <dl class="detail-list">
+        <div><dt>Servicios</dt><dd>C$ <%= data.originalServiceNio %></dd></div>
+        <div><dt>Ajustes</dt><dd>C$ <%= data.adjustmentNio %></dd></div>
+        <div><dt>Neto</dt><dd>C$ <%= data.netServiceNio %></dd></div>
+      </dl>
+      <% } %>
+    </section>
+  </div>
+  <nav class="actions" aria-label="Turnos">
+    <% if (admin) { %><a href="/shifts">Turnos</a><% } else { %><a href="/shifts/current">Turno actual</a><% } %>
+    <a href="/account">Mi cuenta</a>
+  </nav>
+</div>
+<%- include('../partials/end') %>

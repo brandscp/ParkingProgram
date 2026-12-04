@@ -1,60 +1,77 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cobrar y registrar entrada · ParkingProgram</title></head>
-<body><main>
-<h1>Cobrar y registrar entrada</h1>
-<p><%= terms.plate %> · <%= terms.driver %> · Parqueo general</p>
-<% if (previous) { %><p role="alert">La tarifa cambió. Importe anterior C$<%= previous.amountDueNio %>. Revise y confirme los nuevos términos.</p><% } %>
-<p>Importe por cobrar: C$<%= quote.amountDueNio %> · Tipo de cambio: C$<%= quote.nioPerUsd %> por USD 1</p>
-<p>Cobertura estimada hasta <%= new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short',
-  timeStyle: 'short' }).format(new Date(terms.endsAt)) %>.</p>
-<% if (message) { %><p role="alert"><%= message %></p><% } %>
+<%- include('../partials/start', { title: 'Cobrar y registrar entrada' }) %>
+<% const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
+<div class="stack">
+  <div class="card strip">
+    <span>Vehículo · <strong><%= terms.plate %></strong></span>
+    <a href="/vehicles">Cambiar búsqueda</a>
+  </div>
+  <div class="workspace">
+    <section class="card stack">
+      <h2>Datos de ingreso</h2>
+      <div><p class="plate"><%= terms.plate %></p><p class="muted"><%= category %> · <%= terms.driver %></p></div>
+      <dl class="detail-list">
+        <div><dt>Área de asignación</dt><dd>Parqueo general</dd></div>
+        <div><dt>Cobertura estimada hasta</dt><dd><%= time.format(new Date(terms.endsAt)) %></dd></div>
+        <div><dt>Tipo de cambio</dt><dd>USD 1 = C$ <%= quote.nioPerUsd %></dd></div>
+      </dl>
+    </section>
+    <div class="stack">
+      <%- include('pending') %>
+      <section id="admission-edit" class="card stack">
+        <h1>Cobrar y registrar entrada</h1>
+        <% if (previous) { %>
+        <p class="notice warning" role="alert">La tarifa cambió. Revise y confirme los nuevos términos.</p>
+        <dl class="metrics">
+          <div class="metric"><dt>Total anterior</dt><dd class="amount">C$ <%= previous.amountDueNio %></dd></div>
+          <div class="metric total"><dt>Nuevo total</dt><dd class="amount">C$ <%= quote.amountDueNio %></dd></div>
+        </dl>
+        <% } else { %>
+        <p class="metric total">Total a cobrar <strong class="amount">C$ <%= quote.amountDueNio %></strong></p>
+        <% } %>
+        <% if (message) { %><p class="notice error" role="alert"><%= message %></p><% } %>
 
-<%- include('pending') %>
-
-<section id="admission-edit">
-<% if (!payment || payment.outstandingNio !== '0') { %>
-<form id="edit-tender" method="post" action="/payments/change-preview">
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-<input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
-<input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
-<fieldset><legend>Dinero recibido</legend>
-<% for (const [key, channel, currency] of lines) { %>
-<p><label><%= channel %> <%= currency %> <input name="<%= key %>" inputmode="<%= currency === 'NIO' ? 'numeric' : 'decimal' %>"
-  maxlength="17" value="<%= values[key] ?? '' %>"></label>
-<% if (channel !== 'Efectivo') { %>
-<label>Referencia (opcional) <input name="<%= key %>Ref" value="<%= values[key + 'Ref'] ?? '' %>"></label>
-<% } %></p>
-<% } %>
-</fieldset>
-<button>Calcular vuelto</button>
-</form>
-<% } %>
-<% if (payment) { %>
-<p id="tender-amount">Total recibido: C$<%= payment.convertedTenderNio %></p>
-<% if (payment.outstandingNio !== '0') { %>
-<p role="status">Faltan C$<%= payment.outstandingNio %>.</p>
-<% } else { %>
-<p>Vuelto: C$<%= payment.changeNio %></p>
-<ul aria-label="Importes revisados">
-<% for (const item of tender) { %><li><%= item.bank || 'Efectivo' %> <%= item.currency %> <%= item.amount %></li><% } %>
-</ul>
-<form method="post" action="/payments/edit-tender">
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-<input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
-<input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
-<button>Editar pago</button>
-</form>
-<form id="confirm-admission" method="post" action="/parking/daily-admissions"
-  data-amount="<%= quote.amountDueNio %>" data-vehicle="<%= terms.plate %>">
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-<input type="hidden" name="requestId" value="<%= requestId %>">
-<input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
-<input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
-<input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
-<button>Confirmar cobro y entrada</button>
-</form>
-<% } %>
-<% } %>
-</section>
-<a href="/vehicles">Volver a vehículos</a>
-</main></body></html>
+        <% if (!payment || payment.outstandingNio !== '0') { %>
+        <form id="edit-tender" class="stack" method="post" action="/payments/change-preview">
+          <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+          <input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
+          <input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
+          <%- include('tender-fields') %>
+          <button>Calcular vuelto</button>
+        </form>
+        <% } %>
+        <% if (payment) { %>
+        <dl class="metrics">
+          <div class="metric" id="tender-amount"><dt>Total recibido</dt><dd class="amount">C$ <%= payment.convertedTenderNio %></dd></div>
+          <% if (payment.outstandingNio !== '0') { %>
+          <div class="metric warning" role="status"><dt>Faltante</dt><dd class="amount">C$ <%= payment.outstandingNio %></dd></div>
+          <% } else { %>
+          <div class="metric success"><dt>Vuelto</dt><dd class="amount">C$ <%= payment.changeNio %></dd></div>
+          <% } %>
+        </dl>
+        <% if (payment.outstandingNio === '0') { %>
+        <% if (payment.roundingDeltaNio !== '0') { %><p class="muted">Ajuste por redondeo del vuelto: C$ <%= payment.roundingDeltaNio %></p><% } %>
+        <ul class="list" aria-label="Importes revisados">
+          <% for (const item of tender) { %><li><%= item.bank || 'Efectivo' %> · <%= item.currency %> <%= item.amount %><% if (item.reference) { %> · <%= item.reference %><% } %></li><% } %>
+        </ul>
+        <form id="confirm-admission" method="post" action="/parking/daily-admissions"
+          data-amount="<%= quote.amountDueNio %>" data-vehicle="<%= terms.plate %>">
+          <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+          <input type="hidden" name="requestId" value="<%= requestId %>">
+          <input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
+          <input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
+          <input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
+          <button class="full-width">Confirmar cobro y entrada</button>
+        </form>
+        <form method="post" action="/payments/edit-tender">
+          <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+          <input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
+          <input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
+          <button class="secondary full-width">Editar pago</button>
+        </form>
+        <% } %>
+        <% } %>
+      </section>
+    </div>
+  </div>
+</div>
+<%- include('../partials/end') %>

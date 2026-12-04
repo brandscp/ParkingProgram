@@ -61,6 +61,64 @@ Windows, Node 24.23.0, PostgreSQL 17.12, Edge 158.0.4370.45. Árbol local sobre 
 
 El ensayo de navegador fue independiente de las 36 pruebas. Se adelantó el vencimiento únicamente en datos sintéticos del esquema efímero. `git diff --check` terminó con código 0. La recuperación de Windows, la instalación de cliente, la gestión de renovaciones y el registro de correcciones pertenecen a entregas posteriores.
 
+## Evidencia de cierre local de C08 · 4 de diciembre de 2026
+
+Código probado `49fdf25`, Linux, Node 26.10.0, PostgreSQL 17.11 y Chromium
+158.0.8127.107. Los ensayos usaron datos sintéticos en esquemas temporales.
+
+| Evidencia | Resultado observado |
+| --- | --- |
+| Suite HTTPS completa | 37 aprobadas, 0 fallidas, 0 omitidas. La suite aplicó las migraciones a esquemas nuevos. |
+| V03/V11 · Autorización | Pasaron los casos automatizados de aislamiento entre parqueos, roles, sesión restringida, Origin, CSRF y límite de búsqueda. |
+| V07/V15 · Salida y cupo | Una sobreestadía con C$40 ya abonados cobró los C$40 restantes y dejó un solo cargo de C$80 con saldo cero. Dos admisiones concurrentes disputaron la última plaza y solo una fue admitida. El otro parqueo conservó ocupación cero. |
+| V09/V12 · Turno e ingresos | Pasaron el cierre con totales congelados, la resolución con motivo y administrador, y la conciliación de ingresos, ajustes y reembolsos. |
+| V04/V05/V10 · Ensayos en Chromium | Se abrió turno, se registró y buscó un vehículo y se revisó el pago. Dos ensayos separados recuperaron el recibo original de entrada y de salida tras una pérdida simulada de respuesta y el cambio de pestaña. Cada ensayo comprobó que el número de cobros permaneció igual durante la recuperación. |
+
+Para la defensa conjunta, se propone que Brandon demuestre entrada, vuelto y
+recuperación del recibo, y que Fernando continúe con salida, reingreso, cierre e
+ingresos. Ambos deben practicar el recorrido desde la sesión hasta el commit y
+explicar una regla usando un acceso permitido y otro denegado. Quedan pendientes
+el ensayo oral conjunto y el registro oficial de auditoría del curso. Las
+[comprobaciones defensivas y el estado de la auditoría](c08-audit-evidence.md)
+están vinculados al commit probado.
+
+## Ensayo para la defensa oral
+
+En Chromium se completó un recorrido continuo sobre `49fdf25` con una base
+sintética. Pasaron la apertura de turno, el registro y búsqueda, el cobro de
+entrada, la salida gratuita, el reingreso sin otro cobro y la revisión de un
+saldo insuficiente. Tras confirmar la salida pagada, se simuló la pérdida de
+respuesta y se recuperó el recibo original desde otra pestaña. El operador
+cerró el turno y el administrador verificó que el informe sumaba ambos recibos.
+Se usó la excepción de certificado del navegador de pruebas. El primer intento
+esperaba un texto distinto para el reingreso. Se ajustó la aserción al texto
+que muestra la aplicación y se repitió el recorrido desde el inicio.
+
+| Turno propuesto | Qué mostrar y explicar |
+| --- | --- |
+| Brandon · 3 minutos | Abrir turno, registrar y seleccionar vehículo, cotizar, revisar vuelto y confirmar. Abrir el recibo y mostrar su recuperación. Explicar por qué la misma solicitud confirma un solo cobro incluso si se pierde la respuesta. |
+| Fernando · 3 minutos | Mostrar salida gratuita y reingreso sin otro cobro. En la prueba sintética de sobreestadía, mostrar el pago insuficiente y luego completar la salida. Cerrar el turno y conciliar el ingreso como administrador. |
+| Ambos · 4 minutos | Cada uno dibuja una regla de autorización y explica un caso permitido y uno denegado. Usar la consulta del resumen de un turno cerrado como ejercicio y mostrar primero el comportamiento existente. |
+
+En la pizarra, proponer una ruta nueva de historial para administradores que
+muestre el resumen de un turno cerrado. Permitir que un administrador activo
+del parqueo A consulte un turno cerrado de A. Buscar por el ID solicitado y por
+el parqueo derivado de la sesión. Un turno de B y un ID inexistente producen el
+mismo `404`. Un operador que intenta acceder a la ruta nueva recibe `403`.
+Explicar dónde se recupera la sesión, dónde se comprueba el rol y cómo se
+vinculan los dos parámetros de la consulta. En el comportamiento actual,
+`GET /shifts` ya deniega el listado a operadores. La ruta compartida de resumen
+devuelve `404` cuando un operador consulta un turno cerrado.
+
+Para explicar el cobro, seguir [la confirmación HTML y JSON](../src/routes/admissions.js#L98)
+hasta [la operación de entrada](../src/operations/admissions.js#L107).
+`protect` valida la sesión y el token CSRF. `runCommand` toma el bloqueo del
+parqueo, vuelve a autorizar y consulta el resultado previo por parqueo, actor y
+solicitud. Para una solicitud nueva, registra la entrada, el cobro y el resultado
+en la misma transacción. La [transacción](../src/operations/auth.js#L53) devuelve
+el resultado tras `COMMIT`. Ese orden permite recuperar el recibo si la
+conexión se corta después de confirmar.
+
 ## Ejecución y defensa
 
 Con certificados, Node y PostgreSQL configurados según [README](../README.md), ejecutar desde la raíz:

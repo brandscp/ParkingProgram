@@ -1,14 +1,41 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title>Ingresos</title><main>
-<h1>Ingresos del parqueo</h1>
-<p><%= from || until || 'Hoy' %><%= until && from ? ' a '+until : '' %> · Managua</p>
-<form method="get"><label>Desde <input name="from" type="date" value="<%= from %>" required></label>
-<label>Hasta inclusive <input name="until" type="date" value="<%= until %>" required></label><button>Consultar</button></form>
-<p>Vehículos distintos <%= data.uniqueVehicles %></p>
-<p>Cobros C$<%= data.collectionsNio %>, incluidos C$<%= data.administratorCollectionsNio %> de administración.</p>
-<p>Ajustes C$<%= data.adjustmentsNio %> · Neto C$<%= data.netNio %></p>
-<p>Reembolsos C$<%= data.refundsNio %> · USD <%= data.refundsUsd %></p>
-<h2>Alertas actuales de suscripción</h2>
-<% for (const item of data.expiringOrExpired) { %>
-<p><%= item.subscriptionId %> · <%= item.status === 'expired' ? 'Vencida' : 'Por vencer' %>
- · <%= new Date(item.expiresAt).toLocaleString('es-NI',{timeZone:'America/Managua'}) %></p><% } %>
-<a href="/shifts">Turnos</a> <a href="/account">Mi cuenta</a></main></html>
+<%- include('../partials/start', { title: 'Ingresos del parqueo' }) %>
+<div class="stack">
+  <section class="card stack">
+    <h1>Ingresos del parqueo</h1>
+    <p class="muted"><%= from || until || 'Hoy' %><%= until && from ? ' a ' + until : '' %> · Managua</p>
+    <form class="actions" method="get">
+      <label>Desde <input name="from" type="date" value="<%= from %>" required></label>
+      <label>Hasta inclusive <input name="until" type="date" value="<%= until %>" required></label>
+      <button>Consultar</button>
+    </form>
+  </section>
+  <div class="workspace">
+    <section class="card stack">
+      <h2>Resumen de ingresos</h2>
+      <p class="metric total">Neto <strong class="amount">C$ <%= data.netNio %></strong></p>
+      <dl class="detail-list">
+        <div><dt>Vehículos distintos</dt><dd><%= data.uniqueVehicles %></dd></div>
+        <div><dt>Cobros</dt><dd>C$ <%= data.collectionsNio %></dd></div>
+        <div><dt>Cobros de administración</dt><dd>C$ <%= data.administratorCollectionsNio %></dd></div>
+        <div><dt>Ajustes</dt><dd>C$ <%= data.adjustmentsNio %></dd></div>
+        <div><dt>Reembolsos</dt><dd>C$ <%= data.refundsNio %> · USD <%= data.refundsUsd %></dd></div>
+      </dl>
+    </section>
+    <section class="card stack">
+      <h2>Alertas actuales de suscripción</h2>
+      <% if (!data.expiringOrExpired.length) { %><p class="muted">Sin alertas de suscripción.</p><% } else { %>
+      <ul class="list">
+        <% for (const item of data.expiringOrExpired) { %>
+        <li class="strip">
+          <div><code><%= item.subscriptionId %></code>
+            <p><%= new Date(item.expiresAt).toLocaleString('es-NI', {timeZone:'America/Managua'}) %></p></div>
+          <span class="badge warning"><%= item.status === 'expired' ? 'Vencida' : 'Por vencer' %></span>
+        </li>
+        <% } %>
+      </ul>
+      <% } %>
+    </section>
+  </div>
+  <nav class="actions" aria-label="Administración"><a href="/shifts">Turnos</a><a href="/account">Mi cuenta</a></nav>
+</div>
+<%- include('../partials/end') %>

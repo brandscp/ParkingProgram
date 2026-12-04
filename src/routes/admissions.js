@@ -4,6 +4,7 @@ const { csrf, deny } = require('../operations/auth');
 const { admissionOperations } = require('../operations/admissions');
 const { tokenParts } = require('../operations/admission-terms');
 const { movementOperations } = require('../operations/movements');
+const { categories } = require('../operations/vehicles');
 const { calculateTender, validateTender } = require('../operations/tender');
 
 const lines = [
@@ -42,7 +43,7 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
   const ops = admissionOperations(pool);
   function review(req, res, { quote, terms, actor, previous = null, payment = null, tender = null,
     values = tender ? formValues(tender) : {}, message = '' }) {
-    return res.render('admissions/review', { quote, terms, lotId: actor.lot, actorId: actor.accountId, previous, payment, tender,
+    return res.render('admissions/review', { quote, terms, category: categories[terms.category], actor, lotId: actor.lot, actorId: actor.accountId, previous, payment, tender,
       values, message, lines, csrfToken: csrf(req.token), requestId: randomUUID() });
   }
 

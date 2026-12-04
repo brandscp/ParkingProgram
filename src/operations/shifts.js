@@ -12,10 +12,10 @@ function shiftOperations(pool) {
     const { rows: [row] } = await pool.query(
       `SELECT ${projection}, scheduled_end <= clock_timestamp() AS expired
        FROM shift WHERE tenant_id=$1 AND closed_at IS NULL`, [actor.lot]);
-    if (!row) return { shift: null, blocked: false, canOpen: actor.role === 'operator' };
+    if (!row) return { actor, shift: null, blocked: false, canOpen: actor.role === 'operator' };
     const { expired, ...shift } = row;
     const own = shift.operatorId === actor.accountId;
-    return { shift: actor.role === 'admin' || own ? shift : null,
+    return { actor, shift: actor.role === 'admin' || own ? shift : null,
       blocked: expired || (!own && actor.role !== 'admin'), canOpen: false };
   }
 

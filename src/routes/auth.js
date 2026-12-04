@@ -141,7 +141,7 @@ function authRoutes(pool, origins) {
     if (!uuid.test(req.params.id) || typeof key !== 'string' || !uuid.test(key)) deny(400,'invalid_request');
     if (body.identityConfirmed !== (isApi(req) ? true : 'true')) deny(422,'invalid_input');
     const result = await ops.reset(req.token,req.params.id,key);
-    return isApi(req) ? res.json(result) : render(res,'reset',{ result });
+    return isApi(req) ? res.json(result) : render(res,'reset',{ actor, result });
   });
   function requestKey(req) {
     const key = isApi(req) ? req.get('Idempotency-Key') : req.body?.requestId;
@@ -171,7 +171,9 @@ function authRoutes(pool, origins) {
     const code = error instanceof AuthError ? error.message : invalid ? 'invalid_request' : 'service_unavailable';
     if (error.retryAfter) res.set('Retry-After', String(error.retryAfter));
     res.status(status);
-    return isApi(req) ? res.json({ code }) : render(res,'error',{ message: messages[code] });
+    if (isApi(req)) return res.json({ code });
+    const loginError = req.path === '/login' && ['invalid_credentials', 'invalid_request', 'rate_limited'].includes(code);
+    return render(res, loginError ? 'login' : 'error', { message: messages[code] });
   });
   return router;
 }

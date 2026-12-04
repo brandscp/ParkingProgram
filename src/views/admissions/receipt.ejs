@@ -1,20 +1,43 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Recibo · ParkingProgram</title></head>
-<body><main data-receipt="<%= receipt.receiptId %>" data-lot="<%= actor.lot %>" data-actor="<%= actor.accountId %>">
-<h1><%= admission ? 'Cobro y entrada confirmados' : 'Recibo' %></h1>
+<%- include('../partials/start', { title: admission ? 'Entrada confirmada' : 'Recibo' }) %>
 <% const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
-<p>Recibo <code><%= receipt.receiptId %></code> · <%= time.format(new Date(receipt.receivedAt)) %></p>
-<% if (admission) { %>
-<p><%= admission.plate %> · <%= admission.area === 'general' ? 'Parqueo general' : 'Parqueo bajo techo' %></p>
-<p>Entrada <%= time.format(new Date(admission.enteredAt)) %> · Cobertura hasta <%= time.format(new Date(admission.endsAt)) %></p>
-<% } %>
-<p>Importe cobrado: C$<%= receipt.serviceNio %> · Tipo de cambio: C$<%= receipt.nioPerUsd %> por USD 1</p>
-<ul>
-<% for (const item of receipt.tender) { %>
-<li><%= item.method === 'cash' ? 'Efectivo' : 'Transferencia ' + item.bank %> <%= item.currency %> <%= item.amount %><% if (item.reference) { %> · <%= item.reference %><% } %></li>
-<% } %>
-</ul>
-<p>Vuelto: C$<%= receipt.changeNio %></p>
-<a href="/vehicles">Buscar otro vehículo</a>
+<div class="stack" data-receipt="<%= receipt.receiptId %>" data-lot="<%= actor.lot %>" data-actor="<%= actor.accountId %>">
+  <% if (admission) { %>
+  <div class="card strip">
+    <span>Vehículo registrado · <strong><%= admission.plate %></strong></span>
+    <a href="#comprobante">Ver recibo</a>
+  </div>
+  <% } %>
+  <div class="<%= admission ? 'workspace balanced' : 'stack' %>">
+    <% if (admission) { %>
+    <section class="card stack">
+      <h2>Datos de ingreso</h2>
+      <p class="plate"><%= admission.plate %></p>
+      <dl class="detail-list">
+        <div><dt>Área asignada</dt><dd><%= admission.area === 'general' ? 'Parqueo general' : 'Parqueo bajo techo' %></dd></div>
+        <div><dt>Hora de ingreso</dt><dd><%= time.format(new Date(admission.enteredAt)) %></dd></div>
+        <div><dt>Cobertura hasta</dt><dd><%= time.format(new Date(admission.endsAt)) %></dd></div>
+      </dl>
+    </section>
+    <% } %>
+    <section class="card stack" id="comprobante">
+      <h1 class="notice success"><%= admission ? 'Cobro y entrada confirmados' : 'Recibo' %></h1>
+      <dl class="detail-list">
+        <div><dt>Comprobante</dt><dd><code><%= receipt.receiptId %></code></dd></div>
+        <div><dt>Fecha del cobro</dt><dd><%= time.format(new Date(receipt.receivedAt)) %></dd></div>
+        <div><dt>Tipo de cambio</dt><dd>USD 1 = C$ <%= receipt.nioPerUsd %></dd></div>
+      </dl>
+      <dl class="metrics">
+        <div class="metric total"><dt>Total pagado</dt><dd class="amount">C$ <%= receipt.serviceNio %></dd></div>
+        <div class="metric success"><dt>Vuelto registrado</dt><dd class="amount">C$ <%= receipt.changeNio %></dd></div>
+      </dl>
+      <ul class="list" aria-label="Componentes del pago">
+        <% for (const item of receipt.tender) { %>
+        <li><%= item.method === 'cash' ? 'Efectivo' : 'Transferencia ' + item.bank %> · <%= item.currency %> <%= item.amount %><% if (item.reference) { %> · <%= item.reference %><% } %></li>
+        <% } %>
+      </ul>
+      <a class="button" href="/vehicles">Buscar otro vehículo</a>
+    </section>
+  </div>
+</div>
 <script src="/assets/admission-recovery.js" defer></script>
-</main></body></html>
+<%- include('../partials/end') %>

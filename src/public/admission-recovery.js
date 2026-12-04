@@ -41,9 +41,10 @@ if (receipt) {
   let draft = load();
   let busy = false;
 
-  function show(text) {
+  function show(text, tone = 'warning') {
     pending.hidden = false;
     message.textContent = text;
+    message.className = 'notice ' + tone;
     if (draft) {
       const tender = draft.input.tender.map(item =>
         [item.bank || 'Efectivo', item.currency, item.amount].join(' ')).join(', ');
@@ -64,7 +65,7 @@ if (receipt) {
     show('Cobro sin confirmar. Verifique el resultado antes de volver a cobrar o dar vuelto.');
   }
 
-  function clearForReview(text, quoteToken = draft.input.quoteToken) {
+  function clearForReview(text, quoteToken = draft.input.quoteToken, tone) {
     if (draft.visitId) {
       revise.action = '/visits/' + encodeURIComponent(draft.visitId) + '/exit-quotes';
       for (const name of ['vehicleId','quoteToken','tender']) revise.elements[name].disabled = true;
@@ -73,7 +74,7 @@ if (receipt) {
     }
     revise.elements.quoteToken.value = quoteToken;
     revise.elements.tender.value = JSON.stringify(draft.input.tender);
-    show(text);
+    show(text, tone);
     localStorage.removeItem(prefix + draft.key);
     draft = null;
     check.hidden = true;
@@ -112,7 +113,7 @@ if (receipt) {
         clearForReview('La tarifa cambió de C$' + draft.amount + ' a C$' +
           result.revisedQuote.amountDueNio + '. Revise el vuelto antes de confirmar.', result.revisedQuote.quoteToken);
       } else if (submitting && result.code === 'invalid_tender') {
-        clearForReview('El pago fue rechazado. Revise los importes antes de confirmar.');
+        clearForReview('El pago fue rechazado. Revise los importes antes de confirmar.', draft.input.quoteToken, 'error');
       } else if (result.code === 'operation_removed_by_restore' || result.code === 'idempotency_mismatch') {
         show('El cobro requiere revisión del administrador. Conserve esta referencia: ' + draft.key);
       } else if (submitting && result.code === 'shift_required') {

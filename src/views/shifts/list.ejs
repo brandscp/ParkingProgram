@@ -1,7 +1,19 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title>Turnos</title><main>
-<h1>Turnos del parqueo</h1>
-<% if (!shifts.length) { %><p>Sin turnos registrados.</p><% } %>
-<ul><% for (const s of shifts) { %>
-<li><a href="/shifts/<%= s.shiftId %>/summary"><%= s.openedAt.toLocaleString('es-NI',{timeZone:'America/Managua'}) %>
- · <%= s.closedAt ? 'Cerrado' : 'Abierto' %> · <%= s.operatorId %></a></li>
-<% } %></ul><a href="/reports/revenue">Ingresos</a> <a href="/account">Mi cuenta</a></main></html>
+<%- include('../partials/start', { title: 'Turnos del parqueo' }) %>
+<section class="card stack">
+  <h1>Turnos del parqueo</h1>
+  <% if (!shifts.length) { %><p class="muted">Sin turnos registrados.</p><% } else { %>
+  <ul class="list">
+    <% for (const shift of shifts) { %>
+    <li class="strip">
+      <div>
+        <a href="/shifts/<%= shift.shiftId %>/summary"><%= shift.openedAt.toLocaleString('es-NI', {timeZone:'America/Managua'}) %></a>
+        <p class="muted">Operador <code><%= shift.operatorId %></code></p>
+      </div>
+      <span class="badge <%= shift.closedAt ? '' : 'success' %>"><%= shift.closedAt ? 'Cerrado' : 'Abierto' %></span>
+    </li>
+    <% } %>
+  </ul>
+  <% } %>
+  <nav class="actions" aria-label="Administración"><a href="/reports/revenue">Ingresos</a><a href="/account">Mi cuenta</a></nav>
+</section>
+<%- include('../partials/end') %>

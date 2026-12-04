@@ -1,17 +1,19 @@
-<section id="admission-pending" data-lot="<%= lotId %>" data-actor="<%= actorId %>" data-csrf="<%= csrfToken %>" hidden>
-<h2>Resultado del cobro</h2>
-<p id="pending-message" role="status"></p>
-<p id="pending-details"></p>
-<button type="button" id="check-admission">Verificar resultado</button>
-<button type="button" id="retry-admission" hidden>Reintentar la misma operación</button>
-<a id="sign-in-to-recover" href="/login" hidden>Iniciar sesión</a>
-<a id="open-shift-to-retry" href="/shifts/current" hidden>Ir al turno actual</a>
-<form id="revise-admission" method="post" action="/payments/change-preview" hidden>
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-<input type="hidden" name="vehicleId">
-<input type="hidden" name="quoteToken">
-<input type="hidden" name="tender">
-<button>Revisar el cobro</button>
-</form>
+<section class="card stack" id="admission-pending" data-lot="<%= lotId %>" data-actor="<%= actorId %>" data-csrf="<%= csrfToken %>" hidden>
+  <h2>Resultado del cobro</h2>
+  <p class="notice warning" id="pending-message" role="status"></p>
+  <p class="metric" id="pending-details"></p>
+  <div class="actions">
+    <button type="button" id="check-admission">Verificar resultado</button>
+    <button type="button" id="retry-admission" class="secondary" hidden>Reintentar la misma operación</button>
+    <a id="sign-in-to-recover" href="/login" hidden>Iniciar sesión</a>
+    <a id="open-shift-to-retry" href="/shifts/current" hidden>Ir al turno actual</a>
+    <form id="revise-admission" method="post" action="/payments/change-preview" hidden>
+      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+      <input type="hidden" name="vehicleId">
+      <input type="hidden" name="quoteToken">
+      <input type="hidden" name="tender">
+      <button>Revisar el cobro</button>
+    </form>
+  </div>
 </section>
 <script src="/assets/admission-recovery.js" defer></script>

@@ -1,41 +1,65 @@
-<!doctype html>
-<!-- Accessible server-rendered C02 account forms. -->
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cuenta · ParkingProgram</title></head>
-<body><main>
+<% const pageTitle = {
+  login: 'Iniciar sesión', account: 'Mi cuenta', password: 'Cambiar contraseña',
+  operators: 'Operadores del parqueo', reset: 'Contraseña restablecida', error: 'Solicitud no completada'
+}[page]; %>
+<%- include('partials/start', { title: pageTitle, layout: page === 'login' ? 'narrow sign-in' : 'narrow' }) %>
+<section class="card stack">
+<h1><%= pageTitle %></h1>
 <% if (page === 'login') { %>
-<h1>Iniciar sesión</h1>
-<form method="post" action="/login">
-<label>Usuario <input name="login" autocomplete="username" required></label>
-<label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
-<button>Iniciar sesión</button></form>
+<% if (typeof message !== 'undefined') { %><p class="notice error" role="alert"><%= message %></p><% } %>
+<form class="stack" method="post" action="/login">
+  <label>Usuario <input name="login" autocomplete="username" autofocus required></label>
+  <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
+  <button>Iniciar sesión</button>
+</form>
 <% } else if (page === 'account' || page === 'password') { %>
-<h1>Cuenta de <%= actor.login %></h1>
-<% if (actor.passwordChangeRequired) { %><p>Debe cambiar su contraseña para continuar.</p><% } %>
+<% if (actor.passwordChangeRequired) { %><p class="notice warning">Debe cambiar su contraseña para continuar.</p><% } %>
 <% if (page === 'password') { %>
-<form method="post" action="/account/password">
-<input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>">
-<label>Contraseña actual <input name="currentPassword" type="password" autocomplete="current-password" required></label>
-<label>Nueva contraseña (15 a 128 caracteres) <input name="newPassword" type="password" autocomplete="new-password" required></label>
-<button>Cambiar contraseña</button></form>
-<% } else { %><a href="/account/password">Cambiar contraseña</a>
-<% if (!actor.passwordChangeRequired) { %><a href="/shifts/current">Turno actual</a> <a href="/vehicles">Buscar vehículo</a><% } %>
-<% if (!actor.passwordChangeRequired && actor.role === 'admin') { %><a href="/operators">Operadores</a> <a href="/shifts">Turnos</a> <a href="/reports/revenue">Ingresos</a><% } %>
+<form class="stack" method="post" action="/account/password">
+  <input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>">
+  <label>Contraseña actual <input name="currentPassword" type="password" autocomplete="current-password" required></label>
+  <label>Nueva contraseña (15 a 128 caracteres) <input name="newPassword" type="password" autocomplete="new-password" required></label>
+  <button>Cambiar contraseña</button>
+</form>
+<% } else { %>
+<div class="actions">
+  <a class="button <%= actor.passwordChangeRequired ? '' : 'secondary' %>" href="/account/password">Cambiar contraseña</a>
+  <% if (!actor.passwordChangeRequired) { %>
+  <a class="button secondary" href="/shifts/current">Turno actual</a>
+  <a class="button secondary" href="/vehicles">Buscar vehículo</a>
+  <% if (actor.role === 'admin') { %>
+  <a class="button secondary" href="/operators">Operadores</a>
+  <a class="button secondary" href="/shifts">Turnos</a>
+  <a class="button secondary" href="/reports/revenue">Ingresos</a>
+  <% } %>
+  <% } %>
+</div>
 <% } %>
-<form method="post" action="/logout"><input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>"><button>Cerrar sesión</button></form>
+<form method="post" action="/logout">
+  <input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>">
+  <button class="secondary">Cerrar sesión</button>
+</form>
 <% } else if (page === 'operators') { %>
-<h1>Operadores del parqueo</h1>
+<% if (!operators.length) { %><p class="muted">Sin operadores registrados.</p><% } %>
 <% for (const operator of operators) { %>
 <form method="post" action="/operators/<%= operator.operatorId %>/password-resets">
-<fieldset><legend><%= operator.login %></legend>
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-<input type="hidden" name="requestId" value="<%= randomUUID() %>">
-<label><input type="checkbox" name="identityConfirmed" value="true" required> Confirmé su identidad en persona</label>
-<button>Restablecer contraseña</button></fieldset></form><% } %>
+  <fieldset class="stack">
+    <legend><%= operator.login %></legend>
+    <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+    <input type="hidden" name="requestId" value="<%= randomUUID() %>">
+    <label><input type="checkbox" name="identityConfirmed" value="true" required> Confirmé su identidad en persona</label>
+    <div><button class="secondary">Restablecer contraseña</button></div>
+  </fieldset>
+</form>
+<% } %>
 <a href="/account">Mi cuenta</a>
 <% } else if (page === 'reset') { %>
-<h1>Contraseña restablecida</h1>
-<% if (result.alreadyReset) { %><p>Esta solicitud ya se procesó.</p>
-<% } else { %><p>Entregue esta contraseña temporal al operador: <code><%= result.temporaryPassword %></code></p><% } %>
+<% if (result.alreadyReset) { %><p class="notice">Esta solicitud ya se procesó.</p>
+<% } else { %><p class="notice success">Entregue esta contraseña temporal al operador: <code><%= result.temporaryPassword %></code></p><% } %>
 <a href="/operators">Volver a operadores</a>
-<% } else { %><h1>No se pudo completar la solicitud</h1><p><%= message %></p><a href="/login">Iniciar sesión</a><% } %>
-</main></body></html>
+<% } else { %>
+<p class="notice error" role="alert"><%= message %></p>
+<a href="/login">Iniciar sesión</a>
+<% } %>
+</section>
+<%- include('partials/end') %>

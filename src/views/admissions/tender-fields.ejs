@@ -1,0 +1,26 @@
+<% const transferEntered = lines.some(([key, channel]) => channel !== 'Efectivo' && (values[key] || values[key + 'Ref'])); %>
+<fieldset class="stack">
+  <legend>Dinero recibido</legend>
+  <div class="field-grid">
+    <% for (const [key, channel, currency] of lines) { %>
+    <% if (channel !== 'Efectivo') continue; %>
+    <label><%= channel %> · <%= currency %>
+      <input name="<%= key %>" inputmode="<%= currency === 'NIO' ? 'numeric' : 'decimal' %>" maxlength="17" value="<%= values[key] ?? '' %>">
+    </label>
+    <% } %>
+  </div>
+  <details class="transfer-tender" <% if (transferEntered) { %>open<% } %>>
+    <summary>Agregar transferencia bancaria</summary>
+    <div class="tender-lines">
+      <% for (const [key, channel, currency] of lines) { %>
+      <% if (channel === 'Efectivo') continue; %>
+      <div class="field-grid">
+        <label><%= channel %> · <%= currency %>
+          <input name="<%= key %>" inputmode="<%= currency === 'NIO' ? 'numeric' : 'decimal' %>" maxlength="17" value="<%= values[key] ?? '' %>">
+        </label>
+        <label>Referencia (opcional) <input name="<%= key %>Ref" value="<%= values[key + 'Ref'] ?? '' %>"></label>
+      </div>
+      <% } %>
+    </div>
+  </details>
+</fieldset>

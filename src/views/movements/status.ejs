@@ -1,11 +1,35 @@
-<!doctype html><html lang="es"><meta charset="utf-8">
-<% const alerts = kind === 'alerts'; const title = alerts ? 'Alertas del parqueo' : 'Ocupación del parqueo'; %>
-<title><%= title %></title><main><h1><%= title %></h1>
-<% if (!alerts) { %><p>Bajo techo: <%= data.coveredOccupied %> de <%= data.coveredCapacity %></p><% } %>
-<% const rows = alerts ? data : data.vehicles; %>
-<% if (!rows.length) { %><p><%= alerts ? 'Sin alertas.' : 'Sin vehículos en parqueo.' %></p><% } %>
-<ul><% for (const row of rows) { %><li><a href="/vehicles/<%= row.vehicleId %>">Vehículo <%= row.vehicleId %></a>
-<%= alerts ? ({overstay:'Sobreestadía',expiring:'Por vencer',expired:'Vencida'})[row.kind] : row.area === 'covered' ? 'Bajo techo' : 'General' %>
-<% if (row.billing === 'paper') { %>Control en libreta<% } else if (row.amountDueNio != null) { %>Saldo C$<%= row.amountDueNio %><% } %>
-<% if (row.expiresAt) { %> · Vencimiento <%= new Date(row.expiresAt).toLocaleString('es-NI',{timeZone:'America/Managua'}) %><% } %>
-</li><% } %></ul><a href="/vehicles">Volver a vehículos</a></main></html>
+<% const alerts = kind === 'alerts';
+const title = alerts ? 'Alertas del parqueo' : 'Ocupación del parqueo';
+const rows = alerts ? data : data.vehicles;
+const labels = { overstay: 'Sobreestadía', expiring: 'Por vencer', expired: 'Vencida' };
+%>
+<%- include('../partials/start', { title }) %>
+<section class="card stack">
+  <h1><%= title %></h1>
+  <% if (!alerts) { %><p class="metric total">Espacios ocupados bajo techo <strong class="amount"><%= data.coveredOccupied %> de <%= data.coveredCapacity %></strong></p><% } %>
+  <% if (!rows.length) { %>
+  <p class="muted"><%= alerts ? 'Sin alertas.' : 'Sin vehículos en parqueo.' %></p>
+  <% } else { %>
+  <ul class="list">
+    <% for (const row of rows) { %>
+    <li class="stack">
+      <div class="actions">
+        <a href="/vehicles/<%= row.vehicleId %>">Vehículo <code><%= row.vehicleId %></code></a>
+        <span class="badge <%= alerts ? 'warning' : '' %>"><%= alerts ? labels[row.kind] : row.area === 'covered' ? 'Bajo techo' : 'General' %></span>
+      </div>
+      <% if (row.billing === 'paper' || row.amountDueNio != null || row.expiresAt) { %>
+      <p class="muted">
+        <% if (row.billing === 'paper') { %>Control en libreta — cobro pendiente de verificar.<% } else if (row.amountDueNio != null) { %>Saldo C$ <%= row.amountDueNio %>.<% } %>
+        <% if (row.expiresAt) { %>Vencimiento <%= new Date(row.expiresAt).toLocaleString('es-NI', {timeZone:'America/Managua'}) %>.<% } %>
+      </p>
+      <% } %>
+    </li>
+    <% } %>
+  </ul>
+  <% } %>
+  <nav class="actions" aria-label="Operaciones del parqueo">
+    <a href="/vehicles">Volver a vehículos</a>
+    <% if (alerts) { %><a href="/parking/occupancy">Ocupación</a><% } else { %><a href="/parking/alerts">Alertas</a><% } %>
+  </nav>
+</section>
+<%- include('../partials/end') %>

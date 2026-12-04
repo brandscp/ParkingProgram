@@ -18,6 +18,8 @@ function createApp(pool, origins = []) {
     next();
   });
   app.get('/', home);
+  app.get('/assets/parking.css', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'parking.css')));
+  app.get('/assets/parking-mark.svg', (_req, res) => res.sendFile(path.join(__dirname, '..', 'docs', 'assets', 'parking-mark.svg')));
   app.get('/assets/vehicle-search.js', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'vehicle-search.js')));
   app.get('/assets/admission-recovery.js', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'admission-recovery.js')));
   app.use(authRoutes(pool, origins));

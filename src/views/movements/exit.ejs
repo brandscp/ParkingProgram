@@ -1,27 +1,56 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><title>Salida</title><main>
-<h1>Revisar salida</h1>
-<p>Visita <%= visitId %></p>
-<p>Cobertura hasta <%= new Date(quote.startsAt).toLocaleString('es-NI',{timeZone:'America/Managua'}) %></p>
-<p><%= quote.amountDueNio === '0' ? 'Sin saldo pendiente' : 'Sobreestadía' %> · C$<%= quote.amountDueNio %></p>
-<% if (message) { %><p role="alert"><%= message %></p><% } %>
-<%- include('../admissions/pending') %>
-<section id="admission-edit">
-<form <% if (payment && payment.outstandingNio === '0') { %>id="confirm-admission" data-visit="<%= visitId %>" data-vehicle="Visita <%= visitId %>" data-amount="<%= quote.amountDueNio %>"<% } %> method="post" action="/visits/<%= visitId %>/exits">
-<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-<input type="hidden" name="requestId" value="<%= requestId %>">
-<input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
-<% if (quote.amountDueNio !== '0') { %>
-<p>USD 1 = C$<%= quote.nioPerUsd %></p>
-<% if (payment) { %><p>Faltante C$<%= payment.outstandingNio %> · Vuelto C$<%= payment.changeNio %></p><% } %>
-<% if (payment && payment.outstandingNio === '0') { %>
-<% for (const item of tender) { %><p><%= item.bank || 'Efectivo' %> · <%= item.currency %> <%= item.amount %></p><% } %>
-<input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
-<button>Confirmar cobro y salida</button>
-<% } else { %>
-<% for (const [key,method,currency] of lines) { %>
-<p><label><%= method %> <%= currency %> <input name="<%= key %>" value="<%= values[key] || '' %>" inputmode="decimal"></label>
-<% if (method !== 'Efectivo') { %><label>Referencia <input name="<%= key %>Ref" value="<%= values[key+'Ref'] || '' %>"></label><% } %></p>
-<% } %><button name="preview" value="1">Revisar pago</button>
-<% } } else { %><button>Confirmar salida</button><% } %>
-</form><p>Solicitud <a href="/operations/<%= requestId %>"><%= requestId %></a></p></section>
-<a href="/vehicles">Volver a vehículos</a></main></html>
+<%- include('../partials/start', { title: 'Revisar salida' }) %>
+<% const hasBalance = quote.amountDueNio !== '0'; const ready = payment && payment.outstandingNio === '0'; %>
+<div class="stack">
+  <div class="card strip">
+    <span>Visita · <code><%= visitId %></code></span>
+    <a href="/vehicles">Volver a vehículos</a>
+  </div>
+  <div class="workspace">
+    <section class="card stack">
+      <h2>Datos de salida</h2>
+      <dl class="detail-list">
+        <div><dt>Cobertura hasta</dt><dd><%= new Date(quote.startsAt).toLocaleString('es-NI', {timeZone:'America/Managua'}) %></dd></div>
+        <% if (hasBalance) { %><div><dt>Tipo de cambio</dt><dd>USD 1 = C$ <%= quote.nioPerUsd %></dd></div><% } %>
+      </dl>
+    </section>
+    <div class="stack">
+      <%- include('../admissions/pending') %>
+      <section id="admission-edit" class="card stack">
+        <h1>Revisar salida</h1>
+        <% if (message) { %><p class="notice error" role="alert"><%= message %></p><% } %>
+        <p class="metric <%= hasBalance ? 'total' : 'success' %>"><%= hasBalance ? 'Sobreestadía' : 'Sin saldo pendiente' %>
+          <strong class="amount">C$ <%= quote.amountDueNio %></strong></p>
+        <form class="stack" <% if (ready) { %>id="confirm-admission" data-visit="<%= visitId %>" data-vehicle="Visita <%= visitId %>" data-amount="<%= quote.amountDueNio %>"<% } %> method="post" action="/visits/<%= visitId %>/exits">
+          <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+          <input type="hidden" name="requestId" value="<%= requestId %>">
+          <input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
+          <% if (hasBalance) { %>
+          <% if (payment) { %>
+          <dl class="metrics">
+            <div class="metric"><dt>Total recibido</dt><dd class="amount">C$ <%= payment.convertedTenderNio %></dd></div>
+            <% if (!ready) { %>
+            <div class="metric warning"><dt>Faltante</dt><dd class="amount">C$ <%= payment.outstandingNio %></dd></div>
+            <% } else { %>
+            <div class="metric success"><dt>Vuelto</dt><dd class="amount">C$ <%= payment.changeNio %></dd></div>
+            <% } %>
+          </dl>
+          <% } %>
+          <% if (ready) { %>
+          <% if (payment.roundingDeltaNio !== '0') { %><p class="muted">Ajuste por redondeo del vuelto: C$ <%= payment.roundingDeltaNio %></p><% } %>
+          <ul class="list" aria-label="Importes revisados">
+            <% for (const item of tender) { %><li><%= item.bank || 'Efectivo' %> · <%= item.currency %> <%= item.amount %></li><% } %>
+          </ul>
+          <input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
+          <button>Confirmar cobro y salida</button>
+          <% } else { %>
+          <%- include('../admissions/tender-fields') %>
+          <button name="preview" value="1">Revisar pago</button>
+          <% } %>
+          <% } else { %><button>Confirmar salida</button><% } %>
+        </form>
+        <p class="muted">Solicitud <a href="/operations/<%= requestId %>"><code><%= requestId %></code></a></p>
+      </section>
+    </div>
+  </div>
+</div>
+<%- include('../partials/end') %>

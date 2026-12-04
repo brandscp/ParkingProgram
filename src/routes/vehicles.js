@@ -4,13 +4,13 @@ const { vehicleOperations, categories, fields } = require('../operations/vehicle
 
 module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {
   const ops = vehicleOperations(pool);
-  function registration(req, res, requestId, values = {}, error = null) {
-    return res.render('vehicles/register', { categories, csrfToken: csrf(req.token), requestId, values, error });
+  function registration(req, res, actor, requestId, values = {}, error = null) {
+    return res.render('vehicles/register', { actor, categories, csrfToken: csrf(req.token), requestId, values, error });
   }
   async function searchPage(req, res, actor, { search = '', vehicles = null, selected = null } = {}) {
     const movement = selected && await require('../operations/movements').movementOperations(pool)
       .state(req.token, selected.vehicleId);
-    return res.render('vehicles/search', { search, vehicles, selected, categories,
+    return res.render('vehicles/search', { actor, search, vehicles, selected, categories,
       movement, requestId: randomUUID(),
       lotId: actor.lot, actorId: actor.accountId, csrfToken: csrf(req.token) });
   }
@@ -24,8 +24,8 @@ module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKe
     return searchPage(req, res, await ops.authorize(req.token));
   });
   route('get', '/vehicles/register', async (req, res) => {
-    await ops.authorize(req.token);
-    return registration(req, res, randomUUID());
+    const actor = await ops.authorize(req.token);
+    return registration(req, res, actor, randomUUID());
   });
   route('get', ['/vehicles/:vehicleId', '/api/vehicles/:vehicleId'], async (req, res) => {
     const { vehicle, actor, etag } = await ops.getVehicle(req.token, req.params.vehicleId);
@@ -33,7 +33,7 @@ module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKe
     return searchPage(req, res, actor, { selected: vehicle });
   });
   route('post', ['/vehicles', '/api/vehicles'], async (req, res) => {
-    await protect(req);
+    const actor = await protect(req);
     const details = commandBody(req, fields);
     const key = requestKey(req);
     let result;
@@ -42,7 +42,7 @@ module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKe
     } catch (error) {
       if (isApi(req) || !['invalid_vehicle', 'duplicate_plate'].includes(error.message)) throw error;
       const values = Object.fromEntries(Object.entries(details).filter(([, value]) => typeof value === 'string'));
-      return registration(req, res.status(error.status), key, values, error);
+      return registration(req, res.status(error.status), actor, key, values, error);
     }
     return isApi(req) ? res.json(result) : res.redirect(303, '/vehicles/' + result.vehicleId);
   });
