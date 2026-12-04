@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Turno actual · ParkingProgram</title></head>
+<body><main>
+<h1>Turno actual</h1>
+<% const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
+<% if (shift) { %>
+<p>Apertura registrada: <%= time.format(shift.openedAt) %>.</p>
+<p>Horario programado: <%= time.format(shift.scheduledStart) %> a <%= time.format(shift.scheduledEnd) %>.</p>
+<% } else if (!blocked) { %><p>No hay un turno abierto.</p><% } %>
+<% if (blocked) { %><p>Hay un turno sin cerrar. Se requiere la intervención del administrador para abrir otro.</p><% } %>
+<% if (canOpen) { %>
+<form method="post" action="/shifts">
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+<input type="hidden" name="requestId" value="<%= requestId %>">
+<button>Abrir turno</button>
+</form>
+<% } %>
+<a href="/vehicles">Buscar vehículo</a> <a href="/account">Mi cuenta</a>
+</main></body></html>

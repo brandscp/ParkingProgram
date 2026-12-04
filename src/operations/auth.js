@@ -169,4 +169,4 @@ async function replacePassword(db, lot, id, password, restricted) {
     [lot,id,await argon2.hash(password),restricted]);
   await db.query('DELETE FROM app_session WHERE tenant_id=$1 AND account_id=$2', [lot,id]);
 }
-module.exports = { authOperations, AuthError, csrf, deny };
+module.exports = { authOperations, AuthError, csrf, deny, digest, lockLot, session, transaction };

@@ -18,6 +18,7 @@
 <label>Nueva contraseña (15 a 128 caracteres) <input name="newPassword" type="password" autocomplete="new-password" required></label>
 <button>Cambiar contraseña</button></form>
 <% } else { %><a href="/account/password">Cambiar contraseña</a>
+<% if (!actor.passwordChangeRequired) { %><a href="/shifts/current">Turno actual</a> <a href="/vehicles">Buscar vehículo</a><% } %>
 <% if (!actor.passwordChangeRequired && actor.role === 'admin') { %><a href="/operators">Operadores</a><% } %>
 <% } %>
 <form method="post" action="/logout"><input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>"><button>Cerrar sesión</button></form>
