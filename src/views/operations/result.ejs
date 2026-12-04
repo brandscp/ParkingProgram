@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Operación registrada</title></head>
+<body><main><h1>Operación registrada</h1>
+<p>Solicitud <code><%= result.requestId %></code></p>
+<% for (const item of result.resources) { %><p><%= item.kind === 'shift' ? 'Turno' : item.kind %> <code><%= item.id %></code></p><% } %>
+<a href="/account">Mi cuenta</a></main></body></html>

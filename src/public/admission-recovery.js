@@ -1,16 +1,33 @@
-// Retain an uncertain confirmation in this tab until the authorized receipt is visible.
+// Retain an uncertain confirmation in this browser until the authorized receipt is visible.
 const pending = document.querySelector('#admission-pending');
 const receipt = document.querySelector('[data-receipt]');
-const actor = (pending || receipt).dataset.actor;
-const storageKey = 'parking.pendingAdmission.' + actor;
+const { actor, lot } = (pending || receipt).dataset;
+const prefix = 'parking.pendingAdmission.' + lot + '.' + actor + '.';
+const legacyKey = 'parking.pendingAdmission.' + actor;
 
-function load() {
-  try { return JSON.parse(sessionStorage.getItem(storageKey)); }
-  catch { return null; }
+function load(receiptId) {
+  try {
+    const legacy = sessionStorage.getItem(legacyKey);
+    if (legacy) {
+      const old = JSON.parse(legacy);
+      localStorage.setItem(prefix + old.key, legacy);
+      sessionStorage.removeItem(legacyKey);
+    }
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(prefix)) continue;
+      const item = JSON.parse(localStorage.getItem(key));
+      if (item && (!receiptId || item.receiptId === receiptId)) return item;
+    }
+  } catch {
+    // A storage failure must prevent a new submission.
+    if (pending) pending.dataset.storageUnavailable = 'true';
+  }
+  return null;
 }
 
 if (receipt) {
-  if (load()?.receiptId === receipt.dataset.receipt) sessionStorage.removeItem(storageKey);
+  const completed = load(receipt.dataset.receipt);
+  if (completed) localStorage.removeItem(prefix + completed.key);
 } else {
   const message = pending.querySelector('#pending-message');
   const details = pending.querySelector('#pending-details');
@@ -36,7 +53,7 @@ if (receipt) {
 
   function goToReceipt(receiptId) {
     draft.receiptId = receiptId;
-    sessionStorage.setItem(storageKey, JSON.stringify(draft));
+    localStorage.setItem(prefix + draft.key, JSON.stringify(draft));
     location.assign('/receipts/' + encodeURIComponent(receiptId));
   }
 
@@ -52,7 +69,7 @@ if (receipt) {
     revise.elements.quoteToken.value = quoteToken;
     revise.elements.tender.value = JSON.stringify(draft.input.tender);
     show(text);
-    sessionStorage.removeItem(storageKey);
+    localStorage.removeItem(prefix + draft.key);
     draft = null;
     check.hidden = true;
     retry.hidden = true;
@@ -98,7 +115,7 @@ if (receipt) {
         shift.hidden = retry.hidden = false;
       } else if (submitting && ['admission_ineligible', 'vehicle_not_found'].includes(result.code)) {
         show('La entrada fue rechazada y este intento no registró un cobro. Revise el estado del vehículo.');
-        sessionStorage.removeItem(storageKey);
+        localStorage.removeItem(prefix + draft.key);
         draft = null;
         check.hidden = true;
         const back = document.createElement('a');
@@ -118,19 +135,23 @@ if (receipt) {
 
   check.addEventListener('click', () => request('check'));
   retry.addEventListener('click', () => request('confirm'));
-  document.querySelector('#edit-tender')?.addEventListener('input', () => {
-    if (confirm) confirm.querySelector('button').disabled = true;
-  });
+
   if (draft) lock();
   confirm?.addEventListener('submit', event => {
     event.preventDefault();
-    if (draft) return;
+    draft = load();
+    if (draft) return lock();
+    if (pending.dataset.storageUnavailable) {
+      show('Habilite el almacenamiento del navegador para conservar el resultado del cobro.');
+      check.hidden = true;
+      return;
+    }
     const fields = confirm.elements;
     const next = { key: fields.requestId.value, amount: confirm.dataset.amount, vehicle: confirm.dataset.vehicle,
       input: { vehicleId: fields.vehicleId.value, quoteToken: fields.quoteToken.value, tender: JSON.parse(fields.tender.value) } };
-    try { sessionStorage.setItem(storageKey, JSON.stringify(next)); }
+    try { localStorage.setItem(prefix + next.key, JSON.stringify(next)); }
     catch {
-      show('Habilite el almacenamiento de esta pestaña para conservar el resultado del cobro.');
+      show('Habilite el almacenamiento del navegador para conservar el resultado del cobro.');
       check.hidden = true;
       return;
     }

@@ -232,8 +232,7 @@ or `operatorb`. The seed runs once on an empty database. See the
 The same fixture supplies synthetic lots with configured tariffs and an open
 operator shift. Sign in as `operatora`, register or select a vehicle, and choose
 **Cotizar entrada**. Enter the received amounts, calculate change, and confirm
-to open the committed receipt. If a response is lost, keep the tab open and use
-**Verificar resultado** in the checkout or vehicle search.
+to open the committed receipt. If a response is lost, open the checkout or vehicle search in the same browser profile, sign in with the original account, and use **Verificar resultado**. Pending attempts survive closing the tab.
 
 Run the HTTPS integration suite with
 `node --env-file=.env.postgres --use-system-ca --test`.

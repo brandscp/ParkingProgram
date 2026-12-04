@@ -40,7 +40,7 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
   const ops = admissionOperations(pool);
   function review(req, res, { quote, terms, actor, previous = null, payment = null, tender = null,
     values = tender ? formValues(tender) : {}, message = '' }) {
-    return res.render('admissions/review', { quote, terms, actorId: actor.accountId, previous, payment, tender,
+    return res.render('admissions/review', { quote, terms, lotId: actor.lot, actorId: actor.accountId, previous, payment, tender,
       values, message, lines, csrfToken: csrf(req.token), requestId: randomUUID() });
   }
 
@@ -49,6 +49,13 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
     const { vehicleId } = commandBody(req, ['vehicleId']);
     const model = await ops.quote(req.token, vehicleId);
     return isApi(req) ? res.json(model.quote) : review(req, res, model);
+  });
+
+  route('post', '/payments/edit-tender', async (req, res) => {
+    await protect(req);
+    const input = commandBody(req, ['vehicleId', 'tender']);
+    const model = await ops.quote(req.token, input.vehicleId);
+    return review(req, res, { ...model, tender: validateTender(readTender(input)) });
   });
 
   route('post', ['/payments/change-preview', '/api/payments/change-preview'], async (req, res) => {
@@ -109,7 +116,11 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
   route('get', ['/operations/:requestId', '/api/operations/:requestId'], async (req, res) => {
     const result = await ops.operation(req.token, req.params.requestId);
     if (isApi(req)) return res.json(result);
-    return res.redirect(303, '/receipts/' + result.resources.find(item => item.kind === 'receipt').id);
+    const receipt = result.resources.find(item => item.kind === 'receipt');
+    if (receipt) return res.redirect(303, '/receipts/' + receipt.id);
+    const vehicle = result.resources.find(item => item.kind === 'vehicle');
+    if (vehicle) return res.redirect(303, '/vehicles/' + vehicle.id);
+    return res.render('operations/result', { result });
   });
 
   route('get', ['/receipts/:receiptId', '/api/receipts/:receiptId'], async (req, res) => {

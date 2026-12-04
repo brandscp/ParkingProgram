@@ -9,7 +9,7 @@ module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKe
   }
   function searchPage(req, res, actor, { search = '', vehicles = null, selected = null } = {}) {
     return res.render('vehicles/search', { search, vehicles, selected, categories,
-      actorId: actor.accountId, csrfToken: csrf(req.token) });
+      lotId: actor.lot, actorId: actor.accountId, csrfToken: csrf(req.token) });
   }
   route('get', ['/vehicles', '/api/vehicles'], async (req, res) => {
     const search = req.query.search;

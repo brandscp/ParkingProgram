@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Recibo · ParkingProgram</title></head>
-<body><main data-receipt="<%= receipt.receiptId %>" data-actor="<%= actor.accountId %>">
+<body><main data-receipt="<%= receipt.receiptId %>" data-lot="<%= actor.lot %>" data-actor="<%= actor.accountId %>">
 <h1><%= admission ? 'Cobro y entrada confirmados' : 'Recibo' %></h1>
 <% const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
 <p>Recibo <code><%= receipt.receiptId %></code> · <%= time.format(new Date(receipt.receivedAt)) %></p>

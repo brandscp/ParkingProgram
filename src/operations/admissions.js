@@ -25,11 +25,11 @@ async function checkedQuote(db, actor, vehicleId, quoteToken, instant) {
   return { quote, terms };
 }
 
-async function collectionShift(db, actor) {
+async function collectionShift(db, actor, instant) {
   if (actor.role === 'admin') return null;
   const { rows: [shift] } = await db.query(
-    'SELECT id FROM shift WHERE tenant_id=$1 AND operator_id=$2 AND closed_at IS NULL',
-    [actor.lot, actor.accountId]);
+    'SELECT id FROM shift WHERE tenant_id=$1 AND operator_id=$2 AND closed_at IS NULL AND scheduled_end > $3',
+    [actor.lot, actor.accountId, instant]);
   if (!shift) deny(409, 'shift_required');
   return shift.id;
 }
@@ -105,7 +105,7 @@ function admissionOperations(pool) {
       return { vehicleId: input.vehicleId.toLowerCase(), quoteToken: input.quoteToken,
         tender: validateTender(input.tender) };
     }, async (db, actor, { vehicleId, quoteToken, tender }, instant) => {
-      const shiftId = await collectionShift(db, actor);
+      const shiftId = await collectionShift(db, actor, instant);
       const { quote, terms } = await checkedQuote(db, actor, vehicleId, quoteToken, instant);
       const payment = await calculateTender(db, quote, tender);
       if (payment.outstandingNio !== '0') deny(422, 'invalid_tender');
@@ -117,13 +117,33 @@ function admissionOperations(pool) {
   async function operation(token, key) {
     const actor = await authorize(pool, token);
     if (typeof key !== 'string' || !uuid.test(key)) deny(400, 'invalid_request');
-    const { rows: [entry] } = await pool.query(`SELECT result,recorded_at AS "recordedAt"
-      FROM operation_result WHERE tenant_id=$1 AND actor_id=$2 AND request_key=$3 AND command=$4`,
-      [actor.lot, actor.accountId, key, command]);
+    const { rows: [entry] } = await pool.query(`SELECT command,result,recorded_at AS "recordedAt"
+      FROM operation_result WHERE tenant_id=$1 AND actor_id=$2 AND request_key=$3`,
+      [actor.lot, actor.accountId, key]);
     if (!entry) deny(404, 'not_found');
-    const { visitId, receiptId } = await recover(pool, actor, entry.result);
-    return { operationId: command, requestId: key.toLowerCase(), recordedAt: entry.recordedAt,
-      resources: [{ kind: 'visit', id: visitId }, { kind: 'receipt', id: receiptId }] };
+    let resources;
+    if (entry.command === command) {
+      const { visitId, receiptId } = await recover(pool, actor, entry.result);
+      resources = [{ kind: 'visit', id: visitId }, { kind: 'receipt', id: receiptId }];
+    } else if (entry.command === 'registerVehicle') {
+      const id = entry.result.vehicleId;
+      const found = await pool.query('SELECT id FROM vehicle WHERE tenant_id=$1 AND id=$2', [actor.lot, id]);
+      if (!found.rowCount) deny(409, 'operation_removed_by_restore');
+      resources = [{ kind: 'vehicle', id }];
+    } else if (entry.command === 'openShift') {
+      requireRole(actor, ['operator']);
+      const id = entry.result.shiftId;
+      const found = await pool.query('SELECT id FROM shift WHERE tenant_id=$1 AND operator_id=$2 AND id=$3',
+        [actor.lot, actor.accountId, id]);
+      if (!found.rowCount) deny(409, 'operation_removed_by_restore');
+      resources = [{ kind: 'shift', id }];
+    } else if (entry.command === 'resetOperatorPassword') {
+      requireRole(actor, ['admin']);
+      resources = [];
+    } else {
+      deny(404, 'not_found');
+    }
+    return { operationId: entry.command, requestId: key.toLowerCase(), recordedAt: entry.recordedAt, resources };
   }
 
   async function receipt(token, receiptId) {

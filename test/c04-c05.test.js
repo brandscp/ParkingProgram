@@ -166,6 +166,26 @@ test('C04 paid entry and C05 recovery over HTTPS', async t => {
     assert.equal((await pool.query('SELECT count(*) FROM visit')).rows[0].count, '0');
   });
 
+  await t.test('an expired operator shift rejects a new payment without financial effects', async () => {
+    await pool.query("UPDATE shift SET scheduled_start=now()-interval '9 hours', scheduled_end=now()-interval '1 hour' WHERE tenant_id=$1", [lot]);
+    const denied = await confirm(operator, randomUUID(), input);
+    assert.deepEqual([denied.status, denied.data.code], [409, 'shift_required']);
+    assert.equal((await pool.query('SELECT count(*) FROM collection')).rows[0].count, '0');
+    await pool.query("UPDATE shift SET scheduled_end=now()+interval '8 hours' WHERE tenant_id=$1", [lot]);
+  });
+
+  await t.test('operation status returns the registered vehicle only to its original actor', async () => {
+    const key = randomUUID();
+    const registered = await request('/api/vehicles', { actor: operator, key,
+      body: { plate: 'STATUS', driver: 'Synthetic driver', category: 'sedan', plateStatus: 'plated' } });
+    const path = '/api/operations/' + key;
+    const lookup = await request(path, { actor: operator });
+    assert.equal(lookup.data.operationId, 'registerVehicle');
+    assert.deepEqual(lookup.data.resources, [{ kind: 'vehicle', id: registered.data.vehicleId }]);
+    assert.equal((await request(path, { actor: foreign })).status, 404);
+    assert.equal((await request(path, { actor: admin })).status, 404);
+  });
+
   await t.test('drop the response after commit, restart the app, then recover and replay the original receipt', async () => {
     key = randomUUID();
     assert.equal((await request('/api/operations/' + key, { actor: operator })).status, 404);
@@ -217,6 +237,13 @@ test('C04 paid entry and C05 recovery over HTTPS', async t => {
       body: { csrfToken: admin.csrfToken, vehicleId, quoteToken: quoted.quoteToken, cashNio: '100' } });
     assert.equal(preview.status, 200);
     assert.match(preview.data, /Confirmar cobro y entrada/);
+    assert.doesNotMatch(preview.data, /name="cashNio"/);
+    const reviewedTender = fields(preview.data).tender;
+    const edit = await request('/payments/edit-tender', { actor: admin, form: true,
+      body: { csrfToken: admin.csrfToken, vehicleId, tender: reviewedTender } });
+    assert.equal(edit.status, 200);
+    assert.match(edit.data, /name="cashNio"[^>]+value="100"/);
+    assert.doesNotMatch(edit.data, /id="confirm-admission"/);
     const confirmed = await request('/parking/daily-admissions', { actor: admin, form: true, body: fields(preview.data) });
     assert.equal(confirmed.status, 303, confirmed.data);
     const location = confirmed.response.headers.get('location');

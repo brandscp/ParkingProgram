@@ -12,6 +12,7 @@
 <%- include('pending') %>
 
 <section id="admission-edit">
+<% if (!payment || payment.outstandingNio !== '0') { %>
 <form id="edit-tender" method="post" action="/payments/change-preview">
 <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
 <input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
@@ -27,6 +28,7 @@
 </fieldset>
 <button>Calcular vuelto</button>
 </form>
+<% } %>
 <% if (payment) { %>
 <p id="tender-amount">Total recibido: C$<%= payment.convertedTenderNio %></p>
 <% if (payment.outstandingNio !== '0') { %>
@@ -36,6 +38,12 @@
 <ul aria-label="Importes revisados">
 <% for (const item of tender) { %><li><%= item.bank || 'Efectivo' %> <%= item.currency %> <%= item.amount %></li><% } %>
 </ul>
+<form method="post" action="/payments/edit-tender">
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+<input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
+<input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
+<button>Editar pago</button>
+</form>
 <form id="confirm-admission" method="post" action="/parking/daily-admissions"
   data-amount="<%= quote.amountDueNio %>" data-vehicle="<%= terms.plate %>">
 <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
