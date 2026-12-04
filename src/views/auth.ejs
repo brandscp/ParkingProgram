@@ -19,7 +19,7 @@
 <button>Cambiar contraseña</button></form>
 <% } else { %><a href="/account/password">Cambiar contraseña</a>
 <% if (!actor.passwordChangeRequired) { %><a href="/shifts/current">Turno actual</a> <a href="/vehicles">Buscar vehículo</a><% } %>
-<% if (!actor.passwordChangeRequired && actor.role === 'admin') { %><a href="/operators">Operadores</a><% } %>
+<% if (!actor.passwordChangeRequired && actor.role === 'admin') { %><a href="/operators">Operadores</a> <a href="/shifts">Turnos</a> <a href="/reports/revenue">Ingresos</a><% } %>
 <% } %>
 <form method="post" action="/logout"><input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>"><button>Cerrar sesión</button></form>
 <% } else if (page === 'operators') { %>

@@ -1,0 +1,25 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Salida</title><main>
+<h1>Revisar salida</h1>
+<p>Visita <%= visitId %></p>
+<p>Cobertura hasta <%= new Date(quote.startsAt).toLocaleString('es-NI',{timeZone:'America/Managua'}) %></p>
+<p><%= quote.amountDueNio === '0' ? 'Sin saldo pendiente' : 'Sobreestadía' %> · C$<%= quote.amountDueNio %></p>
+<% if (message) { %><p role="alert"><%= message %></p><% } %>
+<form method="post" action="/visits/<%= visitId %>/exits">
+<input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+<input type="hidden" name="requestId" value="<%= requestId %>">
+<input type="hidden" name="quoteToken" value="<%= quote.quoteToken %>">
+<% if (quote.amountDueNio !== '0') { %>
+<p>USD 1 = C$<%= quote.nioPerUsd %></p>
+<% if (payment) { %><p>Faltante C$<%= payment.outstandingNio %> · Vuelto C$<%= payment.changeNio %></p><% } %>
+<% if (payment && payment.outstandingNio === '0') { %>
+<% for (const item of tender) { %><p><%= item.bank || 'Efectivo' %> · <%= item.currency %> <%= item.amount %></p><% } %>
+<input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
+<button>Confirmar cobro y salida</button>
+<% } else { %>
+<% for (const [key,method,currency] of lines) { %>
+<p><label><%= method %> <%= currency %> <input name="<%= key %>" value="<%= values[key] || '' %>" inputmode="decimal"></label>
+<% if (method !== 'Efectivo') { %><label>Referencia <input name="<%= key %>Ref" value="<%= values[key+'Ref'] || '' %>"></label><% } %></p>
+<% } %><button name="preview" value="1">Revisar pago</button>
+<% } } else { %><button>Confirmar salida</button><% } %>
+</form><p>Solicitud <a href="/operations/<%= requestId %>"><%= requestId %></a></p>
+<a href="/vehicles">Volver a vehículos</a></main></html>
