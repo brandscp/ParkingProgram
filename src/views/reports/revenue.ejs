@@ -11,24 +11,26 @@ const shiftLabel = blocked ? 'Pendiente de cierre' : shift ? 'Activo' : 'Sin tur
     <p class="muted"><%= range %> · Hora de Nicaragua</p>
   </header>
   <div class="metric-grid">
-    <dl class="card compact-stack">
+    <dl class="card compact-stack metric-card">
       <dt class="compact-stack"><%- include('../partials/icon', { name: 'wallet' }) %>Ingresos netos</dt>
       <dd class="amount"><%= format.money(data.netNio) %></dd>
     </dl>
-    <dl class="card compact-stack">
+    <dl class="card compact-stack metric-card">
       <dt class="compact-stack"><%- include('../partials/icon', { name: 'vehicle' }) %>Vehículos únicos</dt>
       <dd class="amount"><%= data.uniqueVehicles.toLocaleString('es-NI') %></dd>
     </dl>
-    <dl class="card compact-stack">
+    <dl class="card compact-stack metric-card">
       <dt class="compact-stack"><%- include('../partials/icon', { name: 'clock' }) %>Estado de turnos</dt>
       <dd><span class="badge <%= blocked ? 'warning' : shift ? 'success' : '' %>"><%= shiftLabel %></span></dd>
       <% if (shift) { %><dd class="meta"><a href="/shifts/<%= shift.shiftId %>/summary">Ver resumen del turno</a></dd><% } %>
+      <% if (!shift) { %><dd class="meta"><a href="/shifts">Ver historial de turnos</a></dd><% } %>
     </dl>
   </div>
+  <div class="workspace report-grid">
   <section class="card stack" id="ingresos" aria-labelledby="revenue-title" tabindex="-1">
-    <div class="page-heading">
-      <h2 id="revenue-title">Ingresos del parqueo</h2>
-      <p class="muted meta">Vehículos únicos que ingresaron durante el período.</p>
+    <div class="card-heading">
+      <h2 class="with-icon" id="revenue-title"><%- include('../partials/icon', { name: 'chart' }) %>Ingresos del parqueo</h2>
+      <small>Cifras del período</small>
     </div>
     <form class="report-filters" method="get">
       <label>Desde <input name="from" type="date" value="<%= from || until || '' %>" required></label>
@@ -36,12 +38,12 @@ const shiftLabel = blocked ? 'Pendiente de cierre' : shift ? 'Activo' : 'Sin tur
       <button>Consultar</button>
     </form>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Importes del período">
-      <table class="money-table">
-        <caption>Desglose del período</caption>
+      <table class="money-table table-condensed">
+        <caption class="visually-hidden">Desglose del período</caption>
         <thead><tr><th scope="col">Concepto</th><th scope="col">Importe</th></tr></thead>
         <tbody>
           <tr><th scope="row">Cobros</th><td><%= format.money(data.collectionsNio) %></td></tr>
-          <tr><th scope="row">De los cuales, cobros de administración</th><td><%= format.money(data.administratorCollectionsNio) %></td></tr>
+          <tr><th scope="row">De los cuales, recaudación administrativa</th><td><%= format.money(data.administratorCollectionsNio) %></td></tr>
           <tr><th scope="row">Ajustes</th><td><%= format.money(data.adjustmentsNio) %></td></tr>
           <tr><th scope="row">Reembolsos efectuados en córdobas</th><td><%= format.money(data.refundsNio) %></td></tr>
           <tr><th scope="row">Reembolsos efectuados en dólares</th><td><%= format.money(data.refundsUsd, 'USD') %></td></tr>
@@ -50,10 +52,13 @@ const shiftLabel = blocked ? 'Pendiente de cierre' : shift ? 'Activo' : 'Sin tur
       </table>
     </div>
   </section>
-  <section class="card stack">
-    <h2>Alertas actuales de suscripción</h2>
-    <% if (!data.expiringOrExpired.length) { %><p class="muted">Sin alertas de suscripción.</p><% } else { %>
-    <ul class="list">
+  <aside class="card stack" aria-labelledby="alerts-title">
+    <div class="card-heading">
+      <h2 class="with-icon" id="alerts-title"><%- include('../partials/icon', { name: 'clock' }) %>Vencimientos</h2>
+      <a class="meta" href="/parking/alerts">Ver alertas</a>
+    </div>
+    <% if (!data.expiringOrExpired.length) { %><p class="empty-state">Sin alertas de suscripción.</p><% } else { %>
+    <ul class="line-list">
       <% for (const item of data.expiringOrExpired) { %>
       <li class="strip">
         <div><code><%= item.subscriptionId %></code><p class="muted meta"><%= format.dateTime(item.expiresAt) %></p></div>
@@ -62,6 +67,7 @@ const shiftLabel = blocked ? 'Pendiente de cierre' : shift ? 'Activo' : 'Sin tur
       <% } %>
     </ul>
     <% } %>
-  </section>
+  </aside>
+  </div>
 </div>
 <%- include('../partials/end') %>

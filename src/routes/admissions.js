@@ -123,34 +123,43 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
     }
   });
 
-  route('get', ['/operations/:requestId', '/api/operations/:requestId'], async (req, res) => {
-    const result = await ops.operation(req.token, req.params.requestId);
-    if (isApi(req)) return res.json(result);
+  async function showOperation(req, res, result) {
     const receipt = result.resources.find(item => item.kind === 'receipt');
     if (receipt) return res.redirect(303, '/receipts/' + receipt.id);
     const vehicle = result.resources.find(item => item.kind === 'vehicle');
     if (vehicle) return res.redirect(303, '/vehicles/' + vehicle.id);
-    return res.render('operations/result', { result });
+    return res.render('operations/result', { result, actor: await authorize(pool, req.token) });
+  }
+
+  route('get', ['/operations/:requestId', '/api/operations/:requestId'], async (req, res) => {
+    const result = await ops.operation(req.token, req.params.requestId);
+    return isApi(req) ? res.json(result) : showOperation(req, res, result);
   });
 
-  async function receiptPage(req, res, receiptId) {
-    if (receiptId === undefined)
-      return res.render('admissions/lookup', { actor: await authorize(pool, req.token), receiptId: '', message: '' });
-    try {
-      return res.render('admissions/receipt', await ops.receipt(req.token, receiptId));
-    } catch (error) {
-      if (!['invalid_request', 'not_found'].includes(error.message)) throw error;
-      const actor = await authorize(pool, req.token);
-      const message = error.message === 'not_found' ? 'Recibo no disponible.' : 'Ingrese el ID completo del recibo.';
-      return res.status(error.status).render('admissions/lookup', {
-        actor, receiptId: typeof receiptId === 'string' ? receiptId.slice(0, 36) : '', message
-      });
-    }
+  async function lookupPage(req, res, fields = {}) {
+    const actor = await authorize(pool, req.token);
+    return res.render('admissions/lookup', { actor, receiptId: '', requestId: '', receiptError: '', operationError: '', ...fields });
   }
 
   route('get', ['/receipts', '/receipts/:receiptId'], async (req, res) => {
-    const input = req.params.receiptId ?? req.query.receiptId;
-    return receiptPage(req, res, typeof input === 'string' ? input.trim() : input);
+    const receiptId = req.params.receiptId ?? req.query.receiptId;
+    const requestId = req.query.requestId;
+    if (receiptId === undefined && requestId === undefined) return lookupPage(req, res);
+    const lookupReceipt = receiptId !== undefined;
+    const input = lookupReceipt ? receiptId : requestId;
+    const id = typeof input === 'string' ? input.trim() : input;
+    try {
+      if (lookupReceipt) return res.render('admissions/receipt', await ops.receipt(req.token, id));
+      return await showOperation(req, res, await ops.operation(req.token, id));
+    } catch (error) {
+      if (!['invalid_request', 'not_found'].includes(error.message)) throw error;
+      const field = typeof id === 'string' ? id.slice(0, 36) : '';
+      const missing = error.message === 'not_found';
+      const model = lookupReceipt
+        ? { receiptId: field, receiptError: missing ? 'Recibo no disponible.' : 'Ingrese el ID completo del recibo.' }
+        : { requestId: field, operationError: missing ? 'Operación no disponible.' : 'Ingrese el ID completo de la solicitud.' };
+      return lookupPage(req, res.status(error.status), model);
+    }
   });
   route('get', '/api/receipts/:receiptId', async (req, res) => {
     const { receipt } = await ops.receipt(req.token, req.params.receiptId);

@@ -1,0 +1,14 @@
+<div class="table-scroll" tabindex="0" role="region" aria-label="Componentes del pago">
+  <table class="money-table table-condensed">
+    <caption>Componentes del pago</caption>
+    <thead><tr><th scope="col">Medio</th><th scope="col">Importe recibido</th></tr></thead>
+    <tbody>
+      <% for (const item of tender) { %>
+      <tr>
+        <th scope="row"><%= format.tenderLabel(item) %><% if (item.reference) { %><span class="meta muted"> · <%= item.reference %></span><% } %></th>
+        <td><%= format.money(item.amount, item.currency) %></td>
+      </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>

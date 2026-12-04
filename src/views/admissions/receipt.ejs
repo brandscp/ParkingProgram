@@ -4,9 +4,12 @@ const hasCorrections = receipt.correctionIds.length > 0;
 %>
 <%- include('../partials/start', { title, layout: 'receipt-page', navSection: 'receipts' }) %>
 <div class="section-stack" data-receipt="<%= receipt.receiptId %>" data-lot="<%= actor.lot %>" data-actor="<%= actor.accountId %>">
-  <div class="strip">
+  <div class="strip receipt-tools">
     <a href="/receipts">Recuperar otro recibo</a>
-    <a class="button" href="/vehicles">Buscar otro vehículo</a>
+    <div class="actions">
+      <button class="secondary" type="button" data-print-receipt hidden><%- include('../partials/icon', { name: 'print' }) %>Imprimir</button>
+      <a class="button" href="/vehicles">Buscar otro vehículo</a>
+    </div>
   </div>
   <article class="card receipt" id="comprobante">
     <header class="panel-header compact-stack">
@@ -59,8 +62,10 @@ const hasCorrections = receipt.correctionIds.length > 0;
       <% if (hasCorrections) { %>
       <p class="notice">Este recibo tiene registros de corrección asociados.</p>
       <% } %>
+      <p class="receipt-note muted meta">Comprobante interno de estacionamiento.</p>
     </div>
   </article>
 </div>
 <script src="/assets/admission-recovery.js" defer></script>
+<script src="/assets/js/receipt-print.js" defer></script>
 <%- include('../partials/end') %>

@@ -1,0 +1,24 @@
+<header class="<%= adminShell ? 'topbar' : 'site-header dark' %>">
+  <div class="header-content">
+    <% if (adminShell) { %>
+    <p class="breadcrumb"><span>Administración</span><span aria-hidden="true">/</span><strong><%= sectionLabel %></strong></p>
+    <% } else { %>
+    <a class="brand" href="<%= viewer ? (viewer.passwordChangeRequired ? '/account/password' : '/vehicles') : '/login' %>">
+      <img src="/assets/parking-mark.svg" alt="" width="32" height="32"><span>Control de Parqueo</span>
+    </a>
+    <% } %>
+    <div class="header-context">
+      <% if (shift && !adminShell) { %><span class="badge <%= shift.tone %>"><%= shift.label %></span><% } %>
+      <button class="icon-button theme-toggle" type="button" aria-label="Modo oscuro" aria-pressed="false" data-theme-toggle hidden>
+        <span class="theme-moon"><%- include('icon', { name: 'moon' }) %></span>
+        <span class="theme-sun"><%- include('icon', { name: 'sun' }) %></span>
+      </button>
+      <% if (viewer && !adminShell) { %>
+      <a class="account-link" href="/account"><%- include('icon', { name: 'user' }) %>Mi cuenta</a>
+      <% } %>
+      <% if (adminShell) { %>
+      <a class="account-link" href="/account#cerrar-sesion"><%- include('icon', { name: 'logout' }) %>Cerrar sesión</a>
+      <% } %>
+    </div>
+  </div>
+</header>

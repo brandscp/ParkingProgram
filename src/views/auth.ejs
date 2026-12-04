@@ -7,7 +7,7 @@
 <% if (page === 'login') { %><img class="sign-in-mark" src="/assets/parking-mark.svg" alt="" width="48" height="48"><% } %>
 <h1><%= pageTitle %></h1>
 <% if (page === 'login') { %>
-<% if (typeof message !== 'undefined') { %><p class="notice error" role="alert"><%= message %></p><% } %>
+<% if (typeof message !== 'undefined') { %><%- include('partials/alert', { id: 'login-error', tone: 'error', message }) %><% } %>
 <form class="stack" method="post" action="/login">
   <label>Usuario <input name="login" autocomplete="username" autofocus required></label>
   <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
@@ -39,7 +39,7 @@
   <% } %>
 </div>
 <% } %>
-<form method="post" action="/logout">
+<form class="account-actions" id="cerrar-sesion" method="post" action="/logout">
   <input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>">
   <button class="secondary">Cerrar sesión</button>
 </form>

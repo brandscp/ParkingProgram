@@ -1,0 +1,31 @@
+@page { margin: 14mm; }
+
+:root, :root[data-theme="dark"] {
+  color-scheme: light;
+  --background: #FFFFFF;
+  --surface: #FFFFFF;
+  --border: #B9C0CA;
+  --text: #0B1525;
+  --muted: #293647;
+  --link: #0B1525;
+  --success: #0B1525;
+  --success-surface: #FFFFFF;
+  --shadow: none;
+}
+
+body:has(.receipt) {
+  display: block;
+  background: #FFFFFF;
+}
+body:has(.receipt) :is(.site-header, .topbar, .sidebar, .skip-link, .receipt-tools) { display: none; }
+.page.receipt-page { max-width: none; margin: 0; padding: 0; }
+.receipt { box-shadow: none; overflow: visible; }
+.receipt .panel-header {
+  color: var(--text);
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border);
+}
+.receipt .panel-header .meta { color: var(--text); }
+.receipt .badge { border: 1px solid var(--border); }
+.receipt :is(.receipt-details, .receipt-total, table tr, .receipt-tender > div) { break-inside: avoid; }
+.receipt a { color: inherit; }

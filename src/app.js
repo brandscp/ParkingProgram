@@ -20,6 +20,11 @@ function createApp(pool, origins = []) {
   });
   app.get('/', home);
   app.get('/assets/parking.css', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'parking.css')));
+  for (const directory of ['css', 'js']) {
+    app.use('/assets/' + directory, express.static(path.join(__dirname, 'public', directory), {
+      index: false, redirect: false
+    }));
+  }
   app.get('/assets/parking-mark.svg', (_req, res) => res.sendFile(path.join(__dirname, '..', 'docs', 'assets', 'parking-mark.svg')));
   app.get('/assets/vehicle-search.js', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'vehicle-search.js')));
   app.get('/assets/admission-recovery.js', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'admission-recovery.js')));

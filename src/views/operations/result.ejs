@@ -1,10 +1,10 @@
-<%- include('../partials/start', { title: 'Operación registrada', layout: 'narrow' }) %>
+<%- include('../partials/start', { title: 'Operación registrada', layout: 'narrow', navSection: 'receipts' }) %>
 <section class="card stack">
   <h1 class="notice success">Operación registrada</h1>
   <dl class="detail-list">
     <div><dt>Solicitud</dt><dd><code><%= result.requestId %></code></dd></div>
     <% for (const item of result.resources) { %><div><dt><%= item.kind === 'shift' ? 'Turno' : item.kind %></dt><dd><code><%= item.id %></code></dd></div><% } %>
   </dl>
-  <a href="/account">Mi cuenta</a>
+  <a href="/receipts">Recibos y operaciones</a>
 </section>
 <%- include('../partials/end') %>

@@ -1,0 +1,10 @@
+<div class="table-scroll" tabindex="0" role="region" aria-label="Cobros por medio y moneda">
+  <table class="money-table table-condensed">
+    <caption class="visually-hidden">Cobros por medio y moneda</caption>
+    <thead><tr><th scope="col">Medio</th><th scope="col">C$</th><th scope="col">USD</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Efectivo</th><td><%= format.number(totals.cashNio) %></td><td><%= format.number(totals.cashUsd) %></td></tr>
+      <tr><th scope="row">Transferencias</th><td><%= format.number(totals.transferNio) %></td><td><%= format.number(totals.transferUsd) %></td></tr>
+    </tbody>
+  </table>
+</div>
