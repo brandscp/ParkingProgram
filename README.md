@@ -138,6 +138,7 @@ docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d park
 docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/migrations/002_admission.sql
 docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/migrations/003_collections.sql
 docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/migrations/004_session_lookup.sql
+docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/migrations/005_admission_quote_key.sql
 docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/tests/m3.sql
 ```
 
@@ -218,7 +219,7 @@ With development PostgreSQL and trusted HTTPS configured, run
 The test creates and removes its own schema and populates synthetic accounts.
 
 For an interactive demonstration, create an empty disposable database named
-`parkingprogram_c02_test`, apply migrations 001–004, and select it with
+`parkingprogram_c02_test`, apply migrations 001–005, and select it with
 `POSTGRES_DB` in your local environment. Set `C02_TEST_PASSWORD` locally to a
 synthetic password of at least 15 characters. Run
 `node --env-file=.env.postgres db/fixtures/c02.js`, then `npm start` using
