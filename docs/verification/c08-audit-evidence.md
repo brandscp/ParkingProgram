@@ -26,3 +26,11 @@ La especificación de COP3851, página 1, secciones 4 y 6, pide una auditoría A
 **Estado** Pendiente de incorporar el registro del curso. Los resultados de arriba corresponden a pruebas defensivas locales de rutas seleccionadas. La auditoría del curso queda pendiente para BOLA/IDOR, inyección, exposición de credenciales por CORS y elusión de límites.
 
 Al recibir el informe, registrar la fecha y el commit auditado, adjuntar los registros con credenciales y datos personales redactados, y anotar el resultado de cada hallazgo. Si se corrige un hallazgo, registrar el commit de corrección y adjuntar el resultado de la repetición de la prueba.
+
+## Seguimiento de la auditoría final
+
+La [matriz final de COP3851](final-rubric-compliance.md) verifica la base
+`9f217e8` y el parche de auditoría con 38 pruebas aprobadas. El
+[registro defensivo actualizado](red-team-evidence.md) identifica resultados,
+límites y el hallazgo de dependencia remediado. El registro del instructor
+y la defensa oral siguen pendientes.

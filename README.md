@@ -216,14 +216,14 @@ browser URL accordingly.
 ### Add a migration
 
 Add the next numbered SQL file under [db/migrations](db/migrations/), for
-example `004_session_lookup.sql`. Start it with `BEGIN;` and end it with
+example `006_example.sql`. Start it with `BEGIN;` and end it with
 `COMMIT;`. Keep previously applied files intact. On an existing development
-database with migrations 001–003 already applied, copy and run only the new
+database with migrations 001–005 already applied, copy and run only the new
 file. Replace the example filename with the file you wrote:
 
 ```text
-docker cp db/migrations/004_session_lookup.sql parkingprogram-dev-db:/tmp/004_session_lookup.sql
-docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/004_session_lookup.sql
+docker cp db/migrations/006_example.sql parkingprogram-dev-db:/tmp/006_example.sql
+docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/006_example.sql
 docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/tests/m3.sql
 ```
 

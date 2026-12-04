@@ -344,6 +344,10 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     assert.deepEqual(listed((await history({ date: '2025-04-11' })).data), [records.at(-1)]);
     assert.deepEqual(listed((await history({ search: records[2].toUpperCase() })).data), [records[2]]);
     assert.deepEqual(listed((await history({ search: '%' })).data), []);
+    const literalFilter = await history({ search: "DEMO'1%_" });
+    assert.equal(literalFilter.status, 200);
+    assert.deepEqual(listed(literalFilter.data), []);
+    assert.match(literalFilter.data, /0<\/strong> recibos/);
     assert.deepEqual(listed((await history({ search: records[2] }, foreignAdmin)).data), []);
     assert.equal((await history({}, operator)).status, 403);
     for (const date of ['2025-02-29', '2025-4-10', '0000-01-01', '']) {

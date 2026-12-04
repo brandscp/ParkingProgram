@@ -132,6 +132,12 @@ test('C03 over HTTPS with two isolated lots', async t => {
   });
   await t.test('6. Missing and literal wildcard searches return no matches', async () => {
     for (const term of ['not-present', '%', '_']) assert.deepEqual((await search(term)).data, []);
+    const literal = { ...plated, plate: "L'7%_", driver: "O'Riley; referencia 100%" };
+    const record = (await register(literal)).data;
+    assert.deepEqual((await search("'7%_")).data, [{ ...record, details: literal }]);
+    assert.deepEqual((await search("'7%_", 200, other)).data, []);
+    assert.deepEqual((await send('GET', vehicles + '/' + record.vehicleId, 200, op)).data.details, literal);
+    assert.equal((await send('GET', vehicles + '/' + encodeURIComponent("'7%_"), 400, op)).data.code, 'invalid_request');
   });
   await t.test('7. Empty search never lists vehicles', async () => {
     await send('GET', vehicles, 400, op);
@@ -140,6 +146,8 @@ test('C03 over HTTPS with two isolated lots', async t => {
     assert.doesNotMatch(data, /No se encontraron vehículos|Conductor/);
   });
   await t.test('11. Invalid and incomplete input', async () => {
+    const vehicleCount = async () => (await pool.query('SELECT count(*) FROM vehicle')).rows[0].count;
+    const before = await vehicleCount();
     await register({ ...plated, category: 'unknown' }, 422);
     await register({ ...plated, plate: '   ' }, 422);
     await register({ ...unplated, make: undefined }, 422);
@@ -147,6 +155,7 @@ test('C03 over HTTPS with two isolated lots', async t => {
     await register({ ...plated, tenantId: randomUUID() }, 400);
     await register(plated, 400, op, {});
     await send('GET', vehicles + '/invalid', 400, op);
+    assert.equal(await vehicleCount(), before);
   });
   await t.test('12. Duplicate plates and changed idempotency payloads conflict', async () => {
     assert.equal((await register({ ...plated, plate: 'AB123-X' }, 409)).data.code, 'duplicate_plate');
@@ -164,6 +173,8 @@ test('C03 over HTTPS with two isolated lots', async t => {
     await open(administrator, 403);
     await register(plated, 403, op, { ...key(), Origin: 'null' });
     await register(plated, 403, op, { ...key(), 'X-CSRF-Token': '' });
+    const unsupported = await register(plated, 415, op, { ...key(), 'Content-Type': 'text/plain' });
+    assert.equal(unsupported.data.code, 'unsupported_media_type');
     const reset = await send('POST', '/api/operators/' + ids.operatora + '/password-resets',
       200, administrator, { identityConfirmed: true }, key());
     const restricted = await login('operatora', reset.data.temporaryPassword);
@@ -238,6 +249,10 @@ test('C03 over HTTPS with two isolated lots', async t => {
     }
     assert.ok(Number(limited?.headers.get('Retry-After')) > 0);
     await send('GET', '/vehicles?search=unknown', 429, administrator);
+    const alternative = await send('GET', '/api/vehicles?search=%75nknown', 429, administrator,
+      undefined, { 'X-Forwarded-For': '192.0.2.10' });
+    assert.equal(alternative.data.code, 'search_rate_limited');
+    assert.ok(Number(alternative.response.headers.get('Retry-After')) > 0);
     await search('unknown', 200, other);
   });
 });

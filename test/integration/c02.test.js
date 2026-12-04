@@ -59,13 +59,37 @@ test('two-lot session and credential lifecycle', async t => {
   const session = '/api/session';
   const pw = '/api/me/password';
   const creds = {login:'admina',password};
-  await send('POST',session,403,creds,{}, { Origin:'null' });
+  const untrustedOrigin = await send('POST',session,403,creds,{}, { Origin:'null' });
+  for (const name of ['access-control-allow-origin', 'access-control-allow-credentials', 'set-cookie'])
+    assert.equal(untrustedOrigin.response.headers.get(name), null);
   await send('POST',session,415,creds,{}, { 'Content-Type':'text/plain' });
   await send('POST',session,400,{...creds,tenant:'B'});
   for (const login of ['inactivea','missing','admina']) {
     assert.equal((await send('POST',session,401,{login,password:'incorrect'})).code,'invalid_credentials');
   }
   const a = await login(' AdminA ');
+  const untrusted = 'https://untrusted.example.test';
+  const assertNoCorsGrant = response => {
+    assert.equal(response.headers.get('access-control-allow-origin'), null);
+    assert.equal(response.headers.get('access-control-allow-credentials'), null);
+  };
+  const preflight = await fetch(origin + session, { method: 'OPTIONS', headers: {
+    Origin: untrusted, 'Access-Control-Request-Method': 'DELETE',
+    'Access-Control-Request-Headers': 'X-CSRF-Token'
+  } });
+  assert.equal(preflight.status, 200);
+  assertNoCorsGrant(preflight);
+  const credentialedRead = await fetch(origin + list, { headers: { Origin: untrusted, Cookie: a.cookie } });
+  assert.equal(credentialedRead.status, 200);
+  assertNoCorsGrant(credentialedRead);
+  await credentialedRead.body.cancel();
+  const deniedLogout = await send('DELETE', session, 403, undefined, a, { Origin: untrusted });
+  assert.equal(deniedLogout.code, 'forbidden');
+  assertNoCorsGrant(deniedLogout.response);
+  await send('GET', session, 200, undefined, a);
+  const literalLogin = await send('POST', session, 401, { login: "O’Riley' %_", password });
+  assert.equal(literalLogin.code, 'invalid_credentials');
+  assert.equal(literalLogin.response.headers.get('set-cookie'), null);
   const replaced = await login('adminb');
   const rotated = await send('POST',session,200,{ login:'adminb', password },replaced);
   const b = { ...rotated, cookie:rotated.response.headers.get('set-cookie').split(';')[0] };
@@ -88,6 +112,10 @@ test('two-lot session and credential lifecycle', async t => {
   for (const id of [ids.operatorb,randomUUID()]) {
     assert.equal((await send('POST',reset(id),404,confirmed,a,key)).code,'not_found');
   }
+  const { rows: [deniedResult] } = await pool.query(
+    'SELECT count(*) AS count FROM operation_result WHERE actor_id=$1 AND request_key=$2',
+    [ids.admina, key['Idempotency-Key']]);
+  assert.equal(deniedResult.count, '0');
   await send('GET',session,200,undefined,other);
   await login('operatorb');
   await send('POST',reset(ids.operatora),403,confirmed,operator,key);
@@ -141,6 +169,10 @@ test('two-lot session and credential lifecycle', async t => {
   await send('POST',session,401,{login:'limited',password:'wrong'});
   for (let i=1;i<30;i++) await send('POST',session,401,{login:'unused'+i,password:'wrong'});
   await send('POST',session,429,creds);
+  const forwarded = { Forwarded: 'for=192.0.2.10', 'X-Forwarded-For': '192.0.2.10' };
+  assert.equal((await send('POST',session,429,creds,{},forwarded)).code,'rate_limited');
+  const limitedForm = await send('POST','/login',429,creds,{},forwarded);
+  assert.equal(limitedForm.response.headers.get('set-cookie'),null);
   now += 15 * 60_000;
   await send('POST',session,200,creds);
   await pool.query('UPDATE account SET active=false WHERE id=$1',[ids.adminb]);

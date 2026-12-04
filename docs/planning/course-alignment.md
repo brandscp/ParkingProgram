@@ -53,7 +53,7 @@ Additional explicit course obligations:
 - Enforce explicit allowed origins without wildcard CORS and security headers.
 - Add a root `CLAUDE.md` or `GEMINI.md` system constitution covering contract
   compliance, object/row authorization, database bindings, and cookie security.
-  The [root constitution](../../AGENTS.md) records these rules.
+  The [root constitution](../../CLAUDE.md) records these rules.
 - Before adopting AI-suggested backend npm packages, write a [DEPENDENCY RFC]
   with justification, comparison against custom middleware, and `npm audit` CVE
   findings. The [M4 dependency review](../dependency-review/README.md) covers

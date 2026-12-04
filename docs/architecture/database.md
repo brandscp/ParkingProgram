@@ -249,6 +249,7 @@ psql -X -v ON_ERROR_STOP=1 -f db/migrations/001_parking.sql
 psql -X -v ON_ERROR_STOP=1 -f db/migrations/002_admission.sql
 psql -X -v ON_ERROR_STOP=1 -f db/migrations/003_collections.sql
 psql -X -v ON_ERROR_STOP=1 -f db/migrations/004_session_lookup.sql
+psql -X -v ON_ERROR_STOP=1 -f db/migrations/005_admission_quote_key.sql
 psql -X -v ON_ERROR_STOP=1 -f db/tests/m3.sql
 ```
 
