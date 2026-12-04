@@ -1,5 +1,5 @@
 <%- include('../partials/start', { title: 'Cobrar y registrar entrada', navSection: 'vehicles' }) %>
-<% const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
+<% const ready = payment?.outstandingNio === '0'; %>
 <div class="section-stack">
   <header class="page-heading">
     <a class="meta" href="/vehicles">Volver a vehículos</a>
@@ -14,14 +14,16 @@
       </div>
       <dl class="detail-list">
         <div><dt>Área de asignación</dt><dd>Parqueo general</dd></div>
-        <div><dt>Cobertura estimada hasta</dt><dd><%= time.format(new Date(terms.endsAt)) %></dd></div>
-        <div><dt>Tipo de cambio</dt><dd>USD 1 = C$ <%= quote.nioPerUsd %></dd></div>
+        <div><dt>Tarifa cotizada</dt><dd><%= format.money(quote.amountDueNio) %></dd></div>
+        <div><dt>Cobertura estimada hasta</dt><dd><%= format.dateTime(terms.endsAt) %></dd></div>
+        <div><dt>Tipo de cambio</dt><dd>USD 1 = <%= format.money(quote.nioPerUsd) %></dd></div>
       </dl>
     </section>
     <div class="stack">
       <%- include('pending') %>
       <section id="admission-edit" class="card stack">
         <h2>Pago de entrada</h2>
+        <%- include('payment-steps', { ready }) %>
         <% if (previous) { %>
         <p class="notice warning" role="alert">La tarifa cambió. Revise y confirme los nuevos términos.</p>
         <dl class="metrics">
@@ -31,9 +33,9 @@
         <% } else { %>
         <p class="metric total">Total a cobrar <strong class="amount"><%= format.money(quote.amountDueNio) %></strong></p>
         <% } %>
-        <% if (message) { %><p class="notice error" role="alert"><%= message %></p><% } %>
+        <% if (message) { %><%- include('../partials/alert', { id: 'entry-error', tone: 'error', message }) %><% } %>
 
-        <% if (!payment || payment.outstandingNio !== '0') { %>
+        <% if (!ready) { %>
         <form id="edit-tender" class="stack" method="post" action="/payments/change-preview">
           <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
           <input type="hidden" name="vehicleId" value="<%= quote.vehicleId %>">
@@ -51,11 +53,9 @@
           <div class="metric success"><dt>Vuelto</dt><dd class="amount"><%= format.money(payment.changeNio) %></dd></div>
           <% } %>
         </dl>
-        <% if (payment.outstandingNio === '0') { %>
-        <% if (payment.roundingDeltaNio !== '0') { %><p class="muted">Ajuste por redondeo del vuelto: C$ <%= payment.roundingDeltaNio %></p><% } %>
-        <ul class="list" aria-label="Importes revisados">
-          <% for (const item of tender) { %><li><%= format.tenderLabel(item) %> · <%= format.money(item.amount, item.currency) %><% if (item.reference) { %> · <%= item.reference %><% } %></li><% } %>
-        </ul>
+        <% if (ready) { %>
+        <% if (payment.roundingDeltaNio !== '0') { %><p class="muted meta">Ajuste por redondeo del vuelto: <%= format.money(payment.roundingDeltaNio) %></p><% } %>
+        <%- include('tender-review', { tender }) %>
         <form id="confirm-admission" method="post" action="/parking/daily-admissions"
           data-amount="<%= quote.amountDueNio %>" data-vehicle="<%= terms.plate %>">
           <input type="hidden" name="csrfToken" value="<%= csrfToken %>">

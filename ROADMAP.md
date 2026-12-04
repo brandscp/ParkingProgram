@@ -5,8 +5,8 @@
 **Order** · Course demo → full client workflows → Windows installation
 
 Start with the [README setup](README.md#development-setup). Use the
-[PRD](docs/PRD.md), [OpenAPI](docs/openapi.json), and
-[verification plan](docs/verification-plan.md#planned-cases) for task details.
+[PRD](docs/requirements/PRD.md), [OpenAPI](docs/openapi.json), and
+[verification plan](docs/verification/verification-plan.md#planned-cases) for task details.
 Validate and commit contract and schema revisions before generating the affected
 controllers.
 
@@ -21,7 +21,7 @@ controllers.
 | C05 · Recover a payment result        | Retry returns the original receipt. Lost responses and restarts produce no duplicate charge.                                                           | C04        |
 | C06 · Settle exit and support reentry | Full payment permits exit. An unpaid vehicle stays inside. Valid reentry adds no charge.                                                               | C04        |
 | C07 · Close and review the shift      | Operator sees their totals. Admin resolves an open shift and reviews daily revenue.                                                                    | C04        |
-| C08 · Verify and rehearse the demo    | Run the workflow and two-lot checks. Collect [rubric evidence](docs/course-alignment.md#rubric-and-evidence-to-produce) and rehearse the live defense. | C05–C07    |
+| C08 · Verify and rehearse the demo    | Run the workflow and two-lot checks. Collect [rubric evidence](docs/planning/course-alignment.md#rubric-and-evidence-to-produce) and rehearse the live defense. | C05–C07    |
 
 Course staff acceptance of this demo scope is pending. Move any extra
 instructor-required workflow forward after the core path. For the first entry
@@ -36,8 +36,8 @@ from committed records.
 | P01 · Subscriptions and covered parking       | Purchases, renewals, credits, alerts and concurrent admissions pass their checks.                                                                 |
 | P02 · Corrections, settings and reporting     | Admin workflows preserve financial history and produce the required Excel output.                                                                 |
 | P03 · Paper reconciliation                    | Administrator reconciles actual presence and handles PARK-10 departures.                                                                          |
-| P04 · Snapshots and USB recovery              | Automatic retention and an isolated, real USB restore pass the [recovery checks](docs/windows-recovery.md#4-windows-release-evidence-to-collect). |
-| P05 · Windows installation and owner handover | [Windows deployment](docs/windows-deployment.md) works on the client LAN. Owner can check backup status and use the recovery instructions.        |
+| P04 · Snapshots and USB recovery              | Automatic retention and an isolated, real USB restore pass the [recovery checks](docs/deployment/windows-recovery.md#4-windows-release-evidence-to-collect). |
+| P05 · Windows installation and owner handover | [Windows deployment](docs/deployment/windows-deployment.md) works on the client LAN. Owner can check backup status and use the recovery instructions.        |
 
 Plan routine use without recurring paid support. Agree on a local contact for
 host recovery, administrator credential recovery, and certificate renewal before

@@ -3,9 +3,9 @@ const express = require('express');
 const shiftRoutes = require('./shifts');
 const admissionRoutes = require('./admissions');
 const vehicleRoutes = require('./vehicles');
-const { shiftOperations } = require('../operations/shifts');
+const { shiftOperations } = require('../operations/shifts/shifts');
 const { randomUUID, timingSafeEqual } = require('node:crypto');
-const { authOperations, AuthError, csrf, deny } = require('../operations/auth');
+const { authOperations, AuthError, csrf, deny } = require('../operations/auth/auth');
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const cookie = 'parking_session';
@@ -50,7 +50,7 @@ function authRoutes(pool, origins) {
   const form = express.urlencoded({ extended: false, limit: '32kb', parameterLimit: 16 });
   const isApi = req => req.path.startsWith('/api/');
   function render(res, page, data = {}) {
-    return res.render('auth', { page, actor: null, ...data });
+    return res.render('auth/index', { page, actor: null, ...data });
   }
   function route(method, paths, handler, { emptyBody = false } = {}) {
     router[method](paths, (req, res, next) => {

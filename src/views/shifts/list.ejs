@@ -1,19 +1,26 @@
 <%- include('../partials/start', { title: 'Turnos del parqueo', navSection: 'shifts' }) %>
-<section class="card stack">
-  <h1>Turnos del parqueo</h1>
-  <% if (!shifts.length) { %><p class="muted">Sin turnos registrados.</p><% } else { %>
-  <ul class="list">
-    <% for (const shift of shifts) { %>
-    <li class="strip">
-      <div>
-        <a href="/shifts/<%= shift.shiftId %>/summary"><%= shift.openedAt.toLocaleString('es-NI', {timeZone:'America/Managua'}) %></a>
-        <p class="muted">Operador <code><%= shift.operatorId %></code></p>
-      </div>
-      <span class="badge <%= shift.closedAt ? '' : 'success' %>"><%= shift.closedAt ? 'Cerrado' : 'Abierto' %></span>
-    </li>
+<div class="section-stack">
+  <header class="page-heading"><h1>Turnos del parqueo</h1></header>
+  <section class="card stack" aria-labelledby="shift-history-title">
+    <h2 class="with-icon" id="shift-history-title"><%- include('../partials/icon', { name: 'clock' }) %>Historial de turnos</h2>
+    <% if (!shifts.length) { %><p class="empty-state">Sin turnos registrados.</p><% } else { %>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Historial de turnos">
+      <table class="table-condensed">
+        <caption class="visually-hidden">Historial de turnos</caption>
+        <thead><tr><th scope="col">Apertura</th><th scope="col">Horario previsto</th><th scope="col">Cierre</th><th scope="col">Estado</th></tr></thead>
+        <tbody>
+        <% for (const shift of shifts) { %>
+        <tr>
+          <th scope="row"><a href="/shifts/<%= shift.shiftId %>/summary"><%= format.dateTime(shift.openedAt) %></a></th>
+          <td><%= format.schedule(shift.scheduledStart, shift.scheduledEnd) %></td>
+          <td><%= shift.closedAt ? format.dateTime(shift.closedAt) : 'Pendiente' %></td>
+          <td><span class="badge <%= shift.closedAt ? '' : 'success' %>"><%= shift.closedAt ? 'Cerrado' : 'Abierto' %></span></td>
+        </tr>
+        <% } %>
+        </tbody>
+      </table>
+    </div>
     <% } %>
-  </ul>
-  <% } %>
-  <nav class="actions" aria-label="Administración"><a href="/reports/revenue">Ingresos</a><a href="/account">Mi cuenta</a></nav>
-</section>
+  </section>
+</div>
 <%- include('../partials/end') %>

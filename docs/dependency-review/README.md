@@ -47,3 +47,25 @@ install for development can require network access. Normal parking operations
 must work on the LAN without Internet.
 
 [Upstream argon2 release](https://github.com/ranisalt/node-argon2/releases/tag/v0.45.2)
+
+## COP3851 audit follow-up · 2026-12-04
+
+The application and the original RFC lockfile resolved the same versions
+before remediation. The application audit with npm 11.21.3 reported
+`cross-spawn@7.0.6` through `argon2@0.45.2 → cross-env@10.1.0`. npm grouped
+two Windows advisories under one critical package finding. The original
+audit remains historical evidence.
+
+Approve updating the existing transitive dependency within the parent
+package's supported range. The application does not invoke this helper
+directly. Keep the four direct backend dependencies and their responsibilities
+as reviewed above.
+[Critical advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) ·
+[High advisory](https://github.com/advisories/GHSA-m6qr-m48x-3xhh).
+
+On Windows x64 with Node 24.22.3 and npm 11.21.3, the application lockfile and
+installed tree were updated to `cross-spawn@7.1.2`. The repeated registry
+audit reported **0 vulnerable packages** across 92 resolved packages. No
+other dependency version changed relative to the original RFC lock.
+The existing HTTPS/PostgreSQL integration suite passed all 38 tests after
+the update. The original RFC's lock and advisory artifact remain dated evidence.

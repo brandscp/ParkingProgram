@@ -1,6 +1,7 @@
 const { randomUUID } = require('node:crypto');
-const { csrf } = require('../operations/auth');
-const { movementOperations } = require('../operations/movements');
+const { csrf } = require('../operations/auth/auth');
+const { movementOperations } = require('../operations/movements/movements');
+const { authorize } = require('../operations/admissions/admissions');
 const { lines, formFields, readTender, formValues } = require('./admissions');
 
 module.exports = function movementRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {
@@ -8,7 +9,7 @@ module.exports = function movementRoutes(pool, { route, isApi, protect, requestK
   for (const kind of ['occupancy','alerts']) {
     route('get',['/parking/'+kind,'/api/parking/'+kind], async (req,res) => {
       const data = await ops.parkingStatus(req.token,kind==='alerts');
-      return isApi(req) ? res.json(data) : res.render('movements/status',{ kind,data });
+      return isApi(req) ? res.json(data) : res.render('movements/status',{ kind,data,actor:await authorize(pool, req.token) });
     });
   }
   function review(req, res, { quote, vehicle }, extra = {}) {

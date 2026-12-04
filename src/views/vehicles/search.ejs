@@ -14,12 +14,37 @@ const title = 'Control de vehículos';
   <div class="desk-grid">
     <div class="stack">
       <%- include('../admissions/pending') %>
-      <div id="admission-edit" class="stack">
+      <div id="admission-edit" class="card vehicle-work">
+        <section class="stack" aria-label="Buscar vehículo">
+          <form method="get" action="/vehicles" id="vehicle-search" class="search-row" role="search">
+            <div class="compact-stack">
+              <label for="vehicle-query">Placa o cédula</label>
+              <div class="search-control">
+                <%- include('../partials/icon', { name: 'search' }) %>
+                <input id="vehicle-query" name="search" value="<%= search %>" placeholder="Buscar por placa o cédula"
+                  maxlength="500" autocomplete="off" aria-describedby="search-help" <% if (!selected) { %>autofocus<% } %> required>
+              </div>
+            </div>
+            <button>Buscar</button>
+          </form>
+          <p class="muted meta" id="search-help">Puede ingresar la placa o la cédula completa o parcial.</p>
+          <p class="meta muted" id="vehicle-search-status" role="status"><% if (vehicles) { %><%= vehicles.length === 0 ? 'No se encontraron vehículos.' : vehicles.length === 1 ? '1 vehículo encontrado' : vehicles.length + ' vehículos encontrados' %><% } %></p>
+          <div id="vehicle-results" aria-busy="false"><% if (vehicles?.length) { %>
+            <ul class="result-list">
+              <% for (const { vehicleId, details } of vehicles) { %>
+              <li><a class="result-link" href="/vehicles/<%= vehicleId %><%= searchQuery %>">
+                <span><strong><%= details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa') %></strong>
+                <span class="muted meta"><%= [details.driver, details.plate ? null : details.cedula, details.make, details.color, details.description].filter(Boolean).join(' · ') %></span></span>
+              </a></li>
+              <% } %>
+            </ul>
+          <% } %></div>
+        </section>
         <% if (selected) {
           const { details } = selected;
           const plate = details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa');
         %>
-        <section class="card stack" aria-labelledby="selected-vehicle">
+        <section class="stack" aria-labelledby="selected-vehicle">
           <div class="strip">
             <div class="with-icon">
               <span class="icon-tile"><%- include('../partials/icon', { name: 'vehicle' }) %></span>
@@ -30,6 +55,9 @@ const title = 'Control de vehículos';
             </div>
             <a href="/vehicles<%= searchQuery %>"><%= search ? 'Volver a resultados' : 'Buscar otro vehículo' %></a>
           </div>
+          <% if (!movement.visit_id && !movement.billing && !movement.inside) { %>
+          <span class="badge">Fuera del parqueo</span>
+          <% } %>
           <% if (movement.billing === 'paper') { %>
           <p class="notice warning">Control en libreta — cobro pendiente de verificar.</p>
           <% } else if (movement.visit_id) { %>
@@ -42,7 +70,7 @@ const title = 'Control de vehículos';
             <button>Revisar salida</button>
           </form>
           <% } else if (movement.linked || movement.inside) { %>
-          <p class="notice warning">Hay un vehículo en parqueo.</p>
+          <p class="notice warning"><%= movement.linked ? 'Un vehículo vinculado ya está en el parqueo.' : 'Hay un vehículo en parqueo.' %></p>
           <% } else if (movement.coverage || movement.period) { %>
           <div class="notice success">
             <strong>Sin cobro adicional</strong>
@@ -85,34 +113,8 @@ const title = 'Control de vehículos';
             </dl>
           </details>
         </section>
-        <% } else { %>
-        <section class="card stack" aria-label="Buscar vehículo">
-          <form method="get" action="/vehicles" id="vehicle-search" class="search-row" role="search">
-            <div class="compact-stack">
-              <label for="vehicle-query">Placa o cédula</label>
-              <div class="search-control">
-                <%- include('../partials/icon', { name: 'search' }) %>
-                <input id="vehicle-query" name="search" value="<%= search %>" placeholder="Escriba la placa o cédula"
-                  maxlength="500" autocomplete="off" aria-describedby="search-help" autofocus required>
-              </div>
-            </div>
-            <button>Buscar</button>
-          </form>
-          <p class="muted meta" id="search-help">Puede ingresar la placa o la cédula completa o parcial.</p>
-          <p class="meta muted" id="vehicle-search-status" role="status"><% if (vehicles) { %><%= vehicles.length === 0 ? 'No se encontraron vehículos.' : vehicles.length === 1 ? '1 vehículo encontrado' : vehicles.length + ' vehículos encontrados' %><% } %></p>
-          <div id="vehicle-results" aria-busy="false"><% if (vehicles?.length) { %>
-            <ul class="result-list">
-              <% for (const { vehicleId, details } of vehicles) { %>
-              <li><a class="result-link" href="/vehicles/<%= vehicleId %><%= searchQuery %>">
-                <span><strong><%= details.plate || (details.plateStatus === 'pending' ? 'En trámite' : 'Sin placa') %></strong>
-                <span class="muted meta"><%= [details.driver, details.plate ? null : details.cedula, details.make, details.color, details.description].filter(Boolean).join(' · ') %></span></span>
-              </a></li>
-              <% } %>
-            </ul>
-          <% } %></div>
-        </section>
-        <script src="/assets/vehicle-search.js" defer></script>
         <% } %>
+        <script src="/assets/js/vehicle-search.js" defer></script>
       </div>
       <nav class="quick-links" aria-label="Accesos del parqueo">
         <a class="quick-link" href="/vehicles/register">
@@ -131,14 +133,20 @@ const title = 'Control de vehículos';
     <aside class="card shift-panel" aria-labelledby="desk-shift-title">
       <header class="panel-header compact-stack">
         <h2 class="with-icon" id="desk-shift-title"><%- include('../partials/icon', { name: 'clock' }) %><%= actor.role === 'admin' ? 'Turno del parqueo' : 'Turno actual' %></h2>
-        <p class="meta"><%= shiftStatus.label %></p>
+        <p class="meta"><%= shift ? format.schedule(shift.scheduledStart, shift.scheduledEnd) : shiftStatus.label %></p>
       </header>
       <div class="panel-body stack">
         <% if (shift) { %>
         <dl class="compact-stack">
           <div><dt class="meta">Apertura registrada</dt><dd><%= format.dateTime(shift.openedAt) %></dd></div>
-          <div><dt class="meta">Horario programado</dt><dd><%= format.schedule(shift.scheduledStart, shift.scheduledEnd) %></dd></div>
         </dl>
+        <% } %>
+        <% if (shiftSummary) { %>
+        <div class="shift-collected">
+          <span class="muted meta">Ingresos netos del turno</span>
+          <strong class="amount"><%= format.money(shiftSummary.netServiceNio) %></strong>
+        </div>
+        <%- include('../shifts/totals', { totals: shiftSummary.totals }) %>
         <% } %>
         <% if (blocked) { %>
         <p class="notice warning meta"><%= actor.role === 'admin' ? 'Revise el turno pendiente de cierre.' : 'Se requiere la intervención del administrador.' %></p>

@@ -3,7 +3,7 @@ const title = alerts ? 'Alertas del parqueo' : 'Ocupación del parqueo';
 const rows = alerts ? data : data.vehicles;
 const labels = { overstay: 'Sobreestadía', expiring: 'Por vencer', expired: 'Vencida' };
 %>
-<%- include('../partials/start', { title }) %>
+<%- include('../partials/start', { title, navSection: 'vehicles' }) %>
 <section class="card stack">
   <h1><%= title %></h1>
   <% if (!alerts) { %><p class="metric total">Espacios ocupados bajo techo <strong class="amount"><%= data.coveredOccupied %> de <%= data.coveredCapacity %></strong></p><% } %>

@@ -13,15 +13,16 @@
         <div><p class="plate"><%= vehicle.plate %></p><p class="muted"><%= vehicle.area === 'covered' ? 'Parqueo bajo techo' : 'Parqueo general' %></p></div>
       </div>
       <dl class="detail-list">
-        <div><dt>Cobertura hasta</dt><dd><%= new Date(quote.startsAt).toLocaleString('es-NI', {timeZone:'America/Managua'}) %></dd></div>
-        <% if (hasBalance) { %><div><dt>Tipo de cambio</dt><dd>USD 1 = C$ <%= quote.nioPerUsd %></dd></div><% } %>
+        <div><dt>Cobertura hasta</dt><dd><%= format.dateTime(quote.startsAt) %></dd></div>
+        <% if (hasBalance) { %><div><dt>Tipo de cambio</dt><dd>USD 1 = <%= format.money(quote.nioPerUsd) %></dd></div><% } %>
       </dl>
     </section>
     <div class="stack">
       <%- include('../admissions/pending') %>
       <section id="admission-edit" class="card stack">
         <h2>Saldo de salida</h2>
-        <% if (message) { %><p class="notice error" role="alert"><%= message %></p><% } %>
+        <% if (hasBalance) { %><%- include('../admissions/payment-steps', { ready }) %><% } %>
+        <% if (message) { %><%- include('../partials/alert', { id: 'exit-error', tone: 'error', message }) %><% } %>
         <p class="metric <%= hasBalance ? 'total' : 'success' %>"><%= hasBalance ? 'Sobreestadía' : 'Sin saldo pendiente' %>
           <strong class="amount"><%= format.money(quote.amountDueNio) %></strong></p>
         <form class="stack" <% if (ready) { %>id="confirm-admission" data-visit="<%= visitId %>" data-vehicle="<%= vehicle.plate %>" data-amount="<%= quote.amountDueNio %>"<% } %> method="post" action="/visits/<%= visitId %>/exits">
@@ -41,9 +42,7 @@
           <% } %>
           <% if (ready) { %>
           <% if (payment.roundingDeltaNio !== '0') { %><p class="muted">Ajuste por redondeo del vuelto: <%= format.money(payment.roundingDeltaNio) %></p><% } %>
-          <ul class="list" aria-label="Importes revisados">
-            <% for (const item of tender) { %><li><%= format.tenderLabel(item) %> · <%= format.money(item.amount, item.currency) %></li><% } %>
-          </ul>
+          <%- include('../admissions/tender-review', { tender }) %>
           <input type="hidden" name="tender" value="<%= JSON.stringify(tender) %>">
           <button>Confirmar cobro y salida</button>
           <% } else { %>
@@ -52,7 +51,7 @@
           <% } %>
           <% } else { %><button>Confirmar salida</button><% } %>
         </form>
-        <p class="muted">Solicitud <a href="/operations/<%= requestId %>"><code><%= requestId %></code></a></p>
+        <p class="muted meta">Solicitud <a class="term-link" href="/operations/<%= requestId %>"><code><%= requestId %></code></a></p>
       </section>
     </div>
   </div>

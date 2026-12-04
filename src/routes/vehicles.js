@@ -1,13 +1,15 @@
 const { randomUUID } = require('node:crypto');
-const { csrf } = require('../operations/auth');
-const { vehicleOperations, categories, fields } = require('../operations/vehicles');
-const { shiftOperations } = require('../operations/shifts');
-const { movementOperations } = require('../operations/movements');
+const { csrf } = require('../operations/auth/auth');
+const { vehicleOperations, categories, fields } = require('../operations/vehicles/vehicles');
+const { shiftOperations } = require('../operations/shifts/shifts');
+const { movementOperations } = require('../operations/movements/movements');
+const { reportOperations } = require('../operations/reports/reports');
 
 module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKey, commandBody }) {
   const ops = vehicleOperations(pool);
   const shifts = shiftOperations(pool);
   const movements = movementOperations(pool);
+  const reports = reportOperations(pool);
   function registration(req, res, actor, requestId, values = {}, error = null) {
     return res.render('vehicles/register', { actor, categories, csrfToken: csrf(req.token), requestId, values, error });
   }
@@ -16,8 +18,18 @@ module.exports = function vehicleRoutes(pool, { route, isApi, protect, requestKe
       selected && movements.state(req.token, selected.vehicleId),
       shifts.shiftState(req.token)
     ]);
+    let shiftSummary = null;
+    if (actor.role === 'operator' && shiftState.shift && !shiftState.blocked) {
+      try {
+        ({ data: shiftSummary } = await reports.review(req.token, shiftState.shift.shiftId));
+      } catch (error) {
+        if (error.message !== 'not_found') throw error;
+        // The shift may have closed or expired since the workspace read.
+        Object.assign(shiftState, await shifts.shiftState(req.token));
+      }
+    }
     return res.render('vehicles/search', { actor, search, vehicles, selected, categories,
-      movement, shiftState, requestId: randomUUID(),
+      movement, shiftState, shiftSummary, requestId: randomUUID(),
       lotId: actor.lot, actorId: actor.accountId, csrfToken: csrf(req.token) });
   }
   route('get', ['/vehicles', '/api/vehicles'], async (req, res) => {

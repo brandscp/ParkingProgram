@@ -9,49 +9,25 @@ const navigation = [
   ['vehicles', '/vehicles', 'Vehículos', 'vehicle'],
   ['shifts', '/shifts', 'Turnos', 'clock'],
   ['receipts', '/receipts', 'Recibos', 'receipt'],
+  ['receipt-history', '/receipts/history', 'Historial de recibos', 'receipt'],
   ['revenue', section === 'overview' ? '#ingresos' : '/reports/revenue#ingresos', 'Ingresos', 'chart']
 ];
+const sectionLabel = navigation.find(([key]) => key === section)?.[2] ?? (section === 'account' ? 'Cuenta' : title);
 %><!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %> · Control de Parqueo</title>
+  <script src="/assets/js/theme.js"></script>
   <link rel="icon" href="/assets/parking-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/parking.css">
+  <link rel="stylesheet" href="/assets/css/parking.css">
+  <% if (pageLayout === 'receipt-page') { %><link rel="stylesheet" href="/assets/css/print.css" media="print"><% } %>
 </head>
 <body class="<%= adminShell ? 'admin-shell' : '' %>">
 <a class="skip-link" href="#contenido">Ir al contenido</a>
 <% if (adminShell) { %>
-<aside class="sidebar dark">
-  <a class="brand" href="/reports/revenue">
-    <img src="/assets/parking-mark.svg" alt="" width="36" height="36"><span>Control de Parqueo</span>
-  </a>
-  <nav class="sidebar-nav" aria-label="Administración">
-    <% for (const [key, url, label, icon] of navigation) { %>
-    <a href="<%= url %>"<% if (section === key) { %> aria-current="page"<% } %>>
-      <%- include('icon', { name: icon }) %><%= label %>
-    </a>
-    <% } %>
-  </nav>
-  <a class="sidebar-account" href="/account"<% if (section === 'account') { %> aria-current="page"<% } %>>
-    <%- include('icon', { name: 'user' }) %>
-    <span>Mi cuenta <small>Administrador · <%= viewer.login %></small></span>
-  </a>
-</aside>
-<% } else { %>
-<header class="site-header dark">
-  <div class="header-content">
-    <a class="brand" href="<%= viewer ? (viewer.passwordChangeRequired ? '/account/password' : '/vehicles') : '/login' %>">
-      <img src="/assets/parking-mark.svg" alt="" width="36" height="36"><span>Control de Parqueo</span>
-    </a>
-    <% if (viewer) { %>
-    <div class="header-context">
-      <% if (shift) { %><span class="badge <%= shift.tone %>"><%= shift.label %></span><% } %>
-      <a class="account-link" href="/account"><%- include('icon', { name: 'user' }) %>Mi cuenta</a>
-    </div>
-    <% } %>
-  </div>
-</header>
+<%- include('sidebar', { viewer, section, navigation }) %>
 <% } %>
+<%- include('header', { viewer, adminShell, sectionLabel, shift }) %>
 <main id="contenido" class="page <%= pageLayout %>" tabindex="-1">

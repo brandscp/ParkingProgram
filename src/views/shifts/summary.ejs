@@ -25,16 +25,7 @@ const shiftStatus = shift.closedAt ? {label: 'Turno cerrado', tone: ''} : null;
     </section>
     <section class="card stack">
       <h2 class="with-icon"><%- include('../partials/icon', { name: 'wallet' }) %>Cobros del turno</h2>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Cobros por medio y moneda">
-        <table class="money-table">
-          <caption class="visually-hidden">Cobros por medio y moneda</caption>
-          <thead><tr><th scope="col">Medio</th><th scope="col">C$</th><th scope="col">USD</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Efectivo</th><td><%= format.number(totals.cashNio) %></td><td><%= format.number(totals.cashUsd) %></td></tr>
-            <tr><th scope="row">Transferencias</th><td><%= format.number(totals.transferNio) %></td><td><%= format.number(totals.transferUsd) %></td></tr>
-          </tbody>
-        </table>
-      </div>
+      <%- include('totals', { totals }) %>
       <dl class="metrics">
         <div class="metric"><dt>Vuelto</dt><dd class="amount"><%= format.money(totals.changeNio) %></dd></div>
         <div class="metric"><dt>Fondo de cambio</dt><dd class="amount"><%= format.money(totals.fundNio) %></dd></div>

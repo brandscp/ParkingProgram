@@ -1,7 +1,7 @@
 const { randomUUID } = require('node:crypto');
-const { csrf } = require('../operations/auth');
-const { reportOperations } = require('../operations/reports');
-const { shiftOperations } = require('../operations/shifts');
+const { csrf } = require('../operations/auth/auth');
+const { reportOperations } = require('../operations/reports/reports');
+const { shiftOperations } = require('../operations/shifts/shifts');
 
 module.exports = function reportRoutes(pool,{ route,isApi,protect,requestKey,commandBody }) {
   const ops = reportOperations(pool);

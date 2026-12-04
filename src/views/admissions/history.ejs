@@ -1,0 +1,66 @@
+<%
+const report = typeof result === 'undefined' ? null : result;
+const message = typeof error === 'undefined' ? '' : error;
+const path = '/receipts/history';
+const href = (date, page = '1') => path + '?' + new URLSearchParams({ date, search: filters.search, page });
+const labels = { daily: 'Entrada diaria', overstay: 'Sobreestadía', subscription: 'Suscripción' };
+const hour = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', timeStyle: 'short' });
+%>
+<%- include('../partials/start', { title: 'Historial de recibos', navSection: 'receipt-history' }) %>
+<div class="section-stack">
+  <header class="page-heading">
+    <h1>Historial de recibos</h1>
+    <p class="muted">Comprobantes emitidos en el parqueo · Hora de Nicaragua</p>
+  </header>
+  <section class="card stack" aria-label="Filtros de recibos">
+    <% if (message) { %><%- include('../partials/alert', { id: 'history-error', tone: 'error', message }) %><% } %>
+    <form method="get" action="<%= path %>" class="actions">
+      <label>Fecha de emisión <input type="date" name="date" value="<%= filters.date %>" required></label>
+      <label>Placa o ID del recibo <input type="search" name="search" value="<%= filters.search %>" maxlength="80"></label>
+      <button class="history-submit">Consultar</button>
+    </form>
+    <nav class="actions" aria-label="Fechas rápidas">
+      <a class="button secondary" href="<%= href(today) %>"<% if (today === filters.date) { %> aria-current="date"<% } %>>Hoy</a>
+      <a class="button secondary" href="<%= href(yesterday) %>"<% if (yesterday === filters.date) { %> aria-current="date"<% } %>>Ayer</a>
+      <a href="/receipts">Recuperar recibo u operación</a>
+    </nav>
+  </section>
+  <% if (report) { %>
+  <section class="card stack" aria-labelledby="receipt-results">
+    <header class="card-heading">
+      <h2 id="receipt-results">Resultados</h2>
+      <p><strong><%= format.number(report.count) %></strong> recibos · <strong><%= format.money(report.totalNio) %></strong> total emitido</p>
+    </header>
+    <% if (report.receipts.length) { %>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Comprobantes filtrados">
+      <table class="table-condensed receipt-history-table">
+        <caption class="visually-hidden">Comprobantes filtrados</caption>
+        <thead><tr><th scope="col">ID del recibo</th><th scope="col">Hora</th><th scope="col">Vehículo</th><th scope="col">Concepto</th><th scope="col">Importe</th><th scope="col">Acción</th></tr></thead>
+        <tbody>
+          <% for (const receipt of report.receipts) { %>
+          <tr>
+            <th scope="row"><code><%= receipt.id %></code></th>
+            <td><%= hour.format(new Date(receipt.issuedAt)) %></td>
+            <td><%= receipt.plates?.join(', ') || 'Sin vehículo asociado' %></td>
+            <td><%= receipt.kinds?.map(kind => labels[kind]).join(', ') || 'Servicio registrado' %></td>
+            <td><%= format.money(receipt.amountNio) %></td>
+            <td><a href="/receipts/<%= receipt.id %>" aria-label="Ver recibo <%= receipt.id %>">Ver recibo</a></td>
+          </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+    <% } else { %>
+    <p class="empty-state">No se encontraron recibos para la fecha y el filtro seleccionados.</p>
+    <% } %>
+    <% if (Number(report.pages) > 1) { %>
+    <nav class="actions" aria-label="Páginas del historial">
+      <% if (Number(report.page) > 1) { %><a class="button secondary" href="<%= href(filters.date, Number(report.page) - 1) %>" rel="prev">Anterior</a><% } %>
+      <span>Página <%= report.page %> de <%= report.pages %></span>
+      <% if (Number(report.page) < Number(report.pages)) { %><a class="button secondary" href="<%= href(filters.date, Number(report.page) + 1) %>" rel="next">Siguiente</a><% } %>
+    </nav>
+    <% } %>
+  </section>
+  <% } %>
+</div>
+<%- include('../partials/end') %>

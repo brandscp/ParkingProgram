@@ -1,0 +1,5 @@
+/* Compatibility entry point for existing pages and bookmarks. */
+@import url("/assets/css/tokens.css");
+@import url("/assets/css/themes.css");
+@import url("/assets/css/layout.css");
+@import url("/assets/css/components.css");

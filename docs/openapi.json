@@ -3,13 +3,34 @@
   "info": {
     "title": "ParkingProgram API",
     "version": "1.0.0",
-    "description": "The session supplies actor, role and lot. x-page maps a page or form to the shared operation. x-mode command requires a request key scoped to lot and actor. Check recorded command and canonical input under the write lock before live state. Matching replays recover the committed result under current permissions. Changed payload returns 409. A recorded command removed by a lot restore returns 409 operation_removed_by_restore and requires reconciliation before a new command. Ordinary lot operations return 503 during a restore. Monetary inputs use decimal strings. Require the operator’s own open shift for all collections. Administrator collections carry administrator attribution. Restricted sessions permit only session lookup, own-password change and logout. See architecture.md, m4-review.md and windows-recovery.md for shared HTTP and recovery rules."
+    "description": "The session supplies actor, role and lot. x-page maps a page or form to the shared operation. x-mode command requires a request key scoped to lot and actor. Check recorded command and canonical input under the write lock before live state. Matching replays recover the committed result under current permissions. Changed payload returns 409. A recorded command removed by a lot restore returns 409 operation_removed_by_restore and requires reconciliation before a new command. Ordinary lot operations return 503 during a restore. Monetary inputs use decimal strings. Require the operator’s own open shift for all collections. Administrator collections carry administrator attribution. Restricted sessions permit only session lookup, own-password change and logout. See architecture/architecture.md, verification/m4-review.md and deployment/windows-recovery.md for shared HTTP and recovery rules."
   },
   "security": [
     {
       "sessionCookie": []
     }
   ],
+  "x-html-only-routes": {
+    "/receipts/history": {
+      "method": "GET",
+      "roles": [
+        "admin"
+      ],
+      "security": [
+        {
+          "sessionCookie": []
+        }
+      ],
+      "description": "Read-only EJS receipt history. Filters by date in America/Managua, optional plate or receipt ID, and page; opens the original receipt. It has no JSON route.",
+      "statuses": [
+        200,
+        400,
+        401,
+        403,
+        503
+      ]
+    }
+  },
   "paths": {
     "/api/daily-admission-quotes": {
       "post": {
@@ -45,6 +66,9 @@
           }
         },
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "400": {
             "description": "Malformed request or missing required input.",
             "content": {
@@ -203,6 +227,9 @@
           }
         },
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "400": {
             "description": "Malformed request or missing required input.",
             "content": {
@@ -366,6 +393,9 @@
           }
         },
         "responses": {
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
           "200": {
             "description": "Authenticated session.",
             "headers": {
@@ -520,6 +550,9 @@
         "summary": "Read the current session",
         "description": "Return the signed-in account and token for subsequent CSRF-protected requests. Check revocation, expiry and account status on every protected request. A session lookup cannot reopen a closed shift or close an open one.",
         "responses": {
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
           "200": {
             "description": "Current session.",
             "headers": {
@@ -604,6 +637,9 @@
           }
         ],
         "responses": {
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
           "204": {
             "description": "Revoke the current session and clear its cookie.",
             "headers": {
@@ -718,6 +754,9 @@
           }
         },
         "responses": {
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          },
           "204": {
             "description": "Password changed, all sessions for this account revoked, and current cookie cleared. Sign in again. No response body.",
             "headers": {
@@ -1011,6 +1050,9 @@
           }
         },
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "200": {
             "description": "Authorized result.",
             "content": {
@@ -1199,6 +1241,9 @@
           }
         },
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "200": {
             "description": "Authorized result.",
             "content": {
@@ -1551,6 +1596,9 @@
           }
         },
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "200": {
             "description": "Authorized result.",
             "content": {
@@ -1966,6 +2014,9 @@
           }
         ],
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "200": {
             "description": "Authorized result.",
             "content": {
@@ -2070,6 +2121,9 @@
           }
         },
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "200": {
             "description": "Authorized result.",
             "content": {
@@ -3259,6 +3313,9 @@
           }
         ],
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "200": {
             "description": "Authorized result.",
             "content": {
@@ -3413,6 +3470,9 @@
           }
         ],
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "200": {
             "description": "Authorized result.",
             "content": {
@@ -3514,6 +3574,9 @@
           }
         },
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "200": {
             "description": "Authorized result.",
             "content": {
@@ -5204,6 +5267,9 @@
           }
         },
         "responses": {
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
           "200": {
             "description": "Authorized result.",
             "content": {
@@ -6308,6 +6374,25 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "A JSON request body requires Content-Type: application/json.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "const": "unsupported_media_type"
+                }
+              },
+              "required": [
+                "code"
+              ],
+              "additionalProperties": false
             }
           }
         }

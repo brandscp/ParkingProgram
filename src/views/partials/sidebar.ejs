@@ -1,0 +1,17 @@
+<aside class="sidebar dark">
+  <a class="brand" href="/reports/revenue">
+    <img src="/assets/parking-mark.svg" alt="" width="32" height="32">
+    <span>Control de Parqueo</span>
+  </a>
+  <nav class="sidebar-nav" aria-label="Administración">
+    <% for (const [key, url, label, icon] of navigation) { %>
+    <a href="<%= url %>"<% if (section === key) { %> aria-current="page"<% } %>>
+      <%- include('icon', { name: icon }) %><%= label %>
+    </a>
+    <% } %>
+  </nav>
+  <a class="sidebar-account" href="/account"<% if (section === 'account') { %> aria-current="page"<% } %>>
+    <%- include('icon', { name: 'user' }) %>
+    <span><%= viewer.login %><small>Administrador · Mi cuenta</small></span>
+  </a>
+</aside>
