@@ -1,0 +1,2242 @@
+{
+  "stage": "final",
+  "date": "2026-12-05",
+  "html": [],
+  "css": [
+    {
+      "name": "components.css",
+      "imports": [],
+      "status": 200,
+      "response": {
+        "cssvalidation": {
+          "uri": "TextArea",
+          "checkedby": "http://www.w3.org/2005/07/css-validator",
+          "csslevel": "css3",
+          "date": "2026-12-06T03:12:04Z",
+          "timestamp": "1796526724286",
+          "validity": false,
+          "result": {
+            "errorcount": 1,
+            "warningcount": 128
+          },
+          "errors": [
+            {
+              "source": "file://localhost/TextArea",
+              "line": 108,
+              "context": ".search-control .icon",
+              "type": "noexistence-at-all",
+              "message": "Property “pointer-events” doesn't exist : "
+            }
+          ],
+          "warnings": [
+            {
+              "source": "file://localhost/TextArea",
+              "line": 6,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 6,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 12,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 12,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 14,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 14,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 15,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 19,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 20,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 23,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 23,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 25,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 31,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 33,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 35,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 36,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 37,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 40,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 41,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 46,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 48,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 49,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 51,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 52,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 58,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 61,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 63,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 67,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 69,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 70,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 71,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 71,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 82,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 93,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 94,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 95,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 104,
+              "message": "Redefinition of “gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 108,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 112,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 120,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 126,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 128,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 134,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 135,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 136,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 137,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 145,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 146,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 147,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 149,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 157,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 160,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 161,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 162,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 163,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 163,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 167,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 173,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 175,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 175,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 182,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 184,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 185,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 186,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 187,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 187,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 194,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 194,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 194,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 195,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 196,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 196,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 197,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 197,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 198,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 199,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 199,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 200,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 200,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 204,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 208,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 209,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 210,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 221,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 222,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 224,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 224,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 225,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 225,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 226,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 226,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 227,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 227,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 228,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 228,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 232,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 242,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 245,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 248,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 249,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 249,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 255,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 258,
+              "message": "Redefinition of “gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 268,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 280,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 281,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 283,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 284,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 289,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 292,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 293,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 293,
+              "message": "Redefinition of “justify-content”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “column-gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “row-gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “column-gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “row-gap”",
+              "type": "redefinition",
+              "level": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "layout.css",
+      "imports": [],
+      "status": 200,
+      "response": {
+        "cssvalidation": {
+          "uri": "TextArea",
+          "checkedby": "http://www.w3.org/2005/07/css-validator",
+          "csslevel": "css3",
+          "date": "2026-12-06T03:12:05Z",
+          "timestamp": "1796526725538",
+          "validity": false,
+          "result": {
+            "errorcount": 1,
+            "warningcount": 63
+          },
+          "errors": [
+            {
+              "source": "file://localhost/TextArea",
+              "line": 25,
+              "context": ".visually-hidden",
+              "type": "noexistence-at-all",
+              "message": "Property “clip-path” doesn't exist : "
+            }
+          ],
+          "warnings": [
+            {
+              "source": "file://localhost/TextArea",
+              "line": 4,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 5,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 6,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 7,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 15,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 16,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 29,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 29,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 42,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 55,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 55,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 60,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 61,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 64,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 71,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 72,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 73,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 74,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 77,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 85,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 89,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 90,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 93,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 94,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 97,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 99,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 105,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 114,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 115,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 116,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 117,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 118,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 127,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 130,
+              "message": "Redefinition of “flex-wrap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 132,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 132,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 132,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 133,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 133,
+              "message": "Redefinition of “grid-template-rows”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 134,
+              "message": "Redefinition of “grid-area”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 135,
+              "message": "Redefinition of “position”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 135,
+              "message": "Redefinition of “height”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 135,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 135,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 135,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 135,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 135,
+              "message": "Redefinition of “gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 136,
+              "message": "Redefinition of “display”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 137,
+              "message": "Redefinition of “margin-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 142,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 142,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 142,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 142,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-start”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-end”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-column-start”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-column-end”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-start”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-end”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-start”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-end”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “column-gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “row-gap”",
+              "type": "redefinition",
+              "level": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "parking.css",
+      "imports": [
+        "tokens.css",
+        "themes.css",
+        "layout.css",
+        "components.css"
+      ],
+      "status": 200,
+      "response": {
+        "cssvalidation": {
+          "uri": "TextArea",
+          "checkedby": "http://www.w3.org/2005/07/css-validator",
+          "csslevel": "css3",
+          "date": "2026-12-06T03:12:06Z",
+          "timestamp": "1796526726848",
+          "validity": false,
+          "result": {
+            "errorcount": 2,
+            "warningcount": 101
+          },
+          "errors": [
+            {
+              "source": "file://localhost/TextArea",
+              "line": 93,
+              "context": ".visually-hidden",
+              "type": "noexistence-at-all",
+              "message": "Property “clip-path” doesn't exist : "
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 325,
+              "context": ".search-control .icon",
+              "type": "noexistence-at-all",
+              "message": "Property “pointer-events” doesn't exist : "
+            }
+          ],
+          "warnings": [
+            {
+              "source": "file://localhost/TextArea",
+              "line": 39,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 72,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 73,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 84,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 110,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 123,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 129,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 132,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 157,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 157,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 158,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 158,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 162,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 165,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 183,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 186,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 195,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 198,
+              "message": "Redefinition of “flex-wrap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 200,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 200,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 200,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 201,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 201,
+              "message": "Redefinition of “grid-template-rows”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 202,
+              "message": "Redefinition of “grid-area”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 203,
+              "message": "Redefinition of “position”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 203,
+              "message": "Redefinition of “height”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 203,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 203,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 203,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 203,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 203,
+              "message": "Redefinition of “gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 204,
+              "message": "Redefinition of “display”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 205,
+              "message": "Redefinition of “margin-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 210,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 210,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 210,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 210,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 223,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 223,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 236,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 237,
+              "message": "Redefinition of “background-color”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 250,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 268,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 269,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 278,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 288,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 296,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 319,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 320,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 320,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 320,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 320,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 321,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 321,
+              "message": "Redefinition of “gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 325,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 343,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 345,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 366,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 384,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 412,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 412,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 415,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 427,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 427,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 444,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 444,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 449,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 459,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 472,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 475,
+              "message": "Redefinition of “gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 498,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 501,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 506,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-bottom”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-left”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-top”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 509,
+              "message": "Redefinition of “padding-right”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 510,
+              "message": "Redefinition of “grid-template-columns”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 510,
+              "message": "Redefinition of “justify-content”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-start”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-end”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-column-start”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-column-end”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-start”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-end”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-start”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “grid-row-end”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “column-gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “row-gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “column-gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “row-gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “column-gap”",
+              "type": "redefinition",
+              "level": 2
+            },
+            {
+              "source": "$esc.java($warning.SourceFile)",
+              "line": 0,
+              "message": "Redefinition of “row-gap”",
+              "type": "redefinition",
+              "level": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "print.css",
+      "imports": [],
+      "status": 200,
+      "response": {
+        "cssvalidation": {
+          "uri": "TextArea",
+          "checkedby": "http://www.w3.org/2005/07/css-validator",
+          "csslevel": "css3",
+          "date": "2026-12-06T03:12:09Z",
+          "timestamp": "1796526729384",
+          "validity": true,
+          "result": {
+            "errorcount": 0,
+            "warningcount": 3
+          },
+          "warnings": [
+            {
+              "source": "file://localhost/TextArea",
+              "line": 18,
+              "message": "You have no color set (or color is set to transparent) but you have set a background-color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 28,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            },
+            {
+              "source": "file://localhost/TextArea",
+              "line": 31,
+              "message": "You have no background-color set (or background-color is set to transparent) but you have set a color. Make sure that cascading of colors keeps the text reasonably legible.",
+              "type": "no-background-color",
+              "level": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "themes.css",
+      "imports": [],
+      "status": 200,
+      "response": {
+        "cssvalidation": {
+          "uri": "TextArea",
+          "checkedby": "http://www.w3.org/2005/07/css-validator",
+          "csslevel": "css3",
+          "date": "2026-12-06T03:12:10Z",
+          "timestamp": "1796526730591",
+          "validity": true,
+          "result": {
+            "errorcount": 0,
+            "warningcount": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "tokens.css",
+      "imports": [],
+      "status": 200,
+      "response": {
+        "cssvalidation": {
+          "uri": "TextArea",
+          "checkedby": "http://www.w3.org/2005/07/css-validator",
+          "csslevel": "css3",
+          "date": "2026-12-06T03:12:11Z",
+          "timestamp": "1796526731796",
+          "validity": true,
+          "result": {
+            "errorcount": 0,
+            "warningcount": 1
+          },
+          "warnings": [
+            {
+              "source": "file://localhost/TextArea",
+              "line": 37,
+              "message": "Due to their dynamic nature, CSS variables are currently not statically checked",
+              "type": "css-variable",
+              "level": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

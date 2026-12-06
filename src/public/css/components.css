@@ -258,8 +258,24 @@ thead { background: var(--background); color: var(--link); }
 .receipt-details { gap: 1rem; }
 .receipt-total { gap: 1rem; padding: 1rem; }
 .receipt-total .amount { margin-inline-start: auto; }
-.receipt-tender > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
-.receipt-tender dd { margin-inline-start: auto; text-align: right; font-variant-numeric: tabular-nums; }
+.receipt-tender { padding: 0; list-style: none; }
+.receipt-tender > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-block: .65rem;
+  border-bottom: 1px solid var(--border);
+}
+.receipt-tender > li:first-child { padding-top: 0; }
+.receipt-tender > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.receipt-tender strong {
+  margin-inline-start: auto;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 .receipt-id { display: block; font-size: .875rem; }
 .danger-zone { border-top: 1px solid var(--border); padding-top: 1rem; }
 .danger-zone summary { cursor: pointer; color: var(--error); font-weight: 600; }

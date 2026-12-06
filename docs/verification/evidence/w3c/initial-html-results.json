@@ -1,0 +1,202 @@
+{
+  "stage": "initial",
+  "date": "2026-12-05",
+  "html": [
+    {
+      "name": "home",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "login",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "shift-open",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "operator-dashboard",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "vehicle-registration",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "vehicle-search",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "vehicle-detail",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    },
+    {
+      "name": "payment-quote",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    },
+    {
+      "name": "payment-insufficient",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": [
+          {
+            "type": "error",
+            "lastLine": 185,
+            "lastColumn": 52,
+            "firstColumn": 11,
+            "message": "A “div” child of a “dl” element must not have any “role” value other than “presentation” or “none”.",
+            "extract": "          <div class=\"metric warning\" role=\"status\"><dt>Fa",
+            "hiliteStart": 10,
+            "hiliteLength": 42
+          }
+        ]
+      }
+    },
+    {
+      "name": "payment-confirm",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    },
+    {
+      "name": "receipt",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": [
+          {
+            "type": "error",
+            "lastLine": 74,
+            "lastColumn": 97,
+            "firstColumn": 9,
+            "message": "The “aria-label” attribute must not be specified on any “code” element unless the element has a “role” value other than “caption”, “code”, “deletion”, “emphasis”, “generic”, “insertion”, “paragraph”, “presentation”, “strong”, “subscript”, or “superscript”.",
+            "extract": ">\n        <code class=\"receipt-id\" aria-label=\"ID del recibo fecda42a-ab6f-4753-8608-cb4529b5d767\">fecda4",
+            "hiliteStart": 10,
+            "hiliteLength": 89
+          },
+          {
+            "type": "info",
+            "lastLine": 104,
+            "lastColumn": 16,
+            "firstColumn": 13,
+            "subType": "warning",
+            "message": "Duplicate “dt” name “Efectivo” in “dl” element. Within a single “dl” element, there should not be more than one “dt” element for each name.",
+            "extract": "          <dt>Efecti",
+            "hiliteStart": 10,
+            "hiliteLength": 4
+          },
+          {
+            "type": "info",
+            "lastLine": 99,
+            "lastColumn": 16,
+            "firstColumn": 13,
+            "message": "The first occurrence of “dt” name “Efectivo” was here.",
+            "extract": "          <dt>Efecti",
+            "hiliteStart": 10,
+            "hiliteLength": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "exit-payment",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "receipt-lookup",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    },
+    {
+      "name": "shift-summary",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    },
+    {
+      "name": "shift-list",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    },
+    {
+      "name": "admin-dashboard",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    },
+    {
+      "name": "revenue-report",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    },
+    {
+      "name": "receipt-history",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    },
+    {
+      "name": "receipt-history-empty",
+      "status": 200,
+      "response": {
+        "version": "26.11.28",
+        "messages": []
+      }
+    }
+  ],
+  "css": []
+}

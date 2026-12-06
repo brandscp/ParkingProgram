@@ -1,0 +1,159 @@
+{
+  "stage": "final",
+  "date": "2026-12-05",
+  "html": [
+    {
+      "name": "home",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "login",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "shift-open",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "operator-dashboard",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "vehicle-registration",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "vehicle-search",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "vehicle-detail",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "payment-quote",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "payment-insufficient",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "payment-confirm",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "receipt",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "exit-payment",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "receipt-lookup",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "shift-summary",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "shift-list",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "admin-dashboard",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "revenue-report",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "receipt-history",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    },
+    {
+      "name": "receipt-history-empty",
+      "status": 200,
+      "response": {
+        "version": "26.12.5",
+        "messages": []
+      }
+    }
+  ],
+  "css": []
+}
