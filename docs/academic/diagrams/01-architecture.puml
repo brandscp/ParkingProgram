@@ -1,0 +1,21 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+top to bottom direction
+actor "Operator / Administrator" as User
+rectangle "Browser\nHTML, CSS, JavaScript" as Browser
+component "Express routes\nHTML and REST" as Routes
+component "Request and session checks\nRole, Origin, CSRF, rate limits" as Security
+component "Business operations\nAdmissions, shifts, payments, reports" as Operations
+database "PostgreSQL\nTenant-scoped SQL and transactions" as DB
+User --> Browser
+Browser --> Routes : HTTPS
+Routes --> Security
+Security --> Operations : allowed request
+Operations --> DB : parameterized SQL
+note right of Routes
+  EJS renders HTML on the server.
+  REST returns JSON.
+end note
+@enduml

@@ -27,5 +27,5 @@ body:has(.receipt) :is(.site-header, .topbar, .sidebar, .skip-link, .receipt-too
 }
 .receipt .panel-header .meta { color: var(--text); }
 .receipt .badge { border: 1px solid var(--border); }
-.receipt :is(.receipt-details, .receipt-total, table tr, .receipt-tender > div) { break-inside: avoid; }
+.receipt :is(.receipt-details, .receipt-total, table tr, .receipt-tender > li) { break-inside: avoid; }
 .receipt a { color: inherit; }

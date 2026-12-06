@@ -35,6 +35,13 @@ alcance comercial y evaluación académica pendiente.
 
 ## Evidencia contract-first
 
+El [seguimiento de validación W3C](w3c-validation.md) registra las
+correcciones, respuestas y capturas del 5 de diciembre de 2026. Los 19
+documentos HTML renderizados terminaron sin errores ni advertencias en Nu.
+Las seis hojas de estilo obtuvieron cero errores con el perfil oficial
+CSS Level 3 + SVG. El informe conserva las advertencias por archivo, las
+respuestas del perfil CSS3 y la comprobación de que la evidencia está saneada.
+
 `7daea10` agregó `docs/openapi.json`, `db/migrations/001–003` y el fixture M3.
 Su árbol carecía de `src/routes`. Su OpenAPI ya contenía las operaciones de
 sesión, vehículos, admisión diaria, recuperación, ocupación y alertas,

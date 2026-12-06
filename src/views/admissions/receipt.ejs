@@ -18,7 +18,7 @@ const hasCorrections = receipt.correctionIds.length > 0;
         <div><p class="meta">Control de Parqueo</p><h1><%= title %></h1></div>
       </div>
       <div class="strip">
-        <code class="receipt-id" aria-label="ID del recibo <%= receipt.receiptId %>"><%= receipt.receiptId %></code>
+        <code class="receipt-id"><span class="visually-hidden">ID del recibo: </span><%= receipt.receiptId %></code>
         <span class="badge <%= hasCorrections ? '' : 'success' %>"><%= hasCorrections ? 'Cobro original' : admission ? 'Cobro y entrada confirmados' : 'Cobro confirmado' %></span>
       </div>
     </header>
@@ -40,21 +40,21 @@ const hasCorrections = receipt.correctionIds.length > 0;
       </table>
       <section class="compact-stack" aria-labelledby="tender-title">
         <h2 id="tender-title">Monto recibido</h2>
-        <dl class="detail-list receipt-tender">
+        <ul class="receipt-tender">
           <% for (const item of receipt.tender) { %>
-          <div>
-            <dt><%= format.tenderLabel(item) %><% if (item.reference) { %> · <%= item.reference %><% } %></dt>
-            <dd><%= format.money(item.amount, item.currency) %></dd>
-          </div>
+          <li>
+            <span class="muted"><%= format.tenderLabel(item) %><% if (item.reference) { %> · <%= item.reference %><% } %></span>
+            <strong><%= format.money(item.amount, item.currency) %></strong>
+          </li>
           <% } %>
           <% if (receipt.tender.some(item => item.currency === 'USD')) { %>
-          <div><dt>Tipo de cambio registrado</dt><dd>USD 1 = <%= format.money(receipt.nioPerUsd) %></dd></div>
+          <li><span class="muted">Tipo de cambio registrado</span><strong>USD 1 = <%= format.money(receipt.nioPerUsd) %></strong></li>
           <% } %>
           <% if (roundingDeltaNio !== '0') { %>
-          <div><dt>Ajuste por redondeo</dt><dd><%= format.money(roundingDeltaNio) %></dd></div>
+          <li><span class="muted">Ajuste por redondeo</span><strong><%= format.money(roundingDeltaNio) %></strong></li>
           <% } %>
-          <div><dt>Vuelto</dt><dd><%= format.money(receipt.changeNio) %></dd></div>
-        </dl>
+          <li><span class="muted">Vuelto</span><strong><%= format.money(receipt.changeNio) %></strong></li>
+        </ul>
       </section>
       <div class="metric total receipt-total strip">
         <strong>Total pagado</strong><span class="amount"><%= format.money(receipt.serviceNio) %></span>

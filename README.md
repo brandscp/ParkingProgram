@@ -1,5 +1,7 @@
 # ParkingProgram
 
+**[COP3851 final academic delivery](docs/academic/README.md)** · Final report, PlantUML diagrams, and W3C validation evidence.
+
 ParkingProgram manages vehicle entry and exit, parking charges, operator
 shifts, receipts, and revenue for a parking lot in Diriamba, Nicaragua. A
 deployment can hold isolated lot records. Staff work in the lot assigned to

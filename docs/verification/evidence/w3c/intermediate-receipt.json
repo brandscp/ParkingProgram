@@ -1,0 +1,20 @@
+{
+  "name": "receipt",
+  "status": 200,
+  "response": {
+    "version": "26.12.5",
+    "messages": [
+      {
+        "type": "info",
+        "lastLine": 96,
+        "lastColumn": 47,
+        "firstColumn": 9,
+        "subType": "warning",
+        "message": "The “list” role is unnecessary for element “ul”.",
+        "extract": ">\n        <ul class=\"receipt-tender\" role=\"list\">\n     ",
+        "hiliteStart": 10,
+        "hiliteLength": 39
+      }
+    ]
+  }
+}

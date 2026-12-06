@@ -1,0 +1,27 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+left to right direction
+entity "User" as U
+entity "Shift" as S
+entity "Vehicle" as V
+entity "Visit" as VI
+entity "Service charge" as C
+entity "Collection" as CO
+entity "Payment allocation" as A
+entity "Payment component" as T
+U ||--o{ S : operates
+U ||--o{ CO : receives
+S o|--o{ CO : attributes
+V ||--o{ VI : makes
+VI o|--o{ C : incurs
+CO ||--|{ A : funds
+C ||--o{ A : receives
+CO ||--|{ T : contains
+note bottom of A
+  Every operational relationship
+  includes the tenant key in SQL.
+  Subscription charges omitted.
+end note
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+start
+:Submit reviewed quote, payment and request key;
+if (Authorized?) then (yes)
+ :Begin transaction; lock parking lot;
+ if (Matching committed request?) then (yes)
+  :Return original result;
+  stop
+ else (no)
+  :Validate shift, quote, payment and key;
+  if (Valid?) then (yes)
+   :Record payment, visit and receipt;
+   :Commit transaction;
+   :Return receipt;
+   note right
+    If response is lost after commit,
+    retry with the same key and data.
+   end note
+  else (no)
+   :Rollback and reject;
+  endif
+ endif
+else (no)
+ :Reject request;
+endif
+stop
+@enduml

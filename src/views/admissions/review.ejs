@@ -48,7 +48,10 @@
         <dl class="metrics">
           <div class="metric" id="tender-amount"><dt>Total recibido equivalente</dt><dd class="amount"><%= format.money(payment.convertedTenderNio) %></dd></div>
           <% if (payment.outstandingNio !== '0') { %>
-          <div class="metric warning" role="status"><dt>Faltante</dt><dd class="amount"><%= format.money(payment.outstandingNio) %></dd></div>
+          <div class="metric warning">
+            <dt>Faltante</dt>
+            <dd class="amount"><span role="status"><span class="visually-hidden">Faltante: </span><%= format.money(payment.outstandingNio) %></span></dd>
+          </div>
           <% } else { %>
           <div class="metric success"><dt>Vuelto</dt><dd class="amount"><%= format.money(payment.changeNio) %></dd></div>
           <% } %>
