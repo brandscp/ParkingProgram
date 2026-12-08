@@ -1,20 +1,19 @@
 <%# Detailed income report for the selected Managua calendar period. %>
 <%- include('../partials/start', { title: 'Ingresos del parqueo', navSection: 'revenue' }) %>
 <div class="section-stack">
-  <header class="page-heading">
-    <h1>Ingresos del parqueo</h1>
-    <% if (data) { %><p class="muted"><%= format.period(filters.from, filters.until) %> · Hora de Nicaragua</p><% } %>
-  </header>
-  <section class="card stack" id="ingresos" aria-label="Desglose de ingresos">
+  <%- include('period-heading', { heading: 'Ingresos del parqueo' }) %>
+  <section class="card stack revenue-card" id="ingresos" aria-label="Desglose de ingresos">
     <%- include('period-filter') %>
     <% if (data) { %>
+    <section class="stack revenue-summary" aria-labelledby="revenue-summary-title">
+    <h2 id="revenue-summary-title">Resumen de ingresos del período</h2>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Importes del período">
-      <table class="money-table table-condensed">
+      <table class="money-table revenue-table">
         <caption class="visually-hidden">Desglose del período</caption>
         <thead><tr><th scope="col">Concepto</th><th scope="col">Importe</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Cobros</th><td><%= format.money(data.collectionsNio) %></td></tr>
-          <tr><th scope="row">De los cuales, recaudación administrativa</th><td><%= format.money(data.administratorCollectionsNio) %></td></tr>
+          <tr class="revenue-collections"><th scope="row">Cobros</th><td><%= format.money(data.collectionsNio) %></td></tr>
+          <tr class="revenue-breakdown"><th scope="row">De los cuales, recaudación administrativa</th><td><%= format.money(data.administratorCollectionsNio) %></td></tr>
           <tr><th scope="row">Ajustes</th><td><%= format.money(data.adjustmentsNio) %></td></tr>
           <tr><th scope="row">Reembolsos efectuados en córdobas</th><td><%= format.money(data.refundsNio) %></td></tr>
           <tr><th scope="row">Reembolsos efectuados en dólares</th><td><%= format.money(data.refundsUsd, 'USD') %></td></tr>
@@ -22,6 +21,7 @@
         <tfoot><tr class="total"><th scope="row">Neto</th><td><strong><%= format.money(data.netNio) %></strong></td></tr></tfoot>
       </table>
     </div>
+    </section>
     <% } %>
   </section>
 </div>

@@ -1,20 +1,7 @@
 <%# Administrator overview with period metrics, current shifts, and upcoming expirations. %>
 <%- include('../partials/start', { title: 'Resumen general', navSection: 'overview', layout: 'overview-page' }) %>
 <div class="section-stack">
-  <header class="overview-heading">
-    <div class="page-heading">
-      <h1>Resumen general</h1>
-      <% if (data) { %><p class="muted"><%= format.period(filters.from, filters.until) %> · Hora de Nicaragua</p><% } %>
-    </div>
-    <% if (data) { %>
-    <p class="overview-period">
-      <%- include('../partials/icon', { name: 'calendar' }) %>
-      <span>Período activo
-        <strong><time datetime="<%= filters.from %>"><%= format.inputDate(filters.from) %></time> – <time datetime="<%= filters.until %>"><%= format.inputDate(filters.until) %></time></strong>
-      </span>
-    </p>
-    <% } %>
-  </header>
+  <%- include('period-heading', { heading: 'Resumen general' }) %>
   <% if (data) {
     const { shift, blocked } = shiftState;
     const shiftLabel = blocked ? 'Pendiente de cierre' : shift ? 'Activo' : 'Sin turno abierto';

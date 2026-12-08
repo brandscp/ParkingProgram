@@ -6,48 +6,66 @@ const href = (date, page = '1') => path + '?' + new URLSearchParams({ date, sear
 const labels = { daily: 'Entrada diaria', overstay: 'Sobreestadía', subscription: 'Suscripción' };
 const hour = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', timeStyle: 'short' });
 %>
-<%- include('../partials/start', { title: 'Historial de recibos', navSection: 'receipt-history' }) %>
+<%- include('../partials/start', {
+  title: 'Historial de recibos',
+  navSection: 'receipt-history',
+  layout: 'receipt-history-page'
+}) %>
 <div class="section-stack">
   <header class="page-heading">
     <h1>Historial de recibos</h1>
     <p class="muted">Comprobantes emitidos en el parqueo · Hora de Nicaragua</p>
   </header>
-  <section class="card stack" aria-label="Filtros de recibos">
+  <section class="card stack history-filters" aria-labelledby="history-filters-title">
+    <h2 id="history-filters-title">Filtros</h2>
     <% if (message) { %><%- include('../partials/alert', { id: 'history-error', tone: 'error', message }) %><% } %>
-    <form method="get" action="<%= path %>" class="actions">
+    <form method="get" action="<%= path %>" class="history-filter-form">
       <%- include('../partials/date-field', { name: 'date', label: 'Fecha de emisión', value: filters.date, invalid: false }) %>
-      <label>Placa o ID del recibo <input type="search" name="search" value="<%= filters.search %>" maxlength="80"></label>
-      <button class="history-submit">Consultar</button>
+      <div>
+        <label for="history-search">Placa o ID del recibo</label>
+        <div class="history-search-field">
+          <%- include('../partials/icon', { name: 'search' }) %>
+          <input id="history-search" type="search" name="search" value="<%= filters.search %>" maxlength="80" placeholder="Ej. DEMO-102">
+        </div>
+      </div>
+      <button>Consultar</button>
     </form>
-    <nav class="actions" aria-label="Fechas rápidas">
-      <% for (const [day, label] of [[today, 'Hoy'], [yesterday, 'Ayer']]) { %>
-      <% const selected = day === filters.date; %>
-      <a class="<%= selected ? 'button' : 'button secondary' %>" href="<%= href(day) %>"<% if (selected) { %> aria-current="date"<% } %>><%= label %></a>
-      <% } %>
-      <a href="/receipts">Recuperar recibo u operación</a>
-    </nav>
+    <div class="strip history-filter-footer">
+      <nav class="history-quick-dates" aria-label="Fechas rápidas">
+        <% for (const [day, label] of [[today, 'Hoy'], [yesterday, 'Ayer']]) { %>
+        <% const selected = day === filters.date; %>
+        <a class="<%= selected ? 'button' : 'button secondary' %>" href="<%= href(day) %>"<% if (selected) { %> aria-current="date"<% } %>><%= label %></a>
+        <% } %>
+      </nav>
+      <a class="history-action" href="/receipts">
+        <%- include('../partials/icon', { name: 'receipt' }) %>Recuperar recibo u operación<%- include('../partials/icon', { name: 'chevron-right' }) %>
+      </a>
+    </div>
   </section>
   <%- include('../partials/date-calendar') %>
   <% if (report) { %>
-  <section class="card stack" aria-labelledby="receipt-results">
+  <section class="card stack history-results" aria-labelledby="receipt-results">
     <header class="card-heading">
       <h2 id="receipt-results">Resultados</h2>
-      <p><strong><%= format.number(report.count) %></strong> recibos · <strong><%= format.money(report.totalNio) %></strong> total emitido</p>
+      <dl class="history-totals">
+        <div><dt>Recibos</dt><dd><%= format.number(report.count) %></dd></div>
+        <div><dt>Total emitido</dt><dd><%= format.money(report.totalNio) %></dd></div>
+      </dl>
     </header>
     <% if (report.receipts.length) { %>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Comprobantes filtrados">
-      <table class="table-condensed receipt-history-table">
+      <table class="receipt-history-table">
         <caption class="visually-hidden">Comprobantes filtrados</caption>
         <thead><tr><th scope="col">ID del recibo</th><th scope="col">Hora</th><th scope="col">Vehículo</th><th scope="col">Concepto</th><th scope="col">Importe</th><th scope="col">Acción</th></tr></thead>
         <tbody>
           <% for (const receipt of report.receipts) { %>
           <tr>
             <th scope="row"><code><%= receipt.id %></code></th>
-            <td><%= hour.format(new Date(receipt.issuedAt)) %></td>
-            <td><%= receipt.plates?.join(', ') || 'Sin vehículo asociado' %></td>
+            <td class="muted"><%= hour.format(new Date(receipt.issuedAt)) %></td>
+            <td><strong><%= receipt.plates?.join(', ') || 'Sin vehículo asociado' %></strong></td>
             <td><%= receipt.kinds?.map(kind => labels[kind]).join(', ') || 'Servicio registrado' %></td>
-            <td><%= format.money(receipt.amountNio) %></td>
-            <td><a href="/receipts/<%= receipt.id %>" aria-label="Ver recibo <%= receipt.id %>">Ver recibo</a></td>
+            <td><strong><%= format.money(receipt.amountNio) %></strong></td>
+            <td><a class="history-action" href="/receipts/<%= receipt.id %>" aria-label="Ver recibo <%= receipt.id %>">Ver recibo<%- include('../partials/icon', { name: 'chevron-right' }) %></a></td>
           </tr>
           <% } %>
         </tbody>

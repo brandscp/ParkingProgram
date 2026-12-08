@@ -1,31 +1,33 @@
 <%- include('../partials/start', { title: 'Recibos y operaciones', navSection: 'receipts' }) %>
 <div class="section-stack">
-  <header class="page-heading">
-    <a class="meta" href="/vehicles">Volver a vehículos</a>
+  <header class="page-heading lookup-heading">
+    <a class="button secondary" href="/vehicles"><%- include('../partials/icon', { name: 'chevron-left' }) %>Volver a vehículos</a>
     <h1>Recibos y operaciones</h1>
   </header>
-  <div class="workspace balanced">
-    <section class="card stack">
-      <h2 class="with-icon"><%- include('../partials/icon', { name: 'receipt' }) %>Recuperar recibo</h2>
-      <p class="muted" id="receipt-help">Ingrese el identificador completo del comprobante.</p>
+  <div class="workspace balanced lookup-grid">
+    <section class="card stack lookup-card" aria-labelledby="lookup-receipt-title">
+      <h2 class="with-icon" id="lookup-receipt-title"><span class="icon-tile"><%- include('../partials/icon', { name: 'receipt' }) %></span>Recuperar recibo</h2>
+      <p class="muted">Ingrese el identificador completo del comprobante.</p>
       <% if (receiptError) { %><%- include('../partials/alert', { id: 'receipt-error', tone: 'error', message: receiptError }) %><% } %>
       <form class="stack" method="get" action="/receipts">
         <label for="receipt-id">ID del recibo
-          <input id="receipt-id" name="receiptId" value="<%= receiptId %>" maxlength="36" autocomplete="off"
+          <input id="receipt-id" name="receiptId" value="<%= receiptId %>" maxlength="36" autocomplete="off" placeholder="Pegue aquí el ID completo"
             aria-describedby="receipt-help<%= receiptError ? ' receipt-error' : '' %>"<% if (receiptError) { %> aria-invalid="true"<% } %> required <% if (!operationError) { %>autofocus<% } %>>
         </label>
-        <div><button>Buscar recibo</button></div>
+        <p class="meta muted" id="receipt-help">Copie el ID completo desde el comprobante.</p>
+        <div><button><%- include('../partials/icon', { name: 'search' }) %>Buscar recibo</button></div>
       </form>
     </section>
-    <section class="card stack">
-      <h2 class="with-icon"><%- include('../partials/icon', { name: 'clock' }) %>Verificar operación</h2>
-      <p class="muted" id="operation-help">Consulte el resultado de una operación por su ID de solicitud.</p>
+    <section class="card stack lookup-card" aria-labelledby="lookup-operation-title">
+      <h2 class="with-icon" id="lookup-operation-title"><span class="icon-tile"><%- include('../partials/icon', { name: 'clock' }) %></span>Verificar operación</h2>
+      <p class="muted">Consulte una operación por su ID de solicitud.</p>
       <% if (operationError) { %><%- include('../partials/alert', { id: 'operation-error', tone: 'error', message: operationError }) %><% } %>
       <form class="stack" method="get" action="/receipts">
         <label for="operation-id">ID de solicitud
-          <input id="operation-id" name="requestId" value="<%= requestId %>" maxlength="36" autocomplete="off"
+          <input id="operation-id" name="requestId" value="<%= requestId %>" maxlength="36" autocomplete="off" placeholder="Pegue aquí el ID de solicitud"
             aria-describedby="operation-help<%= operationError ? ' operation-error' : '' %>"<% if (operationError) { %> aria-invalid="true" autofocus<% } %> required>
         </label>
+        <p class="meta muted" id="operation-help">Úselo si no se recibió la respuesta de una operación.</p>
         <div><button class="secondary">Verificar resultado</button></div>
       </form>
     </section>

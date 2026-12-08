@@ -377,8 +377,8 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     assert.deepEqual(listed(localized.data), expected);
     assert.match(localized.data,/name="date"[^>]*value="10\/04\/2025"/);
     assert.match(firstPage.data, /Página 1 de 2/);
-    assert.match(firstPage.data, /26<\/strong> recibos/);
-    assert.match(firstPage.data, /260<\/strong> total emitido/);
+    assert.match(firstPage.data, /<dt>Recibos<\/dt><dd>26<\/dd>/);
+    assert.match(firstPage.data, /<dt>Total emitido<\/dt><dd>C\$\s260<\/dd>/);
     assert.doesNotMatch(firstPage.data, /aria-current="date"/);
     const today = await request('/receipts/history',{ actor:admin });
     assert.match(today.data, /class="button"[^>]*aria-current="date">Hoy<\/a>/);
@@ -387,7 +387,7 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     assert.match(yesterday.data, /class="button"[^>]*aria-current="date">Ayer<\/a>/);
     const secondPage = await history({ page: '2', search: ' demo-1 ' });
     assert.deepEqual(listed(secondPage.data), [records[1]]);
-    assert.match(secondPage.data, /260<\/strong> total emitido/);
+    assert.match(secondPage.data, /<dt>Total emitido<\/dt><dd>C\$\s260<\/dd>/);
     assert.deepEqual(listed((await history({ date: '2025-04-09' })).data), [records[0]]);
     assert.deepEqual(listed((await history({ date: '2025-04-11' })).data), [records.at(-1)]);
     assert.deepEqual(listed((await history({ search: records[2].toUpperCase() })).data), [records[2]]);
@@ -395,7 +395,7 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     const literalFilter = await history({ search: "DEMO'1%_" });
     assert.equal(literalFilter.status, 200);
     assert.deepEqual(listed(literalFilter.data), []);
-    assert.match(literalFilter.data, /0<\/strong> recibos/);
+    assert.match(literalFilter.data, /<dt>Recibos<\/dt><dd>0<\/dd>/);
     assert.deepEqual(listed((await history({ search: records[2] }, foreignAdmin)).data), []);
     assert.equal((await history({}, operator)).status, 403);
     for (const date of ['2025-02-29', '2025-4-10', '0000-01-01', '']) {

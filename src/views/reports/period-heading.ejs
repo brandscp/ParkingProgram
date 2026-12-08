@@ -1,0 +1,15 @@
+<%# Show the effective reporting period above the dashboard or income report. %>
+<header class="report-heading">
+  <div class="page-heading">
+    <h1><%= heading %></h1>
+    <% if (data) { %><p class="muted"><%= format.period(filters.from, filters.until) %> · Hora de Nicaragua</p><% } %>
+  </div>
+  <% if (data) { %>
+  <p class="report-active-period">
+    <%- include('../partials/icon', { name: 'calendar' }) %>
+    <span>Período activo
+      <strong><time datetime="<%= filters.from %>"><%= format.inputDate(filters.from) %></time> – <time datetime="<%= filters.until %>"><%= format.inputDate(filters.until) %></time></strong>
+    </span>
+  </p>
+  <% } %>
+</header>
