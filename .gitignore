@@ -9,7 +9,9 @@ coverage/
 !.env.example
 /.certs/
 .aws/
+.agents/
 .codex/
+skills-lock.json
 .pgpass
 pgpass.conf
 *.key
