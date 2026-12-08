@@ -1,7 +1,8 @@
 const { randomUUID } = require('node:crypto');
-const { csrf } = require('../operations/auth/auth');
+const { csrf, deny } = require('../operations/auth/auth');
 const { reportOperations } = require('../operations/reports/reports');
 const { shiftOperations } = require('../operations/shifts/shifts');
+const { formDate } = require('./form-date');
 
 module.exports = function reportRoutes(pool,{ route,isApi,protect,requestKey,commandBody }) {
   const ops = reportOperations(pool);
@@ -26,11 +27,18 @@ module.exports = function reportRoutes(pool,{ route,isApi,protect,requestKey,com
       return isApi(req) ? res.json(data) : (resolve ? res.redirect(303,'/shifts/'+data.shift.shiftId+'/summary') : res.render('shifts/summary',{ data,actor,resolution:null }));
     },{ emptyBody:!resolve });
   }
-  route('get',paths('/reports/revenue'),async (req,res) => {
+  route('get',['/reports/overview',...paths('/reports/revenue')],async (req,res) => {
     const { from,until } = req.query;
-    const data = await ops.revenue(req.token,from,until);
-    if (isApi(req)) return res.json(data);
-    const shiftState = await shifts.shiftState(req.token);
-    return res.render('reports/revenue',{ data,from,until,shiftState,actor:shiftState.actor });
+    const api = isApi(req);
+    const { actor, data, filters, error } = await ops.revenue(req.token,
+      api ? from : formDate(from), api ? until : formDate(until));
+    if (api) {
+      if (error) deny(400,'invalid_request');
+      return res.json(data);
+    }
+    const overview = req.path === '/reports/overview';
+    const shiftState = overview && data ? await shifts.shiftState(req.token) : null;
+    return res.status(error ? 400 : 200).render(overview ? 'reports/overview' : 'reports/revenue',
+      { actor,data,filters,error,shiftState });
   });
 };

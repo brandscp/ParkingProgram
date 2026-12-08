@@ -1,0 +1,5 @@
+<%# Session termination form shared by the account and password views. %>
+<form class="account-actions" id="cerrar-sesion" method="post" action="/logout">
+  <input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>">
+  <button class="secondary"><%- include('../partials/icon', { name: 'logout' }) %>Cerrar sesión</button>
+</form>

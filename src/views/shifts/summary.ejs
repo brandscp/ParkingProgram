@@ -6,9 +6,15 @@ const shiftStatus = shift.closedAt ? {label: 'Turno cerrado', tone: ''} : null;
 %>
 <%- include('../partials/start', { title, navSection: 'shifts', shiftStatus }) %>
 <div class="section-stack">
-  <header class="page-heading">
-    <h1><%= title %></h1>
-    <p class="muted">Apertura registrada · <%= format.dateTime(shift.openedAt) %></p>
+  <header class="card-heading">
+    <div class="page-heading">
+      <h1><%= title %></h1>
+      <p class="muted">Apertura registrada · <%= format.dateTime(shift.openedAt) %></p>
+    </div>
+    <nav class="actions" aria-label="Accesos de turno">
+      <a class="button secondary" href="<%= admin ? '/shifts' : '/shifts/current' %>"><%= admin ? 'Ver turnos' : 'Turno actual' %></a>
+      <a class="button secondary" href="/receipts"><%- include('../partials/icon', { name: 'receipt' }) %>Recuperar recibo</a>
+    </nav>
   </header>
   <div class="workspace balanced">
     <section class="card stack">
@@ -50,9 +56,5 @@ const shiftStatus = shift.closedAt ? {label: 'Turno cerrado', tone: ''} : null;
       <% } %>
     </section>
   </div>
-  <nav class="actions" aria-label="Accesos de turno">
-    <% if (admin) { %><a href="/shifts">Ver turnos</a><% } else { %><a href="/shifts/current">Turno actual</a><% } %>
-    <a href="/receipts">Recuperar recibo</a>
-  </nav>
 </div>
 <%- include('../partials/end') %>

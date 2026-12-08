@@ -1,0 +1,56 @@
+<%# Administrator overview with period metrics, current shifts, and upcoming expirations. %>
+<%- include('../partials/start', { title: 'Resumen general', navSection: 'overview' }) %>
+<div class="section-stack">
+  <header class="page-heading">
+    <h1>Resumen general</h1>
+    <% if (data) { %><p class="muted"><%= format.period(filters.from, filters.until) %> · Hora de Nicaragua</p><% } %>
+  </header>
+  <% if (data) {
+    const { shift, blocked } = shiftState;
+    const shiftLabel = blocked ? 'Pendiente de cierre' : shift ? 'Activo' : 'Sin turno abierto';
+  %>
+  <div class="metric-grid">
+    <dl class="card compact-stack metric-card">
+      <dt class="with-icon"><%- include('../partials/icon', { name: 'wallet' }) %>Ingresos netos</dt>
+      <dd class="amount"><%= format.money(data.netNio) %></dd>
+      <dd class="meta"><a class="button secondary" href="/reports/revenue?<%= new URLSearchParams(filters) %>">Ver desglose</a></dd>
+    </dl>
+    <dl class="card compact-stack metric-card">
+      <dt class="with-icon"><%- include('../partials/icon', { name: 'vehicle' }) %>Vehículos únicos</dt>
+      <dd class="amount"><%= data.uniqueVehicles.toLocaleString('es-NI') %></dd>
+    </dl>
+    <dl class="card compact-stack metric-card">
+      <dt class="with-icon"><%- include('../partials/icon', { name: 'clock' }) %>Estado de turnos</dt>
+      <dd><span class="badge <%= blocked ? 'warning' : shift ? 'success' : '' %>"><%= shiftLabel %></span></dd>
+      <dd class="meta">
+        <a class="button secondary" href="<%= shift ? '/shifts/' + shift.shiftId + '/summary' : '/shifts' %>"><%= shift ? 'Ver resumen del turno' : 'Ver historial de turnos' %></a>
+      </dd>
+    </dl>
+  </div>
+  <% } %>
+  <div class="<%= data ? 'workspace report-grid' : 'stack' %>">
+    <section class="card stack" aria-labelledby="summary-period">
+      <h2 id="summary-period">Período del resumen</h2>
+      <%- include('period-filter') %>
+    </section>
+    <% if (data) { %>
+    <aside class="card stack" aria-labelledby="alerts-title">
+      <div class="card-heading">
+        <h2 class="with-icon" id="alerts-title"><%- include('../partials/icon', { name: 'clock' }) %>Vencimientos</h2>
+        <a class="button secondary" href="/parking/alerts">Ver alertas</a>
+      </div>
+      <% if (!data.expiringOrExpired.length) { %><p class="empty-state">Sin alertas de suscripción.</p><% } else { %>
+      <ul class="line-list">
+        <% for (const item of data.expiringOrExpired) { %>
+        <li class="strip">
+          <div><code><%= item.subscriptionId %></code><p class="muted meta"><%= format.dateTime(item.expiresAt) %></p></div>
+          <span class="badge warning"><%= item.status === 'expired' ? 'Vencida' : 'Por vencer' %></span>
+        </li>
+        <% } %>
+      </ul>
+      <% } %>
+    </aside>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/end') %>

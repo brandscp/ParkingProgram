@@ -41,12 +41,9 @@ async function summary(db, actor, id, mode = 'read', instant = null) {
     netServiceNio: String(BigInt(originalServiceNio)+BigInt(adjustmentNio)) };
 }
 
-function date(value) {
-  if (value === undefined) return null;
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
-      value.startsWith('0000') || !Number.isFinite(Date.parse(value)) ||
-      new Date(value).toISOString().slice(0,10) !== value) deny(400,'invalid_request');
-  return value;
+function validDate(value) {
+  return typeof value === 'string' && /^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
 }
 
 function reportOperations(pool) {
@@ -89,20 +86,32 @@ function reportOperations(pool) {
   async function revenue(token,from,until) {
     const actor = await authorize(pool,token);
     requireRole(actor,['admin']);
-    const first = date(from), last = date(until);
-    if (first && last && first > last) deny(400,'invalid_request');
-    const { rows: [data] } = await pool.query(`
+    const first = validDate(from) ? from : null;
+    const last = validDate(until) ? until : null;
+    let error;
+    if (from !== undefined && !first) {
+      error = { field:'from', message:'Seleccione una fecha de inicio válida.' };
+    } else if (until !== undefined && !last) {
+      error = { field:'until', message:'Seleccione una fecha final válida.' };
+    } else if (first && last && first > last) {
+      error = { field:'until', message:'La fecha final debe ser igual o posterior a la fecha de inicio.' };
+    }
+    if (error) return { actor, filters:{ from:first ?? '', until:last ?? '' }, data:null, error };
+
+    const { rows: [row] } = await pool.query(`
       WITH today AS (SELECT (now() AT TIME ZONE 'America/Managua')::date AS day),
-      bounds AS (SELECT tstzrange(
-        coalesce($2::date,$3::date,day)::timestamp AT TIME ZONE 'America/Managua',
-        (coalesce($3::date,$2::date,day)+1)::timestamp AT TIME ZONE 'America/Managua') AS span FROM today),
+      days AS (SELECT coalesce($2::date,$3::date,day) AS first_day,
+        coalesce($3::date,$2::date,day) AS last_day FROM today),
+      bounds AS (SELECT tstzrange(first_day::timestamp AT TIME ZONE 'America/Managua',
+        (last_day+1)::timestamp AT TIME ZONE 'America/Managua') AS span FROM days),
       receipts AS (SELECT * FROM collection,bounds WHERE tenant_id=$1 AND span @> recorded_at),
       refunds AS (SELECT * FROM refund,bounds WHERE tenant_id=$1 AND span @> recorded_at),
       periods AS (SELECT subscription_id,unnest(range_agg(tstzrange(starts_at,ends_at))) AS span
         FROM subscription_period WHERE tenant_id=$1 GROUP BY subscription_id),
       alerts AS (SELECT subscription_id,max(upper(span)) AS expiry FROM periods
         WHERE lower(span)<=now() GROUP BY subscription_id)
-      SELECT (SELECT count(DISTINCT vehicle_id)::int FROM visit,bounds WHERE tenant_id=$1 AND span @> entered_at) AS "uniqueVehicles",
+      SELECT to_char(first_day,'YYYY-MM-DD') AS "from", to_char(last_day,'YYYY-MM-DD') AS "until",
+        (SELECT count(DISTINCT vehicle_id)::int FROM visit,bounds WHERE tenant_id=$1 AND span @> entered_at) AS "uniqueVehicles",
         coalesce((SELECT sum(service_nio) FROM receipts),0)::text AS "collectionsNio",
         coalesce((SELECT sum(service_nio) FROM receipts WHERE shift_id IS NULL),0)::text AS "administratorCollectionsNio",
         coalesce((SELECT sum(delta_nio) FROM adjustment,bounds WHERE tenant_id=$1 AND span @> recorded_at),0)::text AS "adjustmentsNio",
@@ -110,9 +119,15 @@ function reportOperations(pool) {
         trim_scale(coalesce((SELECT sum(amount) FROM refunds WHERE currency='USD'),0))::text AS "refundsUsd",
         coalesce((SELECT jsonb_agg(jsonb_build_object('subscriptionId',subscription_id,'expiresAt',expiry,
           'status',CASE WHEN expiry<=now() THEN 'expired' ELSE 'expiring' END) ORDER BY expiry,subscription_id)
-          FROM alerts WHERE expiry<=now()+interval '72 hours'),'[]') AS "expiringOrExpired"`,
+        FROM alerts WHERE expiry<=now()+interval '72 hours'),'[]') AS "expiringOrExpired"
+      FROM days`,
       [actor.lot,first,last]);
-    return { ...data, netNio:String(BigInt(data.collectionsNio)+BigInt(data.adjustmentsNio)) };
+    const { from:effectiveFrom, until:effectiveUntil, ...data } = row;
+    return {
+      actor,
+      filters:{ from:effectiveFrom, until:effectiveUntil },
+      data:{ ...data, netNio:String(BigInt(data.collectionsNio)+BigInt(data.adjustmentsNio)) }
+    };
   }
   return { list,review,close,revenue };
 }

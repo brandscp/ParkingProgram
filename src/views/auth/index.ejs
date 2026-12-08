@@ -1,8 +1,13 @@
 <% const pageTitle = {
-  login: 'Iniciar sesión', account: 'Mi cuenta', password: 'Cambiar contraseña',
+  login: 'Iniciar sesión', password: 'Cambiar contraseña',
   operators: 'Operadores del parqueo', reset: 'Contraseña restablecida', error: 'Solicitud no completada'
 }[page]; %>
-<%- include('../partials/start', { title: pageTitle, layout: page === 'login' ? 'narrow sign-in' : 'narrow', navSection: 'account' }) %>
+<%- include('../partials/start', {
+  title: pageTitle,
+  layout: page === 'login' ? 'narrow sign-in' : 'narrow',
+  navSection: 'account',
+  pageLogout: page === 'password'
+}) %>
 <section class="card stack">
 <% if (page === 'login') { %><img class="sign-in-mark" src="/assets/parking-mark.svg" alt="" width="48" height="48"><% } %>
 <h1><%= pageTitle %></h1>
@@ -13,36 +18,15 @@
   <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
   <button>Iniciar sesión</button>
 </form>
-<% } else if (page === 'account' || page === 'password') { %>
+<% } else if (page === 'password') { %>
 <% if (actor.passwordChangeRequired) { %><p class="notice warning">Debe cambiar su contraseña para continuar.</p><% } %>
-<% if (page === 'password') { %>
 <form class="stack" method="post" action="/account/password">
   <input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>">
   <label>Contraseña actual <input name="currentPassword" type="password" autocomplete="current-password" required></label>
   <label>Nueva contraseña (15 a 128 caracteres) <input name="newPassword" type="password" autocomplete="new-password" required></label>
   <button>Cambiar contraseña</button>
 </form>
-<% } else { %>
-<dl class="detail-list">
-  <div><dt>Usuario</dt><dd><%= actor.login %></dd></div>
-  <div><dt>Rol</dt><dd><%= actor.role === 'admin' ? 'Administrador' : 'Operador' %></dd></div>
-</dl>
-<div class="actions">
-  <a class="button <%= actor.passwordChangeRequired ? '' : 'secondary' %>" href="/account/password">Cambiar contraseña</a>
-  <% if (!actor.passwordChangeRequired) { %>
-  <a class="button secondary" href="/shifts/current">Turno actual</a>
-  <a class="button secondary" href="/vehicles">Buscar vehículo</a>
-  <a class="button secondary" href="/receipts">Recuperar recibo</a>
-  <% if (actor.role === 'admin') { %>
-  <a class="button secondary" href="/operators">Operadores</a>
-  <% } %>
-  <% } %>
-</div>
-<% } %>
-<form class="account-actions" id="cerrar-sesion" method="post" action="/logout">
-  <input type="hidden" name="csrfToken" value="<%= actor.csrfToken %>">
-  <button class="secondary">Cerrar sesión</button>
-</form>
+<%- include('logout') %>
 <% } else if (page === 'operators') { %>
 <% if (!operators.length) { %><p class="muted">Sin operadores registrados.</p><% } %>
 <% for (const operator of operators) { %>

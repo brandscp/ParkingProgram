@@ -140,8 +140,8 @@ a:hover { color: var(--focus); }
   .header-content, .page { padding-inline: 1rem; }
   .page { padding-block-start: 1.25rem; }
   .card { padding: 1rem; }
-  .field-grid, .metrics, .search-row, .metric-grid, .receipt-details { grid-template-columns: 1fr; }
+  .field-grid, .metrics, .search-row, .receipt-details { grid-template-columns: 1fr; }
 }
 @media (max-width: 27rem) {
-  .quick-links, .detail-list > div { grid-template-columns: 1fr; }
+  .detail-list > div { grid-template-columns: 1fr; }
 }

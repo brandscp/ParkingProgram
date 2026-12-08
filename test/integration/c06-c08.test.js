@@ -181,12 +181,51 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     const report = await call(revenue,undefined,200,admin);
     assert.equal(report.uniqueVehicles,1);
     assert.equal(report.netNio,total);
-    const reportPage = await request(revenue+'?from=2000-01-01&until=2000-01-02',{ actor: admin });
+    assert.ok(!Object.hasOwn(report,'from') && !Object.hasOwn(report,'until'));
+    const managuaDate = new Intl.DateTimeFormat('es-NI',{
+      timeZone:'America/Managua', day:'2-digit', month:'2-digit', year:'numeric'
+    });
+    const dayBeforeRequest = managuaDate.format(new Date());
+    const defaultReport = await request(revenue,{ actor:admin });
+    assert.equal(defaultReport.status,200);
+    const [defaultFrom,defaultUntil] = [...defaultReport.data.matchAll(/name="(?:from|until)"[^>]*value="([\d/]+)"/g)]
+      .map(match => match[1]);
+    assert.ok([dayBeforeRequest,managuaDate.format(new Date())].includes(defaultFrom));
+    assert.equal(defaultUntil,defaultFrom);
+    const reportPage = await request(revenue+'?from=01%2F01%2F2000&until=02%2F01%2F2000',{ actor: admin });
     assert.equal(reportPage.status,200);
-    assert.match(reportPage.data,/Resumen general/);
-    assert.match(reportPage.data,/name="until"[^>]*value="2000-01-02"/);
+    assert.match(reportPage.data,/<h1>Ingresos del parqueo<\/h1>/);
+    assert.match(reportPage.data,/href="\/reports\/revenue" aria-current="page"/);
+    assert.match(reportPage.data,/name="until"[^>]*value="02\/01\/2000"/);
+    const overview = await request('/reports/overview?from=2000-01-01&until=2000-01-02',{ actor:admin });
+    assert.equal(overview.status,200);
+    assert.match(overview.data,/<h1>Resumen general<\/h1>/);
+    assert.match(overview.data,/href="\/reports\/overview" aria-current="page"/);
+    assert.match(overview.data,/href="\/reports\/revenue\?from=2000-01-01&amp;until=2000-01-02"/);
+    assert.doesNotMatch(overview.data,/Importes del período/);
+    assert.equal((await request('/reports/overview',{ actor:operator })).status,403);
+    const shiftPage = await request(shiftPath+'/summary',{ actor:admin });
+    assert.equal(shiftPage.status,200);
+    assert.match(shiftPage.data,/<header[^>]*>[\s\S]*?aria-label="Accesos de turno"[\s\S]*?href="\/shifts"[\s\S]*?href="\/receipts"[\s\S]*?<\/header>/);
+    for (const field of ['from','until']) {
+      const singleDay = await request(revenue+'?'+field+'=2000-01-01',{ actor:admin });
+      assert.equal(singleDay.status,200);
+      assert.match(singleDay.data,/name="from"[^>]*value="01\/01\/2000"/);
+      assert.match(singleDay.data,/name="until"[^>]*value="01\/01\/2000"/);
+    }
+    const reversed = await request(revenue+'?from=2026-02-02&until=2026-02-01',{ actor:admin });
+    assert.equal(reversed.status,400);
+    assert.match(reversed.data,/La fecha final debe ser igual o posterior a la fecha de inicio/);
+    assert.match(reversed.data,/name="from"[^>]*value="02\/02\/2026"/);
+    assert.match(reversed.data,/name="until"[^>]*value="01\/02\/2026"[^>]*aria-invalid="true"[^>]*autofocus/);
+    assert.doesNotMatch(reversed.data,/Importes del período/);
+    const invalid = await request(revenue+'?from=2026-02-30&until=2026-03-02',{ actor:admin });
+    assert.equal(invalid.status,400);
+    assert.match(invalid.data,/name="from"[^>]*value=""[^>]*aria-invalid="true"/);
+    assert.match(invalid.data,/name="until"[^>]*value="02\/03\/2026"/);
     assert.equal((await call(revenue,undefined,200,foreignAdmin)).collectionsNio,'0');
     await call(revenue+'?from=2026-02-30',undefined,400,admin);
+    await call(revenue+'?from=08%2F12%2F2026',undefined,400,admin);
     await call(revenue+'?from=2026-02-02&until=2026-02-01',undefined,400,admin);
     assert.equal((await call(revenue+'?from=2000-01-01',undefined,200,admin)).uniqueVehicles,0);
   });
@@ -334,9 +373,18 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     const firstPage = await history();
     assert.equal(firstPage.status, 200);
     assert.deepEqual(listed(firstPage.data), expected);
+    const localized = await history({ date:'10/04/2025' });
+    assert.deepEqual(listed(localized.data), expected);
+    assert.match(localized.data,/name="date"[^>]*value="10\/04\/2025"/);
     assert.match(firstPage.data, /Página 1 de 2/);
     assert.match(firstPage.data, /26<\/strong> recibos/);
     assert.match(firstPage.data, /260<\/strong> total emitido/);
+    assert.doesNotMatch(firstPage.data, /aria-current="date"/);
+    const today = await request('/receipts/history',{ actor:admin });
+    assert.match(today.data, /class="button"[^>]*aria-current="date">Hoy<\/a>/);
+    const yesterdayHref = today.data.match(/href="([^"]+)"[^>]*>Ayer<\/a>/)[1].replaceAll('&amp;', '&');
+    const yesterday = await request(yesterdayHref,{ actor:admin });
+    assert.match(yesterday.data, /class="button"[^>]*aria-current="date">Ayer<\/a>/);
     const secondPage = await history({ page: '2', search: ' demo-1 ' });
     assert.deepEqual(listed(secondPage.data), [records[1]]);
     assert.match(secondPage.data, /260<\/strong> total emitido/);

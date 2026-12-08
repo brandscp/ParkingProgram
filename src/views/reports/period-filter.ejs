@@ -1,0 +1,11 @@
+<%# Shared report period form for the administrator overview and income report. %>
+<% if (error) { %><%- include('../partials/alert', { id: 'revenue-period-error', tone: 'error', message: error.message }) %><% } %>
+<form class="report-filters" method="get">
+  <% for (const [name, label] of [['from', 'Desde'], ['until', 'Hasta inclusive']]) { %>
+  <%- include('../partials/date-field', {
+    name, label, value: filters[name], invalid: error?.field === name, errorId: 'revenue-period-error'
+  }) %>
+  <% } %>
+  <button>Consultar</button>
+</form>
+<%- include('../partials/date-calendar') %>

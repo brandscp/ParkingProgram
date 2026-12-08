@@ -17,6 +17,10 @@ module.exports = {
   money: (value, currency = 'NIO') => (currency === 'NIO' ? 'C$' : 'USD') + '\u00a0' + number(value),
   dateTime: value => dateTimeFormat.format(new Date(value)),
   date: value => dateFormat.format(new Date(value)),
+  inputDate: value => value ? value.split('-').reverse().join('/') : '',
+  period(from, until) {
+    return [...new Set([from, until])].map(day => dateFormat.format(new Date(day + 'T12:00:00Z'))).join(' a ');
+  },
   schedule(start, end) {
     const opens = new Date(start);
     const closes = new Date(end);

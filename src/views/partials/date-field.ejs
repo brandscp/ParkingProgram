@@ -1,0 +1,11 @@
+<%# Editable day/month/year field with an optional calendar dialog trigger. %>
+<% const description = invalid ? 'date-input-format ' + errorId : 'date-input-format'; %>
+<div class="date-field">
+  <label for="date-<%= name %>"><%= label %></label>
+  <div class="date-entry">
+    <input type="text" id="date-<%= name %>" name="<%= name %>" value="<%= format.inputDate(value) %>"
+      placeholder="DD/MM/AAAA" maxlength="10" autocomplete="off" aria-describedby="<%= description %>" required<% if (invalid) { %> aria-invalid="true" autofocus<% } %>>
+    <button type="button" class="secondary icon-button" data-calendar-for="date-<%= name %>" aria-haspopup="dialog"
+      aria-label="Abrir calendario (<%= label %>)" hidden><%- include('icon', { name: 'calendar' }) %></button>
+  </div>
+</div>

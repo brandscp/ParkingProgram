@@ -16,8 +16,11 @@
       <% if (viewer && !adminShell) { %>
       <a class="account-link" href="/account"><%- include('icon', { name: 'user' }) %>Mi cuenta</a>
       <% } %>
-      <% if (adminShell) { %>
-      <a class="account-link" href="/account#cerrar-sesion"><%- include('icon', { name: 'logout' }) %>Cerrar sesión</a>
+      <% if (adminShell && !hasPageLogout && typeof logoutCsrfToken !== 'undefined') { %>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrfToken" value="<%= logoutCsrfToken %>">
+        <button class="secondary"><%- include('icon', { name: 'logout' }) %>Cerrar sesión</button>
+      </form>
       <% } %>
     </div>
   </div>

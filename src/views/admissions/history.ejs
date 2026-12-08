@@ -15,16 +15,19 @@ const hour = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', tim
   <section class="card stack" aria-label="Filtros de recibos">
     <% if (message) { %><%- include('../partials/alert', { id: 'history-error', tone: 'error', message }) %><% } %>
     <form method="get" action="<%= path %>" class="actions">
-      <label>Fecha de emisión <input type="date" name="date" value="<%= filters.date %>" required></label>
+      <%- include('../partials/date-field', { name: 'date', label: 'Fecha de emisión', value: filters.date, invalid: false }) %>
       <label>Placa o ID del recibo <input type="search" name="search" value="<%= filters.search %>" maxlength="80"></label>
       <button class="history-submit">Consultar</button>
     </form>
     <nav class="actions" aria-label="Fechas rápidas">
-      <a class="button secondary" href="<%= href(today) %>"<% if (today === filters.date) { %> aria-current="date"<% } %>>Hoy</a>
-      <a class="button secondary" href="<%= href(yesterday) %>"<% if (yesterday === filters.date) { %> aria-current="date"<% } %>>Ayer</a>
+      <% for (const [day, label] of [[today, 'Hoy'], [yesterday, 'Ayer']]) { %>
+      <% const selected = day === filters.date; %>
+      <a class="<%= selected ? 'button' : 'button secondary' %>" href="<%= href(day) %>"<% if (selected) { %> aria-current="date"<% } %>><%= label %></a>
+      <% } %>
       <a href="/receipts">Recuperar recibo u operación</a>
     </nav>
   </section>
+  <%- include('../partials/date-calendar') %>
   <% if (report) { %>
   <section class="card stack" aria-labelledby="receipt-results">
     <header class="card-heading">

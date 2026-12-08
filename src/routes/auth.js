@@ -62,6 +62,7 @@ function authRoutes(pool, origins) {
         .filter(value => value.startsWith(cookie+'='));
       const raw = tokens.length === 1 && tokens[0].slice(cookie.length+1);
       req.token = /^[a-zA-Z0-9_-]{43}$/.test(raw) ? raw : null;
+      if (!isApi(req) && req.token) res.locals.logoutCsrfToken = csrf(req.token);
       if (method === 'get' || method === 'delete') return next();
       const api = isApi(req);
       if (api && emptyBody && !req.get('transfer-encoding') && Number(req.get('content-length') || 0) === 0) return next();
@@ -104,12 +105,13 @@ function authRoutes(pool, origins) {
       const state = await shifts.shiftState(token);
       return res.redirect(303, state.shift && !state.blocked ? '/vehicles' : '/shifts/current');
     }
-    return res.redirect(303, '/reports/revenue');
+    return res.redirect(303, '/reports/overview');
   });
   route('get',['/account','/api/session','/account/password'],async (req,res) => {
     const actor = publicActor(await ops.session(req.token),req.token);
     if (isApi(req)) return res.json(actor);
-    render(res,req.path === '/account' ? 'account' : 'password',{ actor });
+    if (req.path === '/account') return res.render('auth/account',{ actor });
+    return render(res,'password',{ actor });
   });
   async function logout(req,res) {
     await protect(req);

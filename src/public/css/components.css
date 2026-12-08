@@ -20,7 +20,9 @@ code { overflow-wrap: anywhere; }
 .theme-toggle:hover { background: var(--background); }
 .theme-sun, [data-theme="dark"] .theme-moon { display: none; }
 [data-theme="dark"] .theme-sun { display: inline-flex; }
+.page.account-page { max-width: 65rem; }
 .account-actions { padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.account-links a { min-height: var(--control-size); padding-inline: var(--space-1); }
 .receipt-tools { flex-wrap: wrap; }
 .receipt-note { padding-top: var(--space-2); text-align: center; }
 .card-heading {
@@ -139,7 +141,8 @@ code { overflow-wrap: anywhere; }
   text-decoration: none;
 }
 .quick-link:hover { border-color: var(--accent); text-decoration: underline; }
-.quick-link .icon:last-child { margin-inline-start: auto; }
+.quick-link > span:not(.icon-tile) { min-width: 0; overflow-wrap: anywhere; }
+.quick-link > .icon { margin-inline-start: auto; }
 .panel-header {
   padding: 1rem 1.25rem;
   border-radius: var(--card-radius) var(--card-radius) 0 0;
@@ -231,13 +234,54 @@ button:disabled { background: var(--background); border-color: var(--border); co
 .metric-grid .card { padding: 1.125rem; }
 .metric-grid .icon { color: var(--accent); }
 .report-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(9rem, 13rem)) auto;
-  justify-content: start;
-  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: .75rem;
 }
+.report-filters > .date-field { flex: 1 1 11rem; max-width: 14rem; }
 #ingresos { scroll-margin-top: 1.5rem; }
+.date-field { min-width: 0; }
+.date-entry { position: relative; }
+.date-entry input { padding-inline-end: 3rem; }
+.date-entry button {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  min-height: 0;
+  border-color: transparent;
+}
+.date-entry button:focus-visible { outline-offset: -2px; }
+.date-calendar {
+  width: min(24rem, calc(100% - 2rem));
+  max-width: none;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 45px rgb(0 0 0 / 25%);
+}
+.date-calendar::backdrop { background: rgb(11 31 59 / 55%); }
+.calendar-toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  font-weight: 600;
+}
+.date-calendar table { table-layout: fixed; }
+.date-calendar :is(th, td) { padding: 2px; border: 0; text-align: center; }
+.date-calendar th { font-size: .875rem; }
+.date-calendar td button {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0;
+  border-color: transparent;
+}
+.date-calendar td button:focus-visible { outline-offset: -2px; }
+.date-calendar td button[aria-current="date"] { border-color: var(--accent); }
+.calendar-footer { display: flex; justify-content: flex-end; }
 
 .transfer-tender summary { color: var(--link); font-weight: 600; cursor: pointer; }
 .transfer-tender[open] summary { margin-bottom: .75rem; }
@@ -290,5 +334,10 @@ thead { background: var(--background); color: var(--link); }
 }
 @media (max-width: 40rem) {
   .vehicle-work > section, .receipt .panel-body, .receipt .panel-header { padding: var(--space-4); }
-  .report-filters { grid-template-columns: 1fr; justify-content: stretch; }
+  .metric-grid, .report-filters { grid-template-columns: minmax(0, 1fr); }
+  .report-filters { display: grid; }
+  .report-filters > .date-field { max-width: none; }
+}
+@media (max-width: 30rem) {
+  .quick-links { grid-template-columns: minmax(0, 1fr); }
 }

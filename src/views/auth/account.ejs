@@ -1,0 +1,50 @@
+<%# Account profile, session controls, and shortcuts for the signed-in role. %>
+<%- include('../partials/start', {
+  title: 'Mi cuenta',
+  layout: actor.passwordChangeRequired ? 'narrow' : 'account-page',
+  navSection: 'account',
+  pageLogout: true
+}) %>
+<div class="section-stack">
+  <h1>Mi cuenta</h1>
+  <% if (actor.passwordChangeRequired) { %>
+  <p class="notice warning">Debe cambiar su contraseña para continuar.</p>
+  <% } %>
+  <div class="<%= actor.passwordChangeRequired ? 'stack' : 'workspace balanced' %>">
+    <div class="stack">
+      <section class="card stack" aria-labelledby="profile-title">
+        <h2 id="profile-title">Perfil</h2>
+        <dl class="detail-list">
+          <div><dt>Usuario</dt><dd><%= actor.login %></dd></div>
+          <div><dt>Rol</dt><dd><%= actor.role === 'admin' ? 'Administrador' : 'Operador' %></dd></div>
+        </dl>
+      </section>
+      <section class="card stack" aria-labelledby="security-title">
+        <h2 id="security-title">Seguridad y sesión</h2>
+        <div><a class="button <%= actor.passwordChangeRequired ? '' : 'secondary' %>" href="/account/password">Cambiar contraseña</a></div>
+        <%- include('logout') %>
+      </section>
+    </div>
+    <% if (!actor.passwordChangeRequired) { %>
+    <div class="stack">
+      <nav class="card stack" aria-labelledby="shortcuts-title">
+        <h2 id="shortcuts-title">Accesos operativos</h2>
+        <ul class="result-list account-links">
+          <li><a class="with-icon" href="/shifts/current"><%- include('../partials/icon', { name: 'clock' }) %>Turno actual</a></li>
+          <li><a class="with-icon" href="/vehicles"><%- include('../partials/icon', { name: 'vehicle' }) %>Buscar vehículo</a></li>
+          <li><a class="with-icon" href="/receipts"><%- include('../partials/icon', { name: 'receipt' }) %>Recuperar recibo</a></li>
+        </ul>
+      </nav>
+      <% if (actor.role === 'admin') { %>
+      <nav class="card stack" aria-labelledby="administration-title">
+        <h2 id="administration-title">Administración</h2>
+        <ul class="result-list account-links">
+          <li><a class="with-icon" href="/operators"><%- include('../partials/icon', { name: 'user' }) %>Operadores</a></li>
+        </ul>
+      </nav>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/end') %>

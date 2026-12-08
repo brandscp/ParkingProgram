@@ -119,15 +119,18 @@ const title = 'Control de vehículos';
       <nav class="quick-links" aria-label="Accesos del parqueo">
         <a class="quick-link" href="/vehicles/register">
           <span class="icon-tile"><%- include('../partials/icon', { name: 'vehicle' }) %></span>
-          Registrar vehículo <%- include('../partials/icon', { name: 'arrow' }) %>
+          <span>Registrar vehículo</span>
+          <%- include('../partials/icon', { name: 'arrow' }) %>
         </a>
         <a class="quick-link" href="/receipts">
           <span class="icon-tile"><%- include('../partials/icon', { name: 'receipt' }) %></span>
-          Recuperar recibo <%- include('../partials/icon', { name: 'arrow' }) %>
+          <span>Recuperar recibo</span>
+          <%- include('../partials/icon', { name: 'arrow' }) %>
         </a>
       </nav>
       <nav class="actions meta" aria-label="Estado del parqueo">
-        <a href="/parking/occupancy">Ocupación</a><a href="/parking/alerts">Alertas</a>
+        <a class="button secondary" href="/parking/occupancy">Ocupación</a>
+        <a class="button secondary" href="/parking/alerts">Alertas</a>
       </nav>
     </div>
     <aside class="card shift-panel" aria-labelledby="desk-shift-title">

@@ -1,0 +1,23 @@
+<%# Render a single calendar dialog for the date fields on the page. %>
+<span class="visually-hidden" id="date-input-format">Ingrese día, mes y año. Por ejemplo, 08/12/2026.</span>
+<dialog class="date-calendar" aria-labelledby="date-calendar-title" data-date-calendar>
+  <div class="stack">
+    <h2 id="date-calendar-title">Elegir fecha</h2>
+    <div class="calendar-toolbar">
+      <button type="button" class="secondary icon-button" data-calendar-month="-1" aria-label="Mes anterior"><%- include('icon', { name: 'chevron-left' }) %></button>
+      <p id="calendar-month" aria-live="polite"></p>
+      <button type="button" class="secondary icon-button" data-calendar-month="1" aria-label="Mes siguiente"><%- include('icon', { name: 'chevron-right' }) %></button>
+    </div>
+    <table role="grid" aria-labelledby="calendar-month" aria-describedby="calendar-keyboard">
+      <thead><tr>
+        <% for (const [short, full] of [['Do','domingo'], ['Lu','lunes'], ['Ma','martes'], ['Mi','miércoles'], ['Ju','jueves'], ['Vi','viernes'], ['Sá','sábado']]) { %>
+        <th scope="col" abbr="<%= full %>"><%= short %></th>
+        <% } %>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <span class="visually-hidden" id="calendar-keyboard">Use las flechas para cambiar de día y Re Pág o Av Pág para cambiar de mes.</span>
+    <form method="dialog" class="calendar-footer"><button class="secondary">Cancelar</button></form>
+  </div>
+</dialog>
+<script src="/assets/js/date-calendar.js" defer></script>

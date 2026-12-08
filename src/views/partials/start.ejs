@@ -4,13 +4,14 @@ const section = typeof navSection === 'undefined' ? '' : navSection;
 const adminShell = viewer?.role === 'admin' && !viewer.passwordChangeRequired;
 const pageLayout = typeof layout === 'undefined' ? '' : layout;
 const shift = typeof shiftStatus === 'undefined' ? null : shiftStatus;
+const hasPageLogout = typeof pageLogout !== 'undefined' && pageLogout;
 const navigation = [
-  ['overview', section === 'overview' ? '#contenido' : '/reports/revenue', 'Resumen', 'grid'],
+  ['overview', '/reports/overview', 'Resumen', 'grid'],
   ['vehicles', '/vehicles', 'Vehículos', 'vehicle'],
   ['shifts', '/shifts', 'Turnos', 'clock'],
   ['receipts', '/receipts', 'Recibos', 'receipt'],
   ['receipt-history', '/receipts/history', 'Historial de recibos', 'receipt'],
-  ['revenue', section === 'overview' ? '#ingresos' : '/reports/revenue#ingresos', 'Ingresos', 'chart']
+  ['revenue', '/reports/revenue', 'Ingresos', 'chart']
 ];
 const sectionLabel = navigation.find(([key]) => key === section)?.[2] ?? (section === 'account' ? 'Cuenta' : title);
 %><!doctype html>
@@ -29,5 +30,5 @@ const sectionLabel = navigation.find(([key]) => key === section)?.[2] ?? (sectio
 <% if (adminShell) { %>
 <%- include('sidebar', { viewer, section, navigation }) %>
 <% } %>
-<%- include('header', { viewer, adminShell, sectionLabel, shift }) %>
+<%- include('header', { viewer, adminShell, sectionLabel, shift, hasPageLogout }) %>
 <main id="contenido" class="page <%= pageLayout %>" tabindex="-1">

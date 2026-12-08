@@ -144,7 +144,12 @@ test('two-lot session and credential lifecycle', async t => {
   }
   assert.equal((await pool.query('SELECT count(*) FROM shift WHERE closed_at IS NULL')).rows[0].count,'2');
   const page = await send('POST','/login',303,creds);
+  assert.equal(page.response.headers.get('location'),'/reports/overview');
   const htmlActor = {cookie:page.response.headers.get('set-cookie').split(';')[0]};
+  const accountPage = (await send('GET','/account',200,undefined,htmlActor)).text;
+  assert.match(accountPage, /Accesos operativos/);
+  assert.match(accountPage, /href="\/operators"/);
+  assert.equal(accountPage.match(/action="\/logout"/g)?.length, 1);
   const operatorPage = (await send('GET','/operators',200,undefined,htmlActor)).text;
   const field = name => operatorPage.match(new RegExp('name="'+name+'" value="([^"]+)"'))[1];
   const csrfToken = field('csrfToken');
@@ -154,10 +159,16 @@ test('two-lot session and credential lifecycle', async t => {
   const pageLogin = await send('POST','/login',303,{login:'operatora',password:tempForm});
   assert.equal(pageLogin.response.headers.get('location'),'/account/password');
   const limited = {cookie:pageLogin.response.headers.get('set-cookie').split(';')[0]};
+  const limitedAccount = (await send('GET','/account',200,undefined,limited)).text;
+  assert.match(limitedAccount, /Debe cambiar su contraseña para continuar/);
+  assert.doesNotMatch(limitedAccount, /Accesos operativos|href="\/operators"/);
   const passwordPage = await send('GET','/account/password',200,undefined,limited);
   const formToken = passwordPage.text.match(/name="csrfToken" value="([^"]+)"/)[1];
   await send('POST','/account/password',303,{currentPassword:tempForm,newPassword,csrfToken:formToken},limited);
-  await send('POST','/logout',303,{csrfToken},htmlActor);
+  const reportPage = (await send('GET','/reports/revenue',200,undefined,htmlActor)).text;
+  const logoutForm = reportPage.match(/<form method="post" action="\/logout">\s*<input type="hidden" name="csrfToken" value="([^"]+)">/);
+  assert.ok(logoutForm);
+  await send('POST','/logout',303,{csrfToken:logoutForm[1]},htmlActor);
   await send('GET',session,401,undefined,htmlActor);
   for (let i=0;i<5;i++) await send('POST',i%2 ? '/login' : session,401,{login:'limited',password:'wrong'});
   await send('POST',session,429,{login:'limited',password:'wrong'});

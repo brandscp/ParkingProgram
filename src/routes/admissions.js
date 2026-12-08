@@ -7,6 +7,7 @@ const { tokenParts } = require('../operations/admissions/admission-terms');
 const { movementOperations } = require('../operations/movements/movements');
 const { categories } = require('../operations/vehicles/vehicles');
 const { calculateTender, validateTender } = require('../operations/payments/tender');
+const { formDate } = require('./form-date');
 
 const lines = [
   ['cashNio', 'Efectivo', 'NIO'], ['cashUsd', 'Efectivo', 'USD'],
@@ -144,7 +145,7 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
 
   const receiptHistory = receiptHistoryOperations(pool);
   route('get', '/receipts/history', async (req, res) => {
-    const model = await receiptHistory.history(req.token, req.query);
+    const model = await receiptHistory.history(req.token, { ...req.query, date:formDate(req.query.date) });
     return res.status(model.error ? 400 : 200).render('admissions/history', model);
   });
 

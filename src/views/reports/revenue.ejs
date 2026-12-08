@@ -1,42 +1,13 @@
-<%
-const { shift, blocked } = shiftState;
-const period = [...new Set([from, until].filter(Boolean))];
-const range = period.length ? period.map(day => format.date(day + 'T12:00:00Z')).join(' a ') : format.date(new Date());
-const shiftLabel = blocked ? 'Pendiente de cierre' : shift ? 'Activo' : 'Sin turno abierto';
-%>
-<%- include('../partials/start', { title: 'Resumen general', navSection: 'overview' }) %>
+<%# Detailed income report for the selected Managua calendar period. %>
+<%- include('../partials/start', { title: 'Ingresos del parqueo', navSection: 'revenue' }) %>
 <div class="section-stack">
   <header class="page-heading">
-    <h1>Resumen general</h1>
-    <p class="muted"><%= range %> · Hora de Nicaragua</p>
+    <h1>Ingresos del parqueo</h1>
+    <% if (data) { %><p class="muted"><%= format.period(filters.from, filters.until) %> · Hora de Nicaragua</p><% } %>
   </header>
-  <div class="metric-grid">
-    <dl class="card compact-stack metric-card">
-      <dt class="compact-stack"><%- include('../partials/icon', { name: 'wallet' }) %>Ingresos netos</dt>
-      <dd class="amount"><%= format.money(data.netNio) %></dd>
-    </dl>
-    <dl class="card compact-stack metric-card">
-      <dt class="compact-stack"><%- include('../partials/icon', { name: 'vehicle' }) %>Vehículos únicos</dt>
-      <dd class="amount"><%= data.uniqueVehicles.toLocaleString('es-NI') %></dd>
-    </dl>
-    <dl class="card compact-stack metric-card">
-      <dt class="compact-stack"><%- include('../partials/icon', { name: 'clock' }) %>Estado de turnos</dt>
-      <dd><span class="badge <%= blocked ? 'warning' : shift ? 'success' : '' %>"><%= shiftLabel %></span></dd>
-      <% if (shift) { %><dd class="meta"><a href="/shifts/<%= shift.shiftId %>/summary">Ver resumen del turno</a></dd><% } %>
-      <% if (!shift) { %><dd class="meta"><a href="/shifts">Ver historial de turnos</a></dd><% } %>
-    </dl>
-  </div>
-  <div class="workspace report-grid">
-  <section class="card stack" id="ingresos" aria-labelledby="revenue-title" tabindex="-1">
-    <div class="card-heading">
-      <h2 class="with-icon" id="revenue-title"><%- include('../partials/icon', { name: 'chart' }) %>Ingresos del parqueo</h2>
-      <small>Cifras del período</small>
-    </div>
-    <form class="report-filters" method="get">
-      <label>Desde <input name="from" type="date" value="<%= from || until || '' %>" required></label>
-      <label>Hasta inclusive <input name="until" type="date" value="<%= until || from || '' %>" required></label>
-      <button>Consultar</button>
-    </form>
+  <section class="card stack" id="ingresos" aria-label="Desglose de ingresos">
+    <%- include('period-filter') %>
+    <% if (data) { %>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Importes del período">
       <table class="money-table table-condensed">
         <caption class="visually-hidden">Desglose del período</caption>
@@ -51,23 +22,7 @@ const shiftLabel = blocked ? 'Pendiente de cierre' : shift ? 'Activo' : 'Sin tur
         <tfoot><tr class="total"><th scope="row">Neto</th><td><strong><%= format.money(data.netNio) %></strong></td></tr></tfoot>
       </table>
     </div>
-  </section>
-  <aside class="card stack" aria-labelledby="alerts-title">
-    <div class="card-heading">
-      <h2 class="with-icon" id="alerts-title"><%- include('../partials/icon', { name: 'clock' }) %>Vencimientos</h2>
-      <a class="meta" href="/parking/alerts">Ver alertas</a>
-    </div>
-    <% if (!data.expiringOrExpired.length) { %><p class="empty-state">Sin alertas de suscripción.</p><% } else { %>
-    <ul class="line-list">
-      <% for (const item of data.expiringOrExpired) { %>
-      <li class="strip">
-        <div><code><%= item.subscriptionId %></code><p class="muted meta"><%= format.dateTime(item.expiresAt) %></p></div>
-        <span class="badge warning"><%= item.status === 'expired' ? 'Vencida' : 'Por vencer' %></span>
-      </li>
-      <% } %>
-    </ul>
     <% } %>
-  </aside>
-  </div>
+  </section>
 </div>
 <%- include('../partials/end') %>
