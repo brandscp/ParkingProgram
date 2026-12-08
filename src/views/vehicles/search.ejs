@@ -53,7 +53,7 @@ const title = 'Control de vehículos';
                 <p class="muted"><%= [categories[details.category], details.make, details.driver].filter(Boolean).join(' · ') %></p>
               </div>
             </div>
-            <a href="/vehicles<%= searchQuery %>"><%= search ? 'Volver a resultados' : 'Buscar otro vehículo' %></a>
+            <a class="button secondary" href="/vehicles<%= searchQuery %>"><%= search ? 'Volver a resultados' : 'Buscar otro vehículo' %></a>
           </div>
           <% if (!movement.visit_id && !movement.billing && !movement.inside) { %>
           <span class="badge">Fuera del parqueo</span>
@@ -83,7 +83,7 @@ const title = 'Control de vehículos';
             <% if (movement.plan === 'monthly_covered') { %>
             <label>Área de entrada
               <select name="area" required>
-                <option value="">Seleccione el área</option>
+                <option value="" disabled selected>Seleccione el área</option>
                 <% if (!movement.full) { %><option value="covered">Parqueo bajo techo</option><% } %>
                 <option value="general">Parqueo general</option>
               </select>

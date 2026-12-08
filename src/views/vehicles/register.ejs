@@ -20,7 +20,7 @@ const field = error?.field ?? (error?.message === 'duplicate_plate' ? 'plate' : 
 <label><%= label %><%= name === 'phone' ? ' (opcional)' : name === 'plate' ? ' (solo si tiene placa)' : '' %>
 <% if (options) { %>
 <select name="<%= name %>" required <% if (field === name) { %>aria-invalid="true" aria-describedby="registration-error" autofocus<% } %>>
-<option value="">Seleccione</option>
+<option value="" disabled<% if (!Object.hasOwn(options, values[name])) { %> selected<% } %>>Seleccione</option>
 <% for (const [code, title] of Object.entries(options)) { %>
 <option value="<%= code %>" <% if (values[name] === code) { %>selected<% } %>><%= title %></option>
 <% } %>
@@ -33,7 +33,10 @@ const field = error?.field ?? (error?.message === 'duplicate_plate' ? 'plate' : 
 </label>
 <% } %>
 </div>
-<div class="actions"><button>Registrar y seleccionar</button><a href="/vehicles">Volver a la búsqueda</a></div>
+<div class="actions">
+  <button>Registrar y seleccionar</button>
+  <a class="button secondary" href="/vehicles">Volver a la búsqueda</a>
+</div>
 </form>
 </section>
 <%- include('../partials/end') %>

@@ -63,7 +63,7 @@ history. Each account remains subject to lot and session restrictions.
 
 ## Development setup
 
-The development app renders an EJS landing page over HTTPS after checking the
+The development app opens the sign-in form over HTTPS after checking the
 local PostgreSQL schema. Use synthetic data for this setup.
 
 ### Requirements
@@ -195,7 +195,7 @@ it when it expires. The certificate and key stay local. Restart the browser
 after installing the local CA if it still shows a certificate warning.
 
 Open [the local app](https://127.0.0.1:3443/) and confirm that the
-ParkingProgram page loads without a certificate warning. Stop the app with
+sign-in form loads without a certificate warning. Stop the app with
 Ctrl+C. If you mapped PostgreSQL to port 5433, set `APP_DB_PORT=5433` in
 `.env.postgres`; the app reads this file and uses the same local database and
 password. Set `APP_PORT` in that file if port 3443 is in use and update the

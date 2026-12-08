@@ -140,7 +140,7 @@ code { overflow-wrap: anywhere; }
   font-weight: 600;
   text-decoration: none;
 }
-.quick-link:hover { border-color: var(--accent); text-decoration: underline; }
+.quick-link:hover { border-color: var(--accent); background: var(--background); }
 .quick-link > span:not(.icon-tile) { min-width: 0; overflow-wrap: anywhere; }
 .quick-link > .icon { margin-inline-start: auto; }
 .panel-header {
@@ -168,6 +168,34 @@ input:not([type=hidden], [type=checkbox]), select {
   font-weight: 400;
 }
 input::placeholder { color: var(--muted); }
+select:required:invalid { color: var(--muted); }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select, select::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+  select::picker-icon { color: var(--link); }
+  select::picker(select) {
+    margin-block: var(--space-1);
+    max-height: min(18rem, 45vh);
+    padding: var(--space-1);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+  select option {
+    align-items: center;
+    min-height: var(--control-size);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+  }
+  select option:hover:not(:disabled) { background: var(--background); }
+  select option:checked:not(:disabled) { background: var(--action); color: var(--on-brand); }
+  select option:disabled { color: var(--muted); }
+  select option:focus-visible { outline-offset: -3px; }
+  select option:checked:focus-visible { outline-color: var(--on-brand); }
+  select option::checkmark { order: 1; margin-inline-start: auto; }
+}
 .search-control input {
   min-height: 3rem;
   margin-top: 0;

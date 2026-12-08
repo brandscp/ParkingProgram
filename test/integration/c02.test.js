@@ -59,6 +59,11 @@ test('two-lot session and credential lifecycle', async t => {
   const session = '/api/session';
   const pw = '/api/me/password';
   const creds = {login:'admina',password};
+  const entry = await send('GET','/',302);
+  assert.equal(entry.response.headers.get('location'),'/login');
+  const signIn = (await send('GET','/login',200)).text;
+  assert.match(signIn,/name="login"[^>]*autofocus/);
+  assert.match(signIn,/type="password" name="password"/);
   const untrustedOrigin = await send('POST',session,403,creds,{}, { Origin:'null' });
   for (const name of ['access-control-allow-origin', 'access-control-allow-credentials', 'set-cookie'])
     assert.equal(untrustedOrigin.response.headers.get(name), null);

@@ -1,7 +1,6 @@
 // Assembles Express without opening a listener or a database connection.
 const path = require('node:path');
 const express = require('express');
-const home = require('./routes/pages/home');
 const authRoutes = require('./routes/auth');
 
 function createApp(pool, origins = []) {
@@ -18,7 +17,6 @@ function createApp(pool, origins = []) {
     });
     next();
   });
-  app.get('/', home);
   app.get('/assets/parking.css', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'css', 'parking.css')));
   for (const directory of ['css', 'js']) {
     app.use('/assets/' + directory, express.static(path.join(__dirname, 'public', directory), {

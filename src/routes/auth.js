@@ -92,6 +92,7 @@ function authRoutes(pool, origins) {
     return { ...view, csrfToken: csrf(token) };
   }
 
+  route('get','/',(_req,res) => res.redirect('/login'));
   route('get','/login',(_req,res) => render(res,'login'));
   route('post',['/login','/api/session'],async (req,res) => {
     const body = input(req,['login','password']);
