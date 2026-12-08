@@ -171,25 +171,11 @@ from the host on port 5433. The Docker volume keeps the database between
 The password file supplies the initial password for a fresh volume.
 [Official PostgreSQL Docker image](https://hub.docker.com/_/postgres)
 
-### Apply and verify the schema
+### Prepare the database
 
-From the repo root, run these in order on the fresh development database.
-Stop at any error. Each numbered migration is applied once. The final check
-rolls back its test data and can be rerun.
-
-```text
-docker cp db parkingprogram-dev-db:/tmp/
-docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/migrations/001_parking.sql
-docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/migrations/002_admission.sql
-docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/migrations/003_collections.sql
-docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/migrations/004_session_lookup.sql
-docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/migrations/005_admission_quote_key.sql
-docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/tests/m3.sql
-```
-
-Look for `M3 schema checks passed`. The check validates database constraints.
-The [Windows client installation](docs/deployment/windows-deployment.md) is a later release
-step and uses native Windows services.
+[Apply and verify the schema](docs/database-setup.md#apply-and-verify-the-schema)
+before starting the app against a fresh development database. For a presentation
+or interactive testing, [set up a demo database](docs/database-setup.md#populate-a-demo-database).
 
 ### Start the HTTPS app
 
@@ -215,27 +201,6 @@ Ctrl+C. If you mapped PostgreSQL to port 5433, set `APP_DB_PORT=5433` in
 password. Set `APP_PORT` in that file if port 3443 is in use and update the
 browser URL accordingly.
 
-### Add a migration
-
-Add the next numbered SQL file under [db/migrations](db/migrations/), for
-example `006_example.sql`. Start it with `BEGIN;` and end it with
-`COMMIT;`. Keep previously applied files intact. On an existing development
-database with migrations 001–005 already applied, copy and run only the new
-file. Replace the example filename with the file you wrote:
-
-```text
-docker cp db/migrations/006_example.sql parkingprogram-dev-db:/tmp/006_example.sql
-docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/006_example.sql
-docker exec parkingprogram-dev-db psql -X -v ON_ERROR_STOP=1 -U postgres -d parkingprogram -f /tmp/db/tests/m3.sql
-```
-
-The final command uses the fixture copied during initial setup. Refresh it
-with `docker cp db parkingprogram-dev-db:/tmp/` if it changed. Record which
-migrations you applied. The project currently applies them manually with
-`psql`. Verify the new file both on an existing development database and in
-order on a fresh database. Commit the schema and any affected OpenAPI changes
-before generating the affected controllers.
-
 ## Documentation
 
 Use the [documentation index](docs/README.md) to find the requirements, OpenAPI
@@ -247,18 +212,13 @@ With development PostgreSQL and trusted HTTPS configured, run
 `node --env-file=.env.postgres --use-system-ca --test test/integration/c02.test.js`.
 The test creates and removes its own schema and populates synthetic accounts.
 
-For an interactive demonstration, create an empty disposable database named
-`parkingprogram_c02_test`, apply migrations 001–005, and select it with
-`POSTGRES_DB` in your local environment. Set `C02_TEST_PASSWORD` locally to a
-synthetic password of at least 15 characters. Run
-`node --env-file=.env.postgres db/fixtures/c02.js`, then `npm start` using
-the same database. Sign in at `/login` as `admina`, `operatora`, `adminb`
-or `operatorb`. The seed runs once on an empty database. See the
+For interactive testing with sample parking activity, follow
+[Populate a demo database](docs/database-setup.md#populate-a-demo-database). See the
 [C02 specification and acceptance matrix](docs/verification/c02-acceptance.md).
 
 ### C03–C05 local verification
 
-The same fixture supplies synthetic lots with configured tariffs and an open
+The demo fixture supplies synthetic lots with configured tariffs and an open
 operator shift. Sign in as `operatora`, register or select a vehicle, and choose
 **Cotizar entrada**. Enter the received amounts, calculate change, and confirm
 to open the committed receipt. If a response is lost, open the checkout or vehicle search in the same browser profile, sign in with the original account, and use **Verificar resultado**. Pending attempts survive closing the tab.
