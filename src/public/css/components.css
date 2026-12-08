@@ -20,6 +20,40 @@ code { overflow-wrap: anywhere; }
 .theme-toggle:hover { background: var(--background); }
 .theme-sun, [data-theme="dark"] .theme-moon { display: none; }
 [data-theme="dark"] .theme-sun { display: inline-flex; }
+.sign-in .card {
+  gap: 1.25rem;
+  box-shadow: var(--sign-in-shadow, var(--shadow));
+}
+.sign-in h1 { font-size: clamp(1.5rem, 3vw, 1.875rem); }
+.sign-in-form { gap: 1.25rem; }
+.sign-in-field { position: relative; }
+.sign-in-field > .icon {
+  position: absolute;
+  inset: 50% auto auto .875rem;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.sign-in .sign-in-field input {
+  min-height: 3.25rem;
+  padding-inline-start: 2.75rem;
+}
+.sign-in-field:has(.sign-in-visibility:not([hidden])) input { padding-inline-end: 3.5rem; }
+.sign-in .sign-in-visibility {
+  position: absolute;
+  inset: 3px 3px 3px auto;
+  min-height: 0;
+  border-color: transparent;
+}
+.sign-in-visibility span { display: flex; }
+.sign-in-visibility:focus-visible { outline-offset: -3px; }
+.sign-in-form > button { min-height: 3.5rem; }
+.sign-in-help {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.sign-in-footer { margin-top: var(--space-6); text-align: center; }
+:root:not([data-theme="dark"]) { --sign-in-shadow: 0 12px 30px rgb(11 31 59 / 10%); }
 .page.account-page { max-width: 65rem; }
 .account-actions { padding-top: var(--space-4); border-top: 1px solid var(--border); }
 .account-links a { min-height: var(--control-size); padding-inline: var(--space-1); }
@@ -261,6 +295,58 @@ button:disabled { background: var(--background); border-color: var(--border); co
 .total .amount { font-size: clamp(1.5rem, 3vw, 2rem); }
 .metric-grid .card { padding: 1.125rem; }
 .metric-grid .icon { color: var(--accent); }
+.overview-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.overview-heading h1 { font-size: clamp(1.5rem, 3vw, 1.75rem); }
+.overview-period {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .875rem;
+}
+.overview-period .icon, .overview-page .icon-tile .icon { color: inherit; }
+.overview-period strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.overview-period time { white-space: nowrap; }
+.overview-page .metric-grid { gap: var(--space-6); }
+.overview-page .metric-card {
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 4px solid var(--action);
+}
+.overview-page .metric-card dt { font-weight: 650; }
+.overview-page .icon-tile { width: 2.25rem; height: 2.25rem; border-radius: 50%; }
+.overview-metric-value { display: grid; align-content: start; gap: var(--space-1); }
+.overview-metric-value .meta { font-weight: 400; }
+.overview-page .metric-card .amount { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+.overview-page .overview-shift::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.overview-panels { align-items: stretch; }
+.overview-alerts .card-heading { column-gap: var(--space-2); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+.overview-alerts .card-heading > .button { padding-inline: var(--space-3); }
+.overview-alerts .empty-state .icon-tile {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--success-surface);
+  color: var(--success);
+}
+.overview-alerts .empty-state .icon { width: 1rem; height: 1rem; }
 .report-filters {
   display: flex;
   flex-wrap: wrap;

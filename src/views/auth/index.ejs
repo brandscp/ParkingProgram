@@ -9,15 +9,36 @@
   pageLogout: page === 'password'
 }) %>
 <section class="card stack">
-<% if (page === 'login') { %><img class="sign-in-mark" src="/assets/parking-mark.svg" alt="" width="48" height="48"><% } %>
+<% if (page === 'login') { %><img class="sign-in-mark" src="/assets/parking-mark.svg" alt="" width="56" height="56"><% } %>
+<div class="page-heading">
 <h1><%= pageTitle %></h1>
+<% if (page === 'login') { %><p class="muted">Ingrese con su usuario para abrir o continuar su turno.</p><% } %>
+</div>
 <% if (page === 'login') { %>
 <% if (typeof message !== 'undefined') { %><%- include('../partials/alert', { id: 'login-error', tone: 'error', message }) %><% } %>
-<form class="stack" method="post" action="/login">
-  <label>Usuario <input name="login" autocomplete="username" autofocus required></label>
-  <label>Contraseña <input type="password" name="password" autocomplete="current-password" required></label>
+<form class="stack sign-in-form" method="post" action="/login">
+  <div>
+    <label for="sign-in-user">Usuario</label>
+    <div class="sign-in-field">
+      <%- include('../partials/icon', { name: 'person' }) %>
+      <input id="sign-in-user" name="login" autocomplete="username" autofocus required>
+    </div>
+  </div>
+  <div>
+    <label for="sign-in-password">Contraseña</label>
+    <div class="sign-in-field">
+      <%- include('../partials/icon', { name: 'lock' }) %>
+      <input id="sign-in-password" type="password" name="password" autocomplete="current-password" required>
+      <button type="button" class="icon-button secondary sign-in-visibility" aria-label="Ver contraseña"
+        aria-controls="sign-in-password" data-password-visibility hidden>
+        <span data-password-eye><%- include('../partials/icon', { name: 'eye' }) %></span>
+        <span data-password-eye-off hidden><%- include('../partials/icon', { name: 'eye-off' }) %></span>
+      </button>
+    </div>
+  </div>
   <button>Iniciar sesión</button>
 </form>
+<p class="sign-in-help meta muted">¿No puede ingresar? Consulte al administrador del turno.</p>
 <% } else if (page === 'password') { %>
 <% if (actor.passwordChangeRequired) { %><p class="notice warning">Debe cambiar su contraseña para continuar.</p><% } %>
 <form class="stack" method="post" action="/account/password">
@@ -50,4 +71,8 @@
 <a href="/login">Iniciar sesión</a>
 <% } %>
 </section>
+<% if (page === 'login') { %>
+<p class="sign-in-footer meta muted">Control de Parqueo · Diriamba</p>
+<script src="/assets/js/sign-in.js" defer></script>
+<% } %>
 <%- include('../partials/end') %>

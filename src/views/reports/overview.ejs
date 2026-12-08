@@ -1,9 +1,19 @@
 <%# Administrator overview with period metrics, current shifts, and upcoming expirations. %>
-<%- include('../partials/start', { title: 'Resumen general', navSection: 'overview' }) %>
+<%- include('../partials/start', { title: 'Resumen general', navSection: 'overview', layout: 'overview-page' }) %>
 <div class="section-stack">
-  <header class="page-heading">
-    <h1>Resumen general</h1>
-    <% if (data) { %><p class="muted"><%= format.period(filters.from, filters.until) %> · Hora de Nicaragua</p><% } %>
+  <header class="overview-heading">
+    <div class="page-heading">
+      <h1>Resumen general</h1>
+      <% if (data) { %><p class="muted"><%= format.period(filters.from, filters.until) %> · Hora de Nicaragua</p><% } %>
+    </div>
+    <% if (data) { %>
+    <p class="overview-period">
+      <%- include('../partials/icon', { name: 'calendar' }) %>
+      <span>Período activo
+        <strong><time datetime="<%= filters.from %>"><%= format.inputDate(filters.from) %></time> – <time datetime="<%= filters.until %>"><%= format.inputDate(filters.until) %></time></strong>
+      </span>
+    </p>
+    <% } %>
   </header>
   <% if (data) {
     const { shift, blocked } = shiftState;
@@ -11,35 +21,47 @@
   %>
   <div class="metric-grid">
     <dl class="card compact-stack metric-card">
-      <dt class="with-icon"><%- include('../partials/icon', { name: 'wallet' }) %>Ingresos netos</dt>
-      <dd class="amount"><%= format.money(data.netNio) %></dd>
-      <dd class="meta"><a class="button secondary" href="/reports/revenue?<%= new URLSearchParams(filters) %>">Ver desglose</a></dd>
+      <dt class="with-icon"><span class="icon-tile"><%- include('../partials/icon', { name: 'wallet' }) %></span>Ingresos netos</dt>
+      <dd class="overview-metric-value">
+        <strong class="amount"><%= format.money(data.netNio) %></strong>
+        <p class="meta muted">Total del período seleccionado</p>
+      </dd>
+      <dd><a class="button secondary" href="/reports/revenue?<%= new URLSearchParams(filters) %>">Ver desglose</a></dd>
     </dl>
     <dl class="card compact-stack metric-card">
-      <dt class="with-icon"><%- include('../partials/icon', { name: 'vehicle' }) %>Vehículos únicos</dt>
-      <dd class="amount"><%= data.uniqueVehicles.toLocaleString('es-NI') %></dd>
+      <dt class="with-icon"><span class="icon-tile"><%- include('../partials/icon', { name: 'vehicle' }) %></span>Vehículos únicos</dt>
+      <dd class="overview-metric-value">
+        <strong class="amount"><%= data.uniqueVehicles.toLocaleString('es-NI') %></strong>
+        <p class="meta muted">Vehículos distintos que entraron durante el período seleccionado</p>
+      </dd>
     </dl>
     <dl class="card compact-stack metric-card">
-      <dt class="with-icon"><%- include('../partials/icon', { name: 'clock' }) %>Estado de turnos</dt>
-      <dd><span class="badge <%= blocked ? 'warning' : shift ? 'success' : '' %>"><%= shiftLabel %></span></dd>
-      <dd class="meta">
+      <dt class="with-icon"><span class="icon-tile"><%- include('../partials/icon', { name: 'clock' }) %></span>Estado de turnos</dt>
+      <dd class="overview-metric-value">
+        <span class="badge overview-shift <%= blocked ? 'warning' : shift ? 'success' : '' %>"><%= shiftLabel %></span>
+        <p class="meta muted">Estado actual</p>
+      </dd>
+      <dd>
         <a class="button secondary" href="<%= shift ? '/shifts/' + shift.shiftId + '/summary' : '/shifts' %>"><%= shift ? 'Ver resumen del turno' : 'Ver historial de turnos' %></a>
       </dd>
     </dl>
   </div>
   <% } %>
-  <div class="<%= data ? 'workspace report-grid' : 'stack' %>">
+  <div class="<%= data ? 'workspace report-grid overview-panels' : 'stack' %>">
     <section class="card stack" aria-labelledby="summary-period">
       <h2 id="summary-period">Período del resumen</h2>
       <%- include('period-filter') %>
+      <p class="meta muted">Las tarjetas de ingresos y vehículos reflejan este período, en hora de Nicaragua.</p>
     </section>
     <% if (data) { %>
-    <aside class="card stack" aria-labelledby="alerts-title">
+    <aside class="card stack overview-alerts" aria-labelledby="alerts-title">
       <div class="card-heading">
         <h2 class="with-icon" id="alerts-title"><%- include('../partials/icon', { name: 'clock' }) %>Vencimientos</h2>
         <a class="button secondary" href="/parking/alerts">Ver alertas</a>
       </div>
-      <% if (!data.expiringOrExpired.length) { %><p class="empty-state">Sin alertas de suscripción.</p><% } else { %>
+      <% if (!data.expiringOrExpired.length) { %>
+      <p class="empty-state with-icon"><span class="icon-tile success"><%- include('../partials/icon', { name: 'check' }) %></span>Sin alertas de suscripción.</p>
+      <% } else { %>
       <ul class="line-list">
         <% for (const item of data.expiringOrExpired) { %>
         <li class="strip">
