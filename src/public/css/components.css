@@ -575,6 +575,8 @@ button:disabled { background: var(--background); border-color: var(--border); co
 }
 .registration-fields { gap: var(--space-4); }
 .registration-fields label { font-size: .875rem; }
+.registration-fields input:disabled { background: var(--background); border-color: var(--border); color: var(--muted); }
+.registration-required { margin-inline-start: .125rem; color: var(--error); }
 .registration-note { align-items: flex-start; margin-inline: clamp(1rem, 3vw, 1.5rem); color: var(--muted); }
 .registration-actions {
   display: flex;

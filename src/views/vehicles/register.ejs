@@ -2,7 +2,7 @@
 <%
 const labels = {
   driver: 'Nombre del conductor', cedula: 'Cédula', phone: 'Teléfono (opcional)',
-  category: 'Categoría', plateStatus: 'Estado de placa', plate: 'Placa (si tiene)',
+  category: 'Categoría', plateStatus: 'Estado de placa', plate: 'Placa',
   make: 'Marca', color: 'Color', description: 'Descripción'
 };
 const placeholders = {
@@ -14,6 +14,8 @@ const groups = [
   { title: 'Datos del vehículo', icon: 'vehicle', fields: ['category', 'plateStatus', 'plate', 'make', 'color', 'description'] }
 ];
 const states = { plated: 'Con placa', none: 'Sin placa', pending: 'En trámite' };
+const requiredFields = ['driver', 'category', 'plateStatus'];
+const requiredFor = { plate: 'plated', cedula: 'none pending', make: 'none pending', color: 'none pending', description: 'none pending' };
 const field = error?.field ?? (error?.message === 'duplicate_plate' ? 'plate' : null);
 %>
 <%- include('../partials/start', { title: 'Registrar vehículo', navSection: 'vehicles', layout: 'task-page' }) %>
@@ -39,10 +41,14 @@ const field = error?.field ?? (error?.message === 'duplicate_plate' ? 'plate' : 
         <div class="<%= group.icon === 'vehicle' ? 'field-grid registration-fields' : 'stack registration-fields' %>">
           <% for (const name of group.fields) {
             const options = name === 'category' ? categories : name === 'plateStatus' ? states : null;
+            const required = requiredFields.includes(name);
+            const requirement = requiredFor[name];
+            const describedBy = [name === 'plateStatus' && 'registration-rules', field === name && 'registration-error'].filter(Boolean).join(' ');
           %>
-          <label><%= labels[name] %>
+          <label<% if (requirement) { %> data-required-for="<%= requirement %>"<% } %>><%= labels[name] %>
+          <% if (required || requirement) { %><span class="registration-required" aria-hidden="true"<% if (!required) { %> hidden<% } %>>*</span><% } %>
           <% if (options) { %>
-            <select name="<%= name %>" required<% if (field === name) { %> aria-invalid="true" aria-describedby="registration-error" autofocus<% } %>>
+            <select name="<%= name %>" required<% if (describedBy) { %> aria-describedby="<%= describedBy %>"<% } %><% if (field === name) { %> aria-invalid="true" autofocus<% } %>>
               <option value="" disabled<% if (!Object.hasOwn(options, values[name])) { %> selected<% } %>><%= name === 'category' ? 'Seleccione una categoría' : 'Seleccione el estado' %></option>
               <% for (const [code, title] of Object.entries(options)) { %>
               <option value="<%= code %>"<% if (values[name] === code) { %> selected<% } %>><%= title %></option>
@@ -50,7 +56,7 @@ const field = error?.field ?? (error?.message === 'duplicate_plate' ? 'plate' : 
             </select>
           <% } else { %>
             <input name="<%= name %>" type="<%= name === 'phone' ? 'tel' : 'text' %>" value="<%= values[name] ?? '' %>"
-              placeholder="<%= placeholders[name] %>" maxlength="500"<% if (name === 'driver') { %> required<% } %><% if (field === name) { %> aria-invalid="true" aria-describedby="registration-error" autofocus<% } %>>
+              placeholder="<%= placeholders[name] %>" maxlength="500"<% if (required) { %> required<% } %><% if (field === name) { %> aria-invalid="true" aria-describedby="registration-error" autofocus<% } %>>
           <% } %>
           </label>
           <% } %>
@@ -58,10 +64,14 @@ const field = error?.field ?? (error?.message === 'duplicate_plate' ? 'plate' : 
       </section>
       <% } %>
     </div>
-    <p class="notice with-icon registration-note"><%- include('../partials/icon', { name: 'vehicle' }) %><span>Para vehículos sin placa o en trámite, indique cédula, marca, color y descripción.</span></p>
+    <p class="notice with-icon registration-note" id="registration-rules">
+      <%- include('../partials/icon', { name: 'vehicle' }) %>
+      <span>Los campos con asterisco (*) son obligatorios. Con placa, ingrese la placa. Sin placa o en trámite, indique cédula, marca, color y descripción.</span>
+    </p>
     <div class="registration-actions">
       <button>Registrar y seleccionar<%- include('../partials/icon', { name: 'chevron-right' }) %></button>
     </div>
   </form>
 </div>
+<script src="/assets/js/vehicle-registration.js" defer></script>
 <%- include('../partials/end') %>
