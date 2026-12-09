@@ -6,21 +6,21 @@
 
 Start with the [README setup](README.md#development-setup). Use the
 [PRD](docs/requirements/PRD.md), [OpenAPI](docs/openapi.json), and
-[verification plan](docs/verification/verification-plan.md#planned-cases) for task details.
-Validate and commit contract and schema revisions before generating the affected
-controllers.
+[verification plan](docs/verification/verification-plan.md#planned-cases) for
+task details. Validate and commit contract and schema revisions before
+generating the affected controllers.
 
 ## Course delivery
 
-| Task                                  | Done when                                                                                                                                              | Depends on |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| C01 · Bootstrap the app and test DB   | Express/EJS runs locally over trusted HTTPS. Migrations and a two-lot fixture run from documented commands.                                            | —          |
-| C02 · Sign in and enforce lot scope   | Session cookies, role checks, validation and errors work through forms and REST. Lot A cannot read or modify lot B.                                    | C01        |
-| C03 · Open a shift and find a vehicle | Operator opens their shift and can search, select, or register a vehicle.                                                                              | C02        |
-| C04 · Quote and record paid entry     | Server quotes the tariff and tender. Confirming creates one entry and receipt.                                                                         | C03        |
-| C05 · Recover a payment result        | Retry returns the original receipt. Lost responses and restarts produce no duplicate charge.                                                           | C04        |
-| C06 · Settle exit and support reentry | Full payment permits exit. An unpaid vehicle stays inside. Valid reentry adds no charge.                                                               | C04        |
-| C07 · Close and review the shift      | Operator sees their totals. Admin resolves an open shift and reviews daily revenue.                                                                    | C04        |
+| Task                                  | Done when                                                                                                                                                       | Depends on |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| C01 · Bootstrap the app and test DB   | Express/EJS runs locally over trusted HTTPS. Migrations and a two-lot fixture run from documented commands.                                                     | —          |
+| C02 · Sign in and enforce lot scope   | Session cookies, role checks, validation and errors work through forms and REST. Lot A cannot read or modify lot B.                                             | C01        |
+| C03 · Open a shift and find a vehicle | Operator opens their shift and can search, select, or register a vehicle.                                                                                       | C02        |
+| C04 · Quote and record paid entry     | Server quotes the tariff and tender. Confirming creates one entry and receipt.                                                                                  | C03        |
+| C05 · Recover a payment result        | Retry returns the original receipt. Lost responses and restarts produce no duplicate charge.                                                                    | C04        |
+| C06 · Settle exit and support reentry | Full payment permits exit. An unpaid vehicle stays inside. Valid reentry adds no charge.                                                                        | C04        |
+| C07 · Close and review the shift      | Operator sees their totals. Admin resolves an open shift and reviews daily revenue.                                                                             | C04        |
 | C08 · Verify and rehearse the demo    | Run the workflow and two-lot checks. Collect [rubric evidence](docs/planning/course-alignment.md#rubric-and-evidence-to-produce) and rehearse the live defense. | C05–C07    |
 
 Course staff acceptance of this demo scope is pending. Move any extra
@@ -31,11 +31,11 @@ from committed records.
 
 ## Client delivery after the course
 
-| Task                                          | Done when                                                                                                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P01 · Subscriptions and covered parking       | Purchases, renewals, credits, alerts and concurrent admissions pass their checks.                                                                 |
-| P02 · Corrections, settings and reporting     | Admin workflows preserve financial history and produce the required Excel output.                                                                 |
-| P03 · Paper reconciliation                    | Administrator reconciles actual presence and handles PARK-10 departures.                                                                          |
+| Task                                          | Done when                                                                                                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P01 · Subscriptions and covered parking       | Purchases, renewals, credits, alerts and concurrent admissions pass their checks.                                                                            |
+| P02 · Corrections, settings and reporting     | Admin workflows preserve financial history and produce the required Excel output.                                                                            |
+| P03 · Paper reconciliation                    | Administrator reconciles actual presence and handles PARK-10 departures.                                                                                     |
 | P04 · Snapshots and USB recovery              | Automatic retention and an isolated, real USB restore pass the [recovery checks](docs/deployment/windows-recovery.md#4-windows-release-evidence-to-collect). |
 | P05 · Windows installation and owner handover | [Windows deployment](docs/deployment/windows-deployment.md) works on the client LAN. Owner can check backup status and use the recovery instructions.        |
 
@@ -45,10 +45,10 @@ go-live.
 
 ## Kickoff with the teammate
 
-- Brandon owns C01 and C02. Fernando starts the C03 vehicle and shift pages
-  and verifies the development setup on Windows. Agree on form and session
-  inputs before integration. Either contributor can claim the next ready
-  issue after this initial split.
+- Brandon owns C01 and C02. Fernando starts the C03 vehicle and shift pages and
+  verifies the development setup on Windows. Agree on form and session inputs
+  before integration. Either contributor can claim the next ready issue after
+  this initial split.
 - Keep the live assignee, status and pull request on the shared board. Before
   starting a task, claim its issue and move it to **In Progress**. Use **Ready →
   In Progress → Review → Done**, and leave blockers on the issue.
@@ -87,9 +87,9 @@ tasks are claimed.
    **ParkingProgram** and keep visibility private.
 2. In the Project settings, open **Manage access** and give Fernando **Write**
    access. Give him repository access separately if needed.
-3. Add repository issues for C01–C08. Set the board columns to **Ready**,
-   **In Progress**, **Review**, and **Done**. Assign C01–C02 to Brandon and
-   C03 to Fernando. Leave the other issues available to claim when ready.
+3. Add repository issues for C01–C08. Set the board columns to **Ready**, **In
+   Progress**, **Review**, and **Done**. Assign C01–C02 to Brandon and C03 to
+   Fernando. Leave the other issues available to claim when ready.
 
 [Create a personal project](https://docs.github.com/en/issues/planning-and-tracking-with-projects/creating-projects/creating-a-project#creating-a-user-project)
 

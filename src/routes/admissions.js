@@ -105,7 +105,7 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
     try {
       const { result, replayed } = await ops.confirm(req.token, requestKey(req), { ...input, tender });
       return isApi(req) ? res.status(replayed ? 200 : 201).json(result) :
-        res.redirect(303, '/receipts/' + result.receiptId);
+        res.redirect(303, receiptPath(result.receiptId, replayed));
     } catch (error) {
       if (error.message === 'quote_changed') {
         if (isApi(req)) return res.status(409).json({ code: error.message, revisedQuote: error.revisedQuote });
@@ -125,9 +125,13 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
     }
   });
 
+  function receiptPath(id, recovered) {
+    return '/receipts/' + id + (recovered ? '?recuperado=1' : '');
+  }
+
   async function showOperation(req, res, result) {
     const receipt = result.resources.find(item => item.kind === 'receipt');
-    if (receipt) return res.redirect(303, '/receipts/' + receipt.id);
+    if (receipt) return res.redirect(303, receiptPath(receipt.id, true));
     const vehicle = result.resources.find(item => item.kind === 'vehicle');
     if (vehicle) return res.redirect(303, '/vehicles/' + vehicle.id);
     return res.render('operations/result', { result, actor: await authorize(pool, req.token) });
@@ -157,7 +161,10 @@ module.exports = function admissionRoutes(pool, { route, isApi, protect, request
     const input = lookupReceipt ? receiptId : requestId;
     const id = typeof input === 'string' ? input.trim() : input;
     try {
-      if (lookupReceipt) return res.render('admissions/receipt', await ops.receipt(req.token, id));
+      if (lookupReceipt) {
+        const model = await ops.receipt(req.token, id);
+        return res.render('admissions/receipt', { ...model, recovered: req.query.recuperado === '1' });
+      }
       return await showOperation(req, res, await ops.operation(req.token, id));
     } catch (error) {
       if (!['invalid_request', 'not_found'].includes(error.message)) throw error;

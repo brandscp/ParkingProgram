@@ -228,7 +228,12 @@ test('C04 paid entry and C05 recovery over HTTPS', async t => {
     const operationLookup = id => '/receipts?' + new URLSearchParams({ requestId: id });
     const recovered = await request(operationLookup(key), { actor: operator });
     assert.equal(recovered.status, 303);
-    assert.equal(recovered.response.headers.get('location'), '/receipts/' + receiptId);
+    const recoveredPath = '/receipts/' + receiptId + '?recuperado=1';
+    assert.equal(recovered.response.headers.get('location'), recoveredPath);
+    const recoveredPage = await request(recoveredPath, { actor: operator });
+    assert.equal(recoveredPage.status, 200);
+    assert.match(recoveredPage.data, /Recibo recuperado/);
+    assert.doesNotMatch(html.data, /Recibo recuperado/);
     for (const id of [key, randomUUID()]) {
       const unavailable = await request(operationLookup(id), { actor: foreign });
       assert.equal(unavailable.status, 404);
@@ -240,16 +245,25 @@ test('C04 paid entry and C05 recovery over HTTPS', async t => {
     assert.deepEqual(counts, { visits: 1, receipts: 1, coverage: 1, presence: 1, allocations: 1 });
   });
 
-  await t.test('normal HTML forms share the same quote, preview and committed receipt operations', async () => {
-    const vehicleId = await vehicle(admin, 'PAID-FORM');
+  await t.test('HTML forms register, quote and issue a receipt for a vehicle without a plate', async () => {
+    const registered = await request('/vehicles', { actor: admin, form: true, body: {
+      csrfToken: admin.csrfToken, requestId: randomUUID(), driver: 'Conductor ficticio', category: 'sedan',
+      plateStatus: 'none', plate: '', cedula: 'TEST-PAID', make: 'Marca', color: 'Azul', description: 'Etiqueta verde'
+    } });
+    assert.equal(registered.status, 303, registered.data);
+    const vehiclePath = registered.response.headers.get('location');
+    assert.match(vehiclePath, /^\/vehicles\/[\da-f-]+$/);
+    const vehicleId = vehiclePath.split('/').at(-1);
     const fields = html => Object.fromEntries([...html.matchAll(/<input type="hidden" name="([^"]+)" value="([^"]*)"/g)]
       .map(([, name, value]) => [name, value
         .replaceAll('&#34;', '"').replaceAll('&#39;', "'").replaceAll('&gt;', '>').replaceAll('&lt;', '<').replaceAll('&amp;', '&')]));
-    const selected = await request('/vehicles/' + vehicleId, { actor: admin, form: true });
+    const selected = await request(vehiclePath, { actor: admin });
+    assert.equal(selected.status, 200);
     assert.match(selected.data, /Cotizar entrada/);
     const reviewed = await request('/parking/daily-admissions/quote', { actor: admin, form: true,
       body: { csrfToken: admin.csrfToken, vehicleId } });
     assert.equal(reviewed.status, 200);
+    assert.match(reviewed.data, /Sin placa/);
     const quoted = fields(reviewed.data);
     const preview = await request('/payments/change-preview', { actor: admin, form: true,
       body: { csrfToken: admin.csrfToken, vehicleId, quoteToken: quoted.quoteToken, cashNio: '100' } });
@@ -268,7 +282,9 @@ test('C04 paid entry and C05 recovery over HTTPS', async t => {
     const receipt = await request('/api' + location, { actor: admin });
     assert.equal(receipt.status, 200);
     assert.equal(receipt.data.shiftId, null);
-    assert.match((await request(location, { actor: admin })).data, /PAID-FORM/);
+    const html = await request(location, { actor: admin });
+    assert.equal(html.status, 200);
+    assert.match(html.data, /<dt class="meta">Placa<\/dt><dd>Sin placa<\/dd>/);
     assert.equal((await request('/api' + location, { actor: operator })).status, 404);
   });
 

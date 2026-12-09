@@ -52,10 +52,10 @@ if (receipt) {
     }
   }
 
-  function goToReceipt(receiptId) {
+  function goToReceipt(receiptId, recovered) {
     draft.receiptId = receiptId;
     localStorage.setItem(prefix + draft.key, JSON.stringify(draft));
-    location.assign('/receipts/' + encodeURIComponent(receiptId));
+    location.assign('/receipts/' + encodeURIComponent(receiptId) + (recovered ? '?recuperado=1' : ''));
   }
 
   function lock() {
@@ -100,9 +100,11 @@ if (receipt) {
       if (response.ok) {
         const id = submitting ? result.receiptId : result.resources.find(item => item.kind === 'receipt')?.id;
         if (!id) throw new Error('Missing receipt');
-        goToReceipt(id);
+        const recovered = !submitting || (!draft.visitId && response.status === 200);
+        goToReceipt(id, recovered);
         return;
       }
+      if (editable) editable.hidden = true;
       if (!submitting && response.status === 404) {
         show('Todavía no hay un resultado registrado. Puede reintentar el mismo cobro.');
         retry.hidden = false;
@@ -145,6 +147,7 @@ if (receipt) {
   if (draft) lock();
   confirm?.addEventListener('submit', event => {
     event.preventDefault();
+    if (busy) return;
     draft = load();
     if (draft) return lock();
     if (pending.dataset.storageUnavailable) {
@@ -163,7 +166,8 @@ if (receipt) {
       return;
     }
     draft = next;
-    lock();
+    confirm.querySelector('button').textContent = 'Confirmando cobro…';
+    if (editable) editable.inert = true;
     request('confirm');
   });
 }

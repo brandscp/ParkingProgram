@@ -11,6 +11,9 @@ const hasCorrections = receipt.correctionIds.length > 0;
       <a class="button" href="/vehicles">Buscar otro vehículo</a>
     </div>
   </div>
+  <% if (typeof recovered !== 'undefined' && recovered) { %>
+  <p class="notice receipt-tools"><strong>Recibo recuperado.</strong> Este comprobante corresponde a una operación anterior. Consultarlo no vuelve a cobrar ni registra otro movimiento.</p>
+  <% } %>
   <article class="card receipt" id="comprobante">
     <header class="panel-header compact-stack">
       <div class="with-icon">
