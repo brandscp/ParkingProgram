@@ -4,10 +4,13 @@
 }[page]; %>
 <%- include('../partials/start', {
   title: pageTitle,
-  layout: page === 'login' ? 'narrow sign-in' : 'narrow',
+  layout: page === 'login' ? 'narrow sign-in' : page === 'operators' ? 'task-page' : 'narrow',
   navSection: 'account',
   pageLogout: page === 'password'
 }) %>
+<% if (page === 'operators') { %>
+<%- include('operators', { title: pageTitle }) %>
+<% } else { %>
 <section class="card stack">
 <% if (page === 'login') { %><img class="sign-in-mark" src="/assets/parking-mark.svg" alt="" width="56" height="56"><% } %>
 <div class="page-heading">
@@ -48,20 +51,6 @@
   <button>Cambiar contraseña</button>
 </form>
 <%- include('logout') %>
-<% } else if (page === 'operators') { %>
-<% if (!operators.length) { %><p class="muted">Sin operadores registrados.</p><% } %>
-<% for (const operator of operators) { %>
-<form method="post" action="/operators/<%= operator.operatorId %>/password-resets">
-  <fieldset class="stack">
-    <legend><%= operator.login %></legend>
-    <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-    <input type="hidden" name="requestId" value="<%= randomUUID() %>">
-    <label><input type="checkbox" name="identityConfirmed" value="true" required> Confirmé su identidad en persona</label>
-    <div><button class="secondary">Restablecer contraseña</button></div>
-  </fieldset>
-</form>
-<% } %>
-<a href="/account">Mi cuenta</a>
 <% } else if (page === 'reset') { %>
 <% if (result.alreadyReset) { %><p class="notice">Esta solicitud ya se procesó.</p>
 <% } else { %><p class="notice success">Entregue esta contraseña temporal al operador: <code><%= result.temporaryPassword %></code></p><% } %>
@@ -71,6 +60,7 @@
 <a href="/login">Iniciar sesión</a>
 <% } %>
 </section>
+<% } %>
 <% if (page === 'login') { %>
 <p class="sign-in-footer meta muted">Control de Parqueo · Diriamba</p>
 <script src="/assets/js/sign-in.js" defer></script>

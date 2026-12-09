@@ -127,6 +127,56 @@ code { overflow-wrap: anywhere; }
 .vehicle-work { padding: 0; }
 .vehicle-work > section { padding: var(--space-5); }
 .vehicle-work > section + section { border-top: 1px solid var(--border); }
+.page.shift-status-page {
+  max-width: 47rem;
+  padding-block-start: clamp(2rem, 12vh, 6rem);
+}
+.shift-status-card {
+  padding: clamp(1rem, 3.5vw, 2rem);
+  border-top: 4px solid var(--action);
+  border-radius: .75rem;
+}
+:root:not([data-theme="dark"]) .shift-status-card { box-shadow: 0 12px 30px rgb(11 31 59 / 7%); }
+.shift-status-blocked { border-top-color: var(--warning-border); }
+.shift-status-card h1 { gap: .875rem; font-size: clamp(1.5rem, 3vw, 1.75rem); }
+.shift-status-card .icon-tile {
+  border-radius: .625rem;
+  background: color-mix(in srgb, var(--surface) 90%, var(--link));
+}
+.shift-status-card .icon-tile .icon { width: 1.5rem; height: 1.5rem; }
+.shift-status-card .shift-status-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border-radius: .625rem;
+}
+.shift-status-warning > .icon { margin-top: .125rem; }
+.shift-status-warning h2 { font-size: 1rem; }
+.shift-status-warning p { margin-top: var(--space-1); }
+.shift-status-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: .625rem;
+  background: var(--background);
+}
+.shift-status-details > div { padding: .875rem 1rem; }
+.shift-status-details > :only-child { grid-column: 1 / -1; }
+.shift-status-details > div + div { border-inline-start: 1px solid var(--border); }
+.shift-status-details dt { font-size: .875rem; }
+.shift-status-details dd { margin-top: var(--space-1); font-variant-numeric: tabular-nums; }
+.shift-status-actions {
+  gap: .625rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--border);
+}
+.shift-status-actions .button { padding-inline: .75rem; border-radius: .5rem; font-size: .875rem; }
+.shift-status-actions .icon { width: 1.125rem; height: 1.125rem; }
+@media (max-width: 36rem) {
+  .shift-status-details { grid-template-columns: minmax(0, 1fr); }
+  .shift-status-details > div + div { border-inline-start: 0; border-top: 1px solid var(--border); }
+  .shift-status-actions { display: grid; }
+}
 .shift-collected { display: grid; gap: var(--space-1); }
 .shift-collected .amount { font-size: 1.625rem; }
 .shift-panel .table-scroll { font-size: .875rem; }
@@ -454,6 +504,84 @@ button:disabled { background: var(--background); border-color: var(--border); co
   color: var(--success);
 }
 .overview-alerts .empty-state .icon { width: 1rem; height: 1rem; }
+.page.task-page { padding-block-start: clamp(1.25rem, 2.4vw, 2.125rem); }
+.task-page .section-stack { gap: var(--space-5); }
+.task-heading h1 { font-size: clamp(1.5rem, 3vw, 1.75rem); }
+.task-heading .button { padding-inline: var(--space-3); }
+.task-heading .icon, .parking-status-nav .icon { width: 1rem; height: 1rem; }
+.task-page .card { border-radius: .75rem; }
+.task-page .task-accent { border-top: 4px solid var(--action); }
+.task-page .icon-tile {
+  width: 2.5rem;
+  height: 2.5rem;
+  background: color-mix(in srgb, var(--surface) 90%, var(--link));
+}
+.operator-reset-form, .parking-capacity {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--background);
+}
+.operator-reset-heading { align-items: flex-start; }
+.operator-reset-heading > .icon, .registration-note > .icon { color: var(--link); }
+.operator-reset-heading p { margin-top: var(--space-1); }
+.operator-reset-actions { padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.operator-reset-actions label { min-height: var(--control-size); }
+.operator-reset-actions input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; }
+.parking-status-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  width: fit-content;
+  padding: .1875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+.parking-status-nav .secondary { border-color: transparent; color: var(--muted); }
+.parking-capacity { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
+.parking-capacity > div { min-width: 0; padding: var(--space-3) var(--space-4); }
+.parking-capacity > div + div { border-inline-start: 1px solid var(--border); }
+.parking-capacity dt { font-size: .875rem; }
+.parking-capacity dd { font-size: 1.875rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.parking-capacity small { color: var(--muted); font-size: 1rem; font-weight: 500; }
+.parking-capacity-meter meter { flex: 1; min-width: 0; height: .625rem; }
+.parking-capacity-meter meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--surface) 85%, var(--link));
+}
+.parking-capacity-meter meter::-webkit-meter-optimum-value { background: var(--action); }
+.parking-capacity-meter meter::-moz-meter-bar { background: var(--action); }
+.parking-status-card > h2 { padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.parking-empty-alerts {
+  min-height: 7rem;
+  padding: var(--space-4);
+  border-radius: var(--card-radius);
+  background: var(--background);
+}
+.parking-empty-alerts .icon-tile { background: var(--success-surface); }
+.parking-empty-alerts p + p { margin-top: var(--space-1); }
+.registration-card { padding: 0; }
+.registration-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+.registration-groups > section { min-width: 0; padding-inline-end: var(--space-6); }
+.registration-groups > section + section {
+  padding-inline: var(--space-6) 0;
+  border-inline-start: 1px solid var(--border);
+}
+.registration-fields { gap: var(--space-4); }
+.registration-fields label { font-size: .875rem; }
+.registration-note { align-items: flex-start; margin-inline: clamp(1rem, 3vw, 1.5rem); color: var(--muted); }
+.registration-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-4) clamp(1rem, 3vw, 1.5rem);
+  border-top: 1px solid var(--border);
+}
 .lookup-heading { justify-items: start; gap: var(--space-3); }
 .lookup-grid { align-items: stretch; }
 .lookup-card, .revenue-card {
@@ -604,12 +732,15 @@ thead { background: var(--background); color: var(--link); }
 
 @media (max-width: 60rem) {
   .report-grid { grid-template-columns: 1fr; }
+  .registration-groups { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .registration-groups > section, .registration-groups > section + section { padding: 0; border: 0; }
 }
 @media (max-width: 40rem) {
   .vehicle-work > section, .receipt .panel-body, .receipt .panel-header { padding: var(--space-4); }
   .metric-grid, .report-filters, .history-filter-form { grid-template-columns: minmax(0, 1fr); }
   .report-filters { display: grid; }
   .report-filters > .date-field { max-width: none; }
+  .field-grid.registration-fields { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 30rem) {
   .quick-links { grid-template-columns: minmax(0, 1fr); }

@@ -311,6 +311,14 @@ test('C06–C08 daily workflow over HTTPS', async t => {
     assert.equal((await call('/parking/occupancy')).coveredOccupied,1);
     assert.equal((await call('/parking/occupancy',undefined,200,foreign)).coveredOccupied,0);
     assert.ok((await call('/parking/alerts')).some(a=>a.vehicleId===one && a.kind==='expiring'));
+    const occupancyPage = await request('/parking/occupancy',{actor:admin});
+    assert.equal(occupancyPage.status,200);
+    assert.match(occupancyPage.data, /<meter min="0" max="1" value="1"/);
+    assert.match(occupancyPage.data, /100 % ocupado/);
+    const alertsPage = await request('/parking/alerts',{actor:admin});
+    assert.equal(alertsPage.status,200);
+    assert.match(alertsPage.data, /href="\/parking\/alerts" aria-current="page"/);
+    assert.match(alertsPage.data, /Por vencer/);
     const winner = attempts.find(r=>r.status===200).data.visitId;
     const free = await call(path(winner)+'/exit-quotes',{},200,admin);
     await call(path(winner)+'/exits',{quoteToken:free.quoteToken,tender:[]},200,admin);

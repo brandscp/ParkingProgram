@@ -75,7 +75,11 @@ test('C03 over HTTPS with two isolated lots', async t => {
 
   await t.test('1. Current shift is initially null', async () => {
     assert.equal((await send('GET', current, 200, op)).data, null);
-    assert.match((await send('GET', '/shifts/current', 200, op)).data, /Abrir turno/);
+    const { data } = await send('GET', '/shifts/current', 200, op);
+    assert.match(data, /Apertura de turno/);
+    assert.match(data, /<form method="post" action="\/shifts">[\s\S]*Abrir turno<\/button>/);
+    assert.match(data, /class="button secondary" href="\/vehicles"/);
+    assert.match(data, /class="button secondary" href="\/receipts"/);
   });
   await t.test('2. Open a shift at server time with Managua schedule', async () => {
     const before = Date.now();
@@ -92,6 +96,9 @@ test('C03 over HTTPS with two isolated lots', async t => {
     for (const actor of [op, administrator, await login('operatora')]) {
       assert.deepEqual((await send('GET', current, 200, actor)).data, shift);
     }
+    const { data } = await send('GET', '/shifts/current', 200, op);
+    assert.ok(data.includes('/shifts/' + shift.shiftId + '/summary'));
+    assert.doesNotMatch(data, /Cierre pendiente/);
   });
   await t.test('3. Duplicate opening conflicts and a replay succeeds', async () => {
     assert.equal((await open(op, 409)).data.code, 'shift_already_open');
@@ -101,12 +108,18 @@ test('C03 over HTTPS with two isolated lots', async t => {
     await pool.query("UPDATE shift SET scheduled_start=now()-interval '2 days', scheduled_end=now()-interval '1 day' WHERE id=$1",
       [shift.shiftId]);
     assert.equal((await open(op, 409)).data.code, 'unresolved_shift');
-    assert.match((await send('GET', '/shifts/current', 200, op)).data, /intervención del administrador/);
+    const { data } = await send('GET', '/shifts/current', 200, op);
+    assert.match(data, /Solicite al administrador que resuelva el turno anterior/);
+    assert.match(data, /Apertura registrada/);
+    assert.doesNotMatch(data, /Revisar y cerrar turno/);
     const alternate = randomUUID();
     await pool.query(`INSERT INTO account (tenant_id,id,login,password_hash,role,active)
       SELECT tenant_id,$2,'alternatea',password_hash,role,active FROM account WHERE id=$1`, [ids.operatora, alternate]);
     const substitute = await login('alternatea');
     assert.equal((await send('GET', current, 200, substitute)).data, null);
+    const { data: substitutePage } = await send('GET', '/shifts/current', 200, substitute);
+    assert.match(substitutePage, /Cierre pendiente/);
+    assert.doesNotMatch(substitutePage, /Apertura registrada|Revisar y cerrar turno/);
     assert.equal((await open(substitute, 409)).data.code, 'unresolved_shift');
   });
   await t.test('8. Register a plated vehicle', async () => {
@@ -197,6 +210,8 @@ test('C03 over HTTPS with two isolated lots', async t => {
       details: { ...plated, plate: 'AB123-X' } });
     assert.match(response.headers.get('etag'), /^"[a-f0-9]{64}"$/);
     const page = await send('GET', '/vehicles/register', 200, administrator);
+    assert.match(page.data, /name="plate"[^>]*placeholder="Ej\. M 123456"/);
+    assert.match(page.data, /Seleccione una categoría/);
     const field = name => page.data.match(new RegExp('name="' + name + '" value="([^"]+)"'))[1];
     const invalid = await send('POST', '/vehicles', 422, administrator, {
       ...unplated, make: '', csrfToken: field('csrfToken'), requestId: field('requestId')
@@ -214,9 +229,10 @@ test('C03 over HTTPS with two isolated lots', async t => {
   });
   await t.test('17. Concurrent commands serialize effects and recover matching retries', async () => {
     const { data: page } = await send('GET', '/shifts/current', 200, other);
+    const csrfToken = page.match(/name="csrfToken" value="([^"]+)"/)[1];
     const requestId = page.match(/name="requestId" value="([^"]+)"/)[1];
     const [posted, result] = await Promise.all([
-      send('POST', '/shifts', 303, other, { requestId, csrfToken: other.csrfToken }),
+      send('POST', '/shifts', 303, other, { requestId, csrfToken }),
       open(other, 200, { 'Idempotency-Key': requestId })
     ]);
     assert.equal(posted.response.headers.get('location'), '/vehicles');

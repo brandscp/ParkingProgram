@@ -3,12 +3,43 @@ const title = alerts ? 'Alertas del parqueo' : 'Ocupación del parqueo';
 const rows = alerts ? data : data.vehicles;
 const labels = { overstay: 'Sobreestadía', expiring: 'Por vencer', expired: 'Vencida' };
 %>
-<%- include('../partials/start', { title, navSection: 'vehicles' }) %>
-<section class="card stack">
-  <h1><%= title %></h1>
-  <% if (!alerts) { %><p class="metric total">Espacios ocupados bajo techo <strong class="amount"><%= data.coveredOccupied %> de <%= data.coveredCapacity %></strong></p><% } %>
+<%- include('../partials/start', { title, navSection: 'vehicles', layout: 'task-page' }) %>
+<div class="section-stack">
+  <header class="card-heading task-heading">
+    <h1><%= title %></h1>
+    <a class="button secondary" href="/vehicles"><%- include('../partials/icon', { name: 'chevron-left' }) %>Volver a vehículos</a>
+  </header>
+  <nav class="parking-status-nav" aria-label="Estado del parqueo">
+    <a class="button<%= alerts ? ' secondary' : '' %>" href="/parking/occupancy"<% if (!alerts) { %> aria-current="page"<% } %>><%- include('../partials/icon', { name: 'grid' }) %>Ocupación</a>
+    <a class="button<%= alerts ? '' : ' secondary' %>" href="/parking/alerts"<% if (alerts) { %> aria-current="page"<% } %>><%- include('../partials/icon', { name: 'clock' }) %>Alertas</a>
+  </nav>
+  <% if (!alerts) {
+    const { coveredCapacity, coveredOccupied } = data;
+  %>
+  <section class="card stack task-accent" aria-labelledby="covered-capacity-title">
+    <h2 class="with-icon" id="covered-capacity-title"><span class="icon-tile"><%- include('../partials/icon', { name: 'grid' }) %></span>Capacidad bajo techo</h2>
+    <dl class="parking-capacity">
+      <div><dt>Espacios ocupados</dt><dd><%= format.number(coveredOccupied) %> <small>de <%= format.number(coveredCapacity) %></small></dd></div>
+      <div><dt>Espacios disponibles</dt><dd><%= format.number(Math.max(0, coveredCapacity - coveredOccupied)) %></dd></div>
+    </dl>
+    <% if (coveredCapacity > 0) { %>
+    <div class="with-icon parking-capacity-meter">
+      <meter min="0" max="<%= coveredCapacity %>" value="<%= coveredOccupied %>" aria-label="Ocupación bajo techo"></meter>
+      <span class="meta muted"><%= format.number(Math.round(coveredOccupied / coveredCapacity * 100)) %> % ocupado</span>
+    </div>
+    <% } %>
+  </section>
+  <% } %>
+  <section class="card stack parking-status-card<%= alerts ? ' task-accent' : '' %>" aria-labelledby="parking-status-title">
+  <h2 id="parking-status-title"><%= alerts ? 'Alertas activas' : 'Vehículos en parqueo' %></h2>
   <% if (!rows.length) { %>
-  <p class="muted"><%= alerts ? 'Sin alertas.' : 'Sin vehículos en parqueo.' %></p>
+  <div class="with-icon parking-empty<%= alerts ? ' parking-empty-alerts' : '' %>">
+    <span class="icon-tile<%= alerts ? ' success' : '' %>"><%- include('../partials/icon', { name: alerts ? 'check' : 'vehicle' }) %></span>
+    <div>
+      <p><strong><%= alerts ? 'Sin alertas' : 'Sin vehículos en parqueo' %></strong></p>
+      <% if (alerts) { %><p class="muted">No hay sobreestadías ni vencimientos que revisar.</p><% } %>
+    </div>
+  </div>
   <% } else { %>
   <ul class="list">
     <% for (const row of rows) { %>
@@ -27,9 +58,6 @@ const labels = { overstay: 'Sobreestadía', expiring: 'Por vencer', expired: 'Ve
     <% } %>
   </ul>
   <% } %>
-  <nav class="actions" aria-label="Operaciones del parqueo">
-    <a href="/vehicles">Volver a vehículos</a>
-    <% if (alerts) { %><a href="/parking/occupancy">Ocupación</a><% } else { %><a href="/parking/alerts">Alertas</a><% } %>
-  </nav>
-</section>
+  </section>
+</div>
 <%- include('../partials/end') %>

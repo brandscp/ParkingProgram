@@ -1,0 +1,37 @@
+<%# List operators and their identity-confirmed password reset forms. %>
+<div class="section-stack">
+  <header class="card-heading task-heading">
+    <h1><%= title %></h1>
+    <a class="button secondary" href="/account"><%- include('../partials/icon', { name: 'chevron-left' }) %>Volver a mi cuenta</a>
+  </header>
+  <% if (!operators.length) { %><p class="card muted">Sin operadores registrados.</p><% } %>
+  <% for (const operator of operators) { %>
+  <section class="card stack task-accent" aria-labelledby="operator-<%= operator.operatorId %>">
+    <div class="with-icon">
+      <span class="icon-tile"><%- include('../partials/icon', { name: 'person' }) %></span>
+      <div>
+        <h2 id="operator-<%= operator.operatorId %>"><%= operator.login %></h2>
+        <p class="meta muted">Operador</p>
+      </div>
+    </div>
+    <form class="stack operator-reset-form" method="post" action="/operators/<%= operator.operatorId %>/password-resets">
+      <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+      <input type="hidden" name="requestId" value="<%= randomUUID() %>">
+      <div class="with-icon operator-reset-heading">
+        <%- include('../partials/icon', { name: 'lock' }) %>
+        <div>
+          <h3>Restablecer contraseña</h3>
+          <p class="muted" id="verify-<%= operator.operatorId %>">Verifique la identidad del operador en persona antes de continuar.</p>
+        </div>
+      </div>
+      <div class="strip operator-reset-actions">
+        <label class="with-icon">
+          <input type="checkbox" name="identityConfirmed" value="true" aria-describedby="verify-<%= operator.operatorId %>" required>
+          <span>Confirmé su identidad en persona</span>
+        </label>
+        <button class="secondary">Restablecer contraseña</button>
+      </div>
+    </form>
+  </section>
+  <% } %>
+</div>

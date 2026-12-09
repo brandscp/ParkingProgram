@@ -1,35 +1,68 @@
-<% const shiftStatus = blocked ? { label: 'Turno sin resolver', tone: 'warning' }
+<% const showStatus = canOpen || blocked || Boolean(shift);
+const shiftStatus = blocked ? { label: 'Turno sin resolver', tone: 'warning' }
   : shift ? { label: 'Turno activo', tone: 'success' } : { label: 'Sin turno abierto', tone: 'warning' };
 const title = canOpen ? 'Apertura de turno' : 'Turno actual';
-const time = new Intl.DateTimeFormat('es-NI', { timeZone: 'America/Managua', dateStyle: 'short', timeStyle: 'short' }); %>
-<%- include('../partials/start', { title, layout: 'narrow shift-current', navSection: 'shifts', shiftStatus }) %>
+const layout = showStatus ? 'shift-status-page' : 'narrow shift-current'; %>
+<%- include('../partials/start', { title, layout, navSection: 'shifts', shiftStatus }) %>
+<% if (showStatus) { %>
+<section class="card section-stack shift-status-card<%= blocked ? ' shift-status-blocked' : '' %>" aria-labelledby="current-shift-title">
+  <h1 class="with-icon" id="current-shift-title">
+    <span class="icon-tile"><%- include('../partials/icon', { name: 'clock' }) %></span>
+    <%= title %>
+  </h1>
+  <% if (blocked) { %>
+  <div class="notice warning shift-status-warning">
+    <%- include('../partials/icon', { name: 'warning' }) %>
+    <div>
+      <h2>Cierre pendiente</h2>
+      <p>Solicite al administrador que resuelva el turno anterior antes de abrir otro.</p>
+    </div>
+  </div>
+  <% } else if (canOpen) { %>
+  <p class="muted">El sistema registrará la hora de apertura al iniciar el turno.</p>
+  <% } %>
+  <% if (canOpen || shift) { %>
+  <dl class="shift-status-details">
+    <% if (canOpen) { %>
+    <div>
+      <dt>Operador</dt>
+      <dd><%= actor.login %></dd>
+    </div>
+    <% } else { %>
+    <div>
+      <dt>Apertura registrada</dt>
+      <dd><time datetime="<%= new Date(shift.openedAt).toISOString() %>"><%= format.dateTime(shift.openedAt) %></time></dd>
+    </div>
+    <div>
+      <dt>Horario programado</dt>
+      <dd><%= format.schedule(shift.scheduledStart, shift.scheduledEnd) %></dd>
+    </div>
+    <% } %>
+  </dl>
+  <% } %>
+  <% if (canOpen) { %>
+  <form method="post" action="/shifts">
+    <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+    <input type="hidden" name="requestId" value="<%= requestId %>">
+    <button class="full-width">Abrir turno</button>
+  </form>
+  <% } %>
+  <nav class="actions shift-status-actions" aria-label="Acciones de turno">
+    <a class="button<%= blocked || canOpen ? ' secondary' : '' %>" href="/vehicles"><%- include('../partials/icon', { name: 'vehicle' }) %>Buscar vehículo</a>
+    <% if (shift && !blocked) { %>
+    <a class="button secondary" href="/shifts/<%= shift.shiftId %>/summary"><%- include('../partials/icon', { name: 'clock' }) %>Revisar y cerrar turno</a>
+    <% } %>
+    <a class="button secondary" href="/receipts"><%- include('../partials/icon', { name: 'receipt' }) %>Recuperar recibo</a>
+  </nav>
+</section>
+<% } else { %>
 <section class="card stack">
 <h1 class="with-icon"><%- include('../partials/icon', { name: 'clock' }) %><%= title %></h1>
-<% if (blocked) { %>
-<p class="notice warning">Hay un turno sin cerrar. Se requiere la intervención del administrador para abrir otro.</p>
-<% } else if (canOpen) { %>
-<p class="muted">El sistema registrará la hora de apertura al iniciar el turno.</p>
-<% } else if (!shift) { %>
 <p class="muted">No hay un turno abierto.</p>
-<% } %>
-<dl class="detail-list">
-  <% if (canOpen) { %><div><dt>Operador</dt><dd><%= actor.login %></dd></div><% } %>
-  <% if (shift) { %>
-  <div><dt>Apertura registrada</dt><dd><%= time.format(shift.openedAt) %></dd></div>
-  <div><dt>Horario programado</dt><dd><%= format.schedule(shift.scheduledStart, shift.scheduledEnd) %></dd></div>
-  <% } %>
-</dl>
-<% if (canOpen) { %>
-<form method="post" action="/shifts">
-  <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-  <input type="hidden" name="requestId" value="<%= requestId %>">
-  <button class="full-width">Abrir turno</button>
-</form>
-<% } %>
 <div class="actions">
-  <% if (shift && !blocked) { %><a class="button secondary" href="/shifts/<%= shift.shiftId %>/summary">Revisar y cerrar turno</a><% } %>
   <a href="/vehicles">Buscar vehículo</a>
   <a href="/receipts">Recuperar recibo</a>
 </div>
 </section>
+<% } %>
 <%- include('../partials/end') %>
